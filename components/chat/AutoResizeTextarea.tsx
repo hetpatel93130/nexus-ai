@@ -30,9 +30,14 @@ const AutoResizeTextarea = forwardRef<
         },
         ref
     ) => {
-        const textareaRef = useRef<HTMLTextAreaElement>(null);
+        const textareaRef =
+            useRef<HTMLTextAreaElement>(null);
 
-        useImperativeHandle(ref, () => textareaRef.current!, []);
+        useImperativeHandle(
+            ref,
+            () => textareaRef.current!,
+            []
+        );
 
         useEffect(() => {
             const textarea = textareaRef.current;
@@ -41,10 +46,11 @@ const AutoResizeTextarea = forwardRef<
 
             textarea.style.height = "0px";
 
-            const scrollHeight = textarea.scrollHeight;
-
             textarea.style.height =
-                Math.min(scrollHeight, 220) + "px";
+                Math.min(
+                    textarea.scrollHeight,
+                    220
+                ) + "px";
         }, [value]);
 
         const handleKeyDown = (
@@ -55,7 +61,6 @@ const AutoResizeTextarea = forwardRef<
                 !e.shiftKey
             ) {
                 e.preventDefault();
-
                 onEnter?.();
             }
         };
@@ -77,12 +82,22 @@ const AutoResizeTextarea = forwardRef<
                     overflow-y-auto
                     bg-transparent
                     px-0
-                    py-0
-                    text-[15px]
-                    leading-7
+                    py-1
+
+                    text-xl
+                    md:text-2xl
+
+                    font-medium
+
+                    leading-9
+
                     text-white
+
                     placeholder:text-zinc-500
+                    placeholder:font-normal
+
                     outline-none
+
                     scrollbar-thin
                     scrollbar-thumb-white/10
                     scrollbar-track-transparent

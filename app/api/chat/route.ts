@@ -1,41 +1,34 @@
-import { GoogleGenAI } from "@google/genai";
+import { NextResponse } from "next/server";
 
-const ai = new GoogleGenAI({
-    apiKey: process.env.GEMINI_API_KEY!,
-});
-
-export async function POST(req: Request) {
+export async function POST(request: Request) {
     try {
-        const { messages } = await req.json();
+        const body = await request.json();
 
-        // Convert chat history to a prompt
-        const prompt = messages
-            .filter(
-                (m: { content: string }) =>
-                    m.content &&
-                    m.content !== "Thinking..."
-            )
-            .map(
-                (m: { role: string; content: string }) =>
-                    `${m.role.toUpperCase()}: ${m.content}`
-            )
-            .join("\n");
+        const message =
+            typeof body.message === "string"
+                ? body.message.trim()
+                : "";
 
-        const response = await ai.models.generateContent({
-            model: "gemini-2.5-flash",
-            contents: prompt,
+        if (!message) {
+            return NextResponse.json(
+                {
+                    message: "Message is required.",
+                },
+                {
+                    status: 400,
+                }
+            );
+        }
+
+        // Temporary AI response.
+        // Gemini/OpenAI provider will be connected later.
+        return NextResponse.json({
+            message: `You said: ${message}`,
         });
-
-        return Response.json({
-            message: response.text ?? "No response.",
-        });
-    } catch (error) {
-        console.error("Gemini Error:", error);
-
-        return Response.json(
+    } catch {
+        return NextResponse.json(
             {
-                message:
-                    "⚠️ Nexus AI couldn't generate a response right now.",
+                message: "Invalid request.",
             },
             {
                 status: 500,

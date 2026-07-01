@@ -1,0 +1,453 @@
+.
+├── .DS_Store
+├── .env.local
+├── .git
+│   ├── COMMIT_EDITMSG
+│   ├── HEAD
+│   ├── config
+│   ├── description
+│   ├── hooks
+│   │   ├── applypatch-msg.sample
+│   │   ├── commit-msg.sample
+│   │   ├── fsmonitor-watchman.sample
+│   │   ├── post-update.sample
+│   │   ├── pre-applypatch.sample
+│   │   ├── pre-commit.sample
+│   │   ├── pre-merge-commit.sample
+│   │   ├── pre-push.sample
+│   │   ├── pre-rebase.sample
+│   │   ├── pre-receive.sample
+│   │   ├── prepare-commit-msg.sample
+│   │   ├── push-to-checkout.sample
+│   │   ├── sendemail-validate.sample
+│   │   └── update.sample
+│   ├── index
+│   ├── info
+│   │   └── exclude
+│   ├── logs
+│   │   ├── HEAD
+│   │   └── refs
+│   │       └── heads
+│   │           └── main
+│   ├── objects
+│   │   ├── 00
+│   │   │   ├── 4145cddf3f9db91b57b9cb596683c8eb420862
+│   │   │   └── d9239193a13a37ef185e2a55fc77e878af0bef
+│   │   ├── 01
+│   │   │   ├── 4779dee8fb23448af40bf2369103c2d9b6f738
+│   │   │   └── 5b2b8d16b07c6100773798b5dd91f4f4521934
+│   │   ├── 02
+│   │   │   └── ee16608729d206c60cd6ed5d19c86d3c4b166f
+│   │   ├── 05
+│   │   │   └── e726d1b4201bc8c7716d2b058279676582e8c0
+│   │   ├── 06
+│   │   │   └── d8437cbede5b7985b5eb8b612400da0d5335a7
+│   │   ├── 09
+│   │   │   └── d4c3199e47beff96f56f528c6b7278370e9fa0
+│   │   ├── 0a
+│   │   │   ├── b5747b4af74d7e457ba1480984284ae9081e2e
+│   │   │   └── dba3e60b99363c57ebe1c00fa018c3aa88c9f4
+│   │   ├── 0b
+│   │   │   └── 5e9d9f9a2c37647cafd14da89513a3c6e2d5ec
+│   │   ├── 0f
+│   │   │   ├── 5ecf4391a7a468e5ce77378bdd8cb090b4c040
+│   │   │   └── c6790bd6146cb6a7afc8bdc38d37cb148d3b94
+│   │   ├── 11
+│   │   │   ├── 80b2a581051425db8a0057441cc3ec98122414
+│   │   │   └── a197d9e3e5424e0e0bf3c6eaffa545816e52f3
+│   │   ├── 16
+│   │   │   └── 386849e5a2ed6341e80cfaea60b071e71524b2
+│   │   ├── 19
+│   │   │   └── 4c5e62ff3b71c2a43eb5695af718817ad9ad29
+│   │   ├── 1b
+│   │   │   └── af2267851b02024aecaa44ba832f82df59624e
+│   │   ├── 1c
+│   │   │   └── c238ff65a073ea68e9ec866d2efd3d3e6e54a0
+│   │   ├── 20
+│   │   │   └── bbce73637f9dde1f8765babf47f5bc4b1f6b39
+│   │   ├── 22
+│   │   │   └── d5831a4a52507daabd928be84c2f46b5050a9b
+│   │   ├── 24
+│   │   │   ├── a0517a656252b02dfa6d23515345216162d85b
+│   │   │   └── d4d778912599e36fb713a879e28c6033b459dc
+│   │   ├── 26
+│   │   │   └── 1ef869d699d2a131b0304658f39a06b7f8bdc6
+│   │   ├── 28
+│   │   │   └── 8f448dd2c8c5e40c80c1622a1fc217d4c524d1
+│   │   ├── 29
+│   │   │   ├── 792d08a3c03985284cc97926e373c7efca7ada
+│   │   │   └── 8f32606e8a62a8726d8eb790d95e9df7422609
+│   │   ├── 2c
+│   │   │   └── 8b3c8522778d70f933bb9f2dc3a483e5e82eea
+│   │   ├── 2d
+│   │   │   └── 7fdc1eaa9a18fc2b31ee65700b0fbdac252c6e
+│   │   ├── 30
+│   │   │   └── b26825b867320041a414b0f16c17c0037d48d8
+│   │   ├── 31
+│   │   │   └── baac279f41aa4935adc8d82a6902109116d420
+│   │   ├── 34
+│   │   │   └── 1c79fd815e7eea6454d1994dd028ea5d64f409
+│   │   ├── 35
+│   │   │   └── b11569fd5bed5a0fa6a0cf45c2c2b809a85b54
+│   │   ├── 38
+│   │   │   └── 263f94ac4474caafd353127dba2864de052d63
+│   │   ├── 39
+│   │   │   └── 4cd3f6e2aed03066b738cce26df12122e75212
+│   │   ├── 3a
+│   │   │   ├── 13f90a773b0facb675bf5b1a8239c8f33d36f5
+│   │   │   ├── 3049473723fc1b283587442a3a33cc194b6a57
+│   │   │   └── d5afeab355163a1d8c5f14e7543d1c8813297f
+│   │   ├── 3b
+│   │   │   └── 9b286ad11b41093c65c6e82b19554b689f9113
+│   │   ├── 3d
+│   │   │   └── 10a63edcf321aca6881ddc964c633caaf61ccc
+│   │   ├── 3e
+│   │   │   ├── 1aa5a18055a0d13aa7d51024d6b100175ec160
+│   │   │   └── 338b0883ef211fbaf26a4181a312ebcae3a616
+│   │   ├── 43
+│   │   │   └── c994c2d3617f947bcb5adf1933e21dabe46bb5
+│   │   ├── 44
+│   │   │   └── 5d4929a7a26ee26a88a3c23909cba2d806e3a1
+│   │   ├── 46
+│   │   │   └── 48546baf53d9e6481b453be757e41f1e27312a
+│   │   ├── 47
+│   │   │   ├── 81866af0ffd0636d5d92ae907bdb6c4c2a9efc
+│   │   │   └── 85c092a3ef1e8cefcd2c70eee45f186584e6be
+│   │   ├── 48
+│   │   │   └── 3e23ade263df4bb6411ef48abb30952ccd6076
+│   │   ├── 4c
+│   │   │   └── ce3f96cc221de1c1e999323029da7ebc252d2c
+│   │   ├── 4d
+│   │   │   └── 174dbb3bc1df4d104c3d2f82bf228a9a4bbc78
+│   │   ├── 4f
+│   │   │   └── 9bb3c2221223092c7efe055bac732f2cc99cf7
+│   │   ├── 50
+│   │   │   └── 790da440e4846242165fb425526dfb70459792
+│   │   ├── 51
+│   │   │   └── 74b28c565c285e3e312ec5178be64fbeca8398
+│   │   ├── 52
+│   │   │   └── 50ea4ddb5e115abd9c7c119958cadb14fbbabf
+│   │   ├── 56
+│   │   │   ├── 7ca57f4614b47b83386a270b006575e02b8c77
+│   │   │   └── 7f17b0d7c7fb662c16d4357dd74830caf2dccb
+│   │   ├── 57
+│   │   │   └── 5a84957baf3a4ed229b31564715c4c3cb41fa3
+│   │   ├── 59
+│   │   │   └── e0210a6d8e499faea67746271a5df5eac36f59
+│   │   ├── 5d
+│   │   │   └── 2c34f1d477aa52355d63570413615d714e45c4
+│   │   ├── 5e
+│   │   │   ├── 5df0fbec7b34a4a485bc257bfa26e80bf8cfdb
+│   │   │   └── f6a520780202a1d6addd833d800ccb1ecac0bb
+│   │   ├── 66
+│   │   │   └── 37e3a13eddc2474ad441b1cdae42a0ac061515
+│   │   ├── 6b
+│   │   │   └── a1b9a31b93f0c55aed996318ae285bbab37417
+│   │   ├── 6c
+│   │   │   └── e2d19d65b32e26ba9a2da1e2f65651e2f97f18
+│   │   ├── 71
+│   │   │   └── 8d6fea4835ec2d246af9800eddb7ffb276240c
+│   │   ├── 74
+│   │   │   ├── 112ec771b5c900c0d26755083d60fdf9410823
+│   │   │   └── 56924853b687062e1e8b0fa07e287056815c21
+│   │   ├── 76
+│   │   │   ├── 73a5f65a105b3e8cff082b2a1eabf33b7c7b33
+│   │   │   ├── 799153acd2ffe5a21433289ed89a95d3b6a9e7
+│   │   │   └── 8475cf127b15570175802482b714c5cb3e2535
+│   │   ├── 77
+│   │   │   └── 053960334e2e34dc584dea8019925c3b4ccca9
+│   │   ├── 7b
+│   │   │   └── fb02109c8f35a718ffebdd50c66e38071f0430
+│   │   ├── 7c
+│   │   │   └── ddd521863d8606d2fc23f7d48fff5887cbfb29
+│   │   ├── 7d
+│   │   │   └── 45c712cdb6ed88c11ad65f4a7ceaae548ea8e4
+│   │   ├── 7e
+│   │   │   ├── 6f17ee60c4cd551c804e33c45b31469bcc715b
+│   │   │   └── 840dd2ed8550d435b747ea147b062f52d785e5
+│   │   ├── 80
+│   │   │   └── b160b7c7761fdb98b06caa5c6ed67181368fa9
+│   │   ├── 82
+│   │   │   └── 87e2f43591733e1344403ccc09c1e78da192c3
+│   │   ├── 83
+│   │   │   └── 9184f8344470e3b26cd4e1d26b778809a0298a
+│   │   ├── 84
+│   │   │   └── 262388fa5352196db39c7740e69fbbba86f705
+│   │   ├── 85
+│   │   │   └── 67b4c40cce463b404f90dad254b05adc29527f
+│   │   ├── 86
+│   │   │   ├── 6a6512e5d59c79b35472f047e1a69087e21eff
+│   │   │   └── 94ee0e6c3bc27d29db94f065a652aec28635f8
+│   │   ├── 87
+│   │   │   └── da301d52f7d8c7a4250b9a5a34a8e14f4e4a6f
+│   │   ├── 8b
+│   │   │   └── d0e39085d5260e7f8faffcad2fdc45e10aef33
+│   │   ├── 8d
+│   │   │   └── f3fcf83892a5644cb21d827521a1c99f501385
+│   │   ├── 8f
+│   │   │   └── f2eaebd9f4fcce302238703cb94aa1ece74423
+│   │   ├── 91
+│   │   │   └── 4eb9c8f37b199ab41aaaaff120423794a9a4f6
+│   │   ├── 95
+│   │   │   └── 9d8f081cf1f69e3ed8d4baf4db49b75a76cb20
+│   │   ├── 98
+│   │   │   └── 28a48abe2f1a3e3695b4735517d9bae156c009
+│   │   ├── 9e
+│   │   │   ├── bec9a7312dc6cb8a4f6ef0df2a08f84118fbe8
+│   │   │   └── c540dbcc0e27d94808b783d335b106dd5df60c
+│   │   ├── a3
+│   │   │   └── 1d004aef604d087b757d77fb34662ecfcbd644
+│   │   ├── a4
+│   │   │   ├── 3954406ae27801d62abfeded4d00a87d85200b
+│   │   │   └── e4ba2ceb35523e2ea014f4911f0f75c84d33d9
+│   │   ├── a7
+│   │   │   └── 8d16011eb5019ed95ecc22487c3e83e0e4231a
+│   │   ├── b1
+│   │   │   └── 3651e4c9164fe4c8682e3fcfa1930f670c7e32
+│   │   ├── b2
+│   │   │   ├── 09c5b36a15f5dde6d7c8be96b86cc4d211f174
+│   │   │   └── b2a44f6ebc70c450043c05a002e7a93ba5d651
+│   │   ├── b5
+│   │   │   └── d2c38920642ec573a3e0394bcb33d915dbf084
+│   │   ├── b6
+│   │   │   └── d16e9efe66f38d1b81761100592156a4181889
+│   │   ├── ba
+│   │   │   └── 2e25ed43fea42f2b54f9e101cb19bd52b3f507
+│   │   ├── bb
+│   │   │   └── 7f71891b704b32ae35de008328f619d40d17ee
+│   │   ├── bc
+│   │   │   └── 46f55fde640ee2a01342537fae46d363dbc4cb
+│   │   ├── bf
+│   │   │   └── d52b761781df6e41b94d977908b4c8c9e6f6b3
+│   │   ├── c0
+│   │   │   └── 9335583e73b6cbf2a92aa421e89deed0a921ba
+│   │   ├── c3
+│   │   │   ├── 1837a155aa1e29be5f77931172ec1b6dac262d
+│   │   │   └── b7f2ecb83122024fbcc5958d529b1bf5adb7f4
+│   │   ├── c4
+│   │   │   └── fc8ee2060e823f3ce26181eb7879fa68120676
+│   │   ├── c6
+│   │   │   └── 90e49341a65a302a807206c3adac15b12fe096
+│   │   ├── ce
+│   │   │   └── d83ea40b5c424fa52bdb4697a7dab31fcb5e58
+│   │   ├── cf
+│   │   │   └── aff84f73a1b007bb984ee5b138d7a401476291
+│   │   ├── d3
+│   │   │   └── de92cfa36bbf2266c46e31cf6abf1c7f5d0fff
+│   │   ├── d6
+│   │   │   └── 24bb9bde4cefde5df04d67211af6d80d4f0d69
+│   │   ├── d8
+│   │   │   └── 00ea77d93ac96ed4b6d8172067c56b49bc3551
+│   │   ├── d9
+│   │   │   └── 7e363d77a764c02110a04eb0bd5ec7d66cbf9a
+│   │   ├── df
+│   │   │   └── 2a7f02c993ed5e9138a300d25e3f6ac287ae78
+│   │   ├── e0
+│   │   │   └── 0315e65932ef5cb7f75ee8dc9410c8a9440ee6
+│   │   ├── e2
+│   │   │   ├── 15bc4ccf138bbc38ad58ad57e92135484b3c0f
+│   │   │   └── da108b5ec00bad5db44eb73d613b4977c45d59
+│   │   ├── e5
+│   │   │   └── 7c055126b116cc352e11925fbe8cfa975c2b74
+│   │   ├── e6
+│   │   │   └── 9de29bb2d1d6434b8b29ae775ad8c2e48c5391
+│   │   ├── e7
+│   │   │   └── 283bedf88ff11d4b253ddab6e57a10ac7f89aa
+│   │   ├── e8
+│   │   │   └── 2f9d644fc380591529d0d0a2cf7cead9742c50
+│   │   ├── e9
+│   │   │   └── ffa3083ad279ecf95fd8eae59cb253e9a539c4
+│   │   ├── ea
+│   │   │   └── df239679713c97b3c0c8a16094a8b6c335d911
+│   │   ├── ed
+│   │   │   ├── 02a417ebcb732972dd3ec0616d3661b3f1a35e
+│   │   │   └── 80be17269565b8e2e31ef4205184a393f5cb66
+│   │   ├── f2
+│   │   │   └── 020fbeb24719a59cbdfd1444d8440eed5cdb47
+│   │   ├── f3
+│   │   │   └── b194d6d04b091a2803cda74e74dde9cc73eb3d
+│   │   ├── f5
+│   │   │   ├── 6e8bc31faa509b141433c84a5598e9d57d80bc
+│   │   │   └── fc138d039357eb9b221f42cd54f493335685c1
+│   │   ├── f6
+│   │   │   └── c25b9f35d110c1f07fa1fe48be526561e114d3
+│   │   ├── f8
+│   │   │   ├── dfeed5ec7442ffe9b1baeb75f8592b51ebd92a
+│   │   │   └── e302a3019816fd48cbdf4c7f36043c1ce12365
+│   │   ├── info
+│   │   └── pack
+│   └── refs
+│       ├── heads
+│       │   └── main
+│       └── tags
+├── .gitignore
+├── AGENTS.md
+├── CLAUDE.md
+├── README.md
+├── app
+│   ├── api
+│   │   └── chat
+│   │       └── route.ts
+│   ├── chat
+│   │   └── page.tsx
+│   ├── favicon.ico
+│   ├── globals.css
+│   ├── layout.tsx
+│   └── page.tsx
+├── components
+│   ├── chat
+│   │   ├── AttachmentButton.tsx
+│   │   ├── AttachmentPreview.tsx
+│   │   ├── AutoResizeTextarea.tsx
+│   │   ├── ChatBackground.tsx
+│   │   ├── ChatComposer.tsx
+│   │   ├── ChatContainer.tsx
+│   │   ├── ChatEmptyState.tsx
+│   │   ├── ChatHeader.tsx
+│   │   ├── ChatInput.tsx
+│   │   ├── CodeBlock.tsx
+│   │   ├── ConversationItem.tsx
+│   │   ├── ConversationList.tsx
+│   │   ├── ConversationMenu.tsx
+│   │   ├── CopyButton.tsx
+│   │   ├── DragDropOverlay.tsx
+│   │   ├── MarkdownRenderer.tsx
+│   │   ├── MessageBubble.tsx
+│   │   ├── SendButton.tsx
+│   │   ├── Sidebar.tsx
+│   │   ├── SidebarFooter.tsx
+│   │   ├── SidebarHeader.tsx
+│   │   ├── VoiceButton.tsx
+│   │   ├── composer
+│   │   │   ├── Composer.tsx
+│   │   │   ├── ComposerActions.tsx
+│   │   │   ├── ComposerAttachments.tsx
+│   │   │   ├── ComposerDropZone.tsx
+│   │   │   ├── ComposerInput.tsx
+│   │   │   └── index.ts
+│   │   ├── layout
+│   │   │   └── Layout.tsx
+│   │   ├── messages
+│   │   │   └── MessageList.tsx
+│   │   └── workspace
+│   │       ├── ActionCard.tsx
+│   │       ├── ContinueCard.tsx
+│   │       ├── Greeting.tsx
+│   │       ├── WorkflowGrid.tsx
+│   │       ├── WorkspaceHero.tsx
+│   │       └── WorkspaceHome.tsx
+│   ├── icons
+│   │   ├── NexusLogo.tsx
+│   │   └── index.ts
+│   ├── landing
+│   │   ├── AiOrb.tsx
+│   │   ├── BackgroundEffects.tsx
+│   │   ├── CapabilityShowcase.tsx
+│   │   ├── ExperiencePreview.tsx
+│   │   ├── ExperienceShowcase.tsx
+│   │   ├── ExperienceTabs.tsx
+│   │   ├── FeatureCard.tsx
+│   │   ├── FeatureGrid.tsx
+│   │   ├── Footer.tsx
+│   │   ├── Founder.tsx
+│   │   ├── Hero.tsx
+│   │   ├── Navbar.tsx
+│   │   ├── Stats.tsx
+│   │   ├── experience
+│   │   │   ├── BuildPreview.tsx
+│   │   │   ├── ConnectPreview.tsx
+│   │   │   ├── CreatePreview.tsx
+│   │   │   ├── DiscoverPreview.tsx
+│   │   │   ├── ThinkPreview.tsx
+│   │   │   └── index.ts
+│   │   └── index.ts
+│   ├── shared
+│   │   ├── BrandBackground.tsx
+│   │   ├── EmptyState.tsx
+│   │   ├── LoadingLogo.tsx
+│   │   ├── ThinkingAnimation.tsx
+│   │   └── index.ts
+│   ├── ui
+│   │   ├── Badge.tsx
+│   │   ├── BrowserWindow.tsx
+│   │   ├── Button.tsx
+│   │   ├── Card.tsx
+│   │   ├── Container.tsx
+│   │   ├── Glass.tsx
+│   │   ├── Heading.tsx
+│   │   ├── PromptBubble.tsx
+│   │   ├── ResponseBubble.tsx
+│   │   ├── Section.tsx
+│   │   ├── StreamingText.tsx
+│   │   ├── Surface.tsx
+│   │   └── index.ts
+│   └── workspace
+│       ├── background
+│       │   ├── AmbientLights.tsx
+│       │   └── AuroraBackground.tsx
+│       ├── canvas
+│       │   └── WorkspaceCanvas.tsx
+│       ├── composer
+│       │   └── ComposerDock.tsx
+│       ├── header
+│       │   ├── WorkspaceHeader.tsx
+│       │   └── WorkspaceIdentity.tsx
+│       ├── hooks
+│       ├── layers
+│       │   ├── ConversationLayer.tsx
+│       │   └── SuggestionsLayer.tsx
+│       ├── types
+│       │   └── workspace.ts
+│       └── utils
+│           └── workspace.ts
+├── docs
+│   ├── ARCHITECTURE.md
+│   ├── CHANGELOG.md
+│   ├── DESIGN_SYSTEM.md
+│   ├── DEVELOPMENT.md
+│   ├── PRODUCT.md
+│   └── ROADMAP.md
+├── eslint.config.mjs
+├── hooks
+│   └── useChat.ts
+├── lib
+│   ├── ai.ts
+│   ├── chat.ts
+│   ├── cn.ts
+│   ├── design
+│   │   ├── colors.ts
+│   │   ├── glass.ts
+│   │   ├── gradients.ts
+│   │   ├── index.ts
+│   │   ├── motion.ts
+│   │   ├── radius.ts
+│   │   ├── shadows.ts
+│   │   └── typography.ts
+│   └── storage.ts
+├── next-env.d.ts
+├── next.config.ts
+├── nexus-structure.txt
+├── package-lock.json
+├── package.json
+├── postcss.config.js
+├── public
+│   ├── .DS_Store
+│   ├── file.svg
+│   ├── globe.svg
+│   ├── next.svg
+│   ├── nexus-logo.png
+│   ├── nexus-mark-light.png
+│   ├── nexus-mark.png
+│   ├── vercel.svg
+│   └── window.svg
+├── styles
+│   └── design-system.ts
+├── tailwind.config.js
+├── tsconfig.json
+├── tsconfig.tsbuildinfo
+└── types
+    ├── chat.ts
+    └── types
+        └── chat.ts
+
+154 directories, 297 files

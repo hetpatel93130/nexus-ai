@@ -1,7 +1,7 @@
 "use client";
 
-import WorkspaceLayout from "@/components/chat/layout/Layout";
+import ChatContainer from "@/components/chat/ChatContainer";
 
 export default function ChatPage() {
-    return <WorkspaceLayout />;
+    return <ChatContainer />;
 }
