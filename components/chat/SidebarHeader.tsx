@@ -2,11 +2,13 @@
 
 import { motion } from "framer-motion";
 import {
-    Bot,
     ChevronLeft,
     ChevronRight,
     MessageSquarePlus,
+    Search,
 } from "lucide-react";
+
+import NexusLogo from "@/components/icons/NexusLogo";
 
 interface SidebarHeaderProps {
     collapsed: boolean;
@@ -20,58 +22,117 @@ export default function SidebarHeader({
     onNewChat,
 }: SidebarHeaderProps) {
     return (
-        <div className="border-b border-neutral-800 p-3">
-            <div className="flex items-center justify-between">
-                <motion.button
-                    type="button"
-                    whileTap={{ scale: 0.95 }}
-                    whileHover={{ scale: 1.03 }}
-                    onClick={onToggle}
-                    aria-label={
-                        collapsed ? "Expand sidebar" : "Collapse sidebar"
-                    }
-                    className="
-                        flex
-                        h-10
-                        w-10
-                        items-center
-                        justify-center
-                        rounded-xl
-                        text-neutral-300
-                        transition-colors
-                        hover:bg-neutral-800
-                        hover:text-white
-                    "
-                >
-                    {collapsed ? (
-                        <ChevronRight className="h-5 w-5" />
-                    ) : (
-                        <ChevronLeft className="h-5 w-5" />
-                    )}
-                </motion.button>
+        <div className="border-b border-white/10 px-4 py-5">
+
+            {/* Top */}
+
+            <div className="flex items-start justify-between">
 
                 {!collapsed && (
                     <motion.div
                         layout
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        className="flex items-center gap-2"
+                        className="flex items-center gap-3"
                     >
-                        <Bot className="h-5 w-5 text-white" />
-                        <span className="text-sm font-semibold text-white">
-                            Nexus AI
-                        </span>
+                        <NexusLogo
+                            variant="mark"
+                            size="sm"
+                            glow
+                        />
+
+                        <div>
+                            <h2 className="text-sm font-semibold text-white">
+                                Nexus AI
+                            </h2>
+
+                            <p className="mt-0.5 text-xs text-neutral-400">
+                                Designed for Human Intelligence
+                            </p>
+                        </div>
                     </motion.div>
+                )}
+
+                {collapsed && (
+                    <div className="flex w-full justify-center">
+                        <NexusLogo
+                            variant="mark"
+                            size="sm"
+                        />
+                    </div>
+                )}
+
+                {!collapsed && (
+                    <button
+                        onClick={onToggle}
+                        className="
+                            rounded-xl
+                            p-2
+                            text-neutral-400
+                            transition-all
+                            hover:bg-white/5
+                            hover:text-white
+                        "
+                    >
+                        <ChevronLeft size={18} />
+                    </button>
+                )}
+
+                {collapsed && (
+                    <button
+                        onClick={onToggle}
+                        className="
+                            absolute
+                            right-2
+                            top-2
+                            rounded-lg
+                            p-1.5
+                            text-neutral-400
+                            hover:bg-white/5
+                        "
+                    >
+                        <ChevronRight size={16} />
+                    </button>
                 )}
             </div>
 
-            <motion.button
-                layout
-                type="button"
-                whileTap={{ scale: 0.98 }}
-                whileHover={{ scale: 1.01 }}
+            {/* New Chat */}
+
+            <button
                 onClick={onNewChat}
+                className={`
+                    mt-6
+                    flex
+                    w-full
+                    items-center
+                    rounded-2xl
+                    border
+                    border-cyan-500/20
+                    bg-cyan-500/10
+                    transition-all
+                    duration-200
+                    hover:border-cyan-400/40
+                    hover:bg-cyan-500/15
+                    ${collapsed
+                        ? "justify-center p-3"
+                        : "gap-3 px-4 py-3"}
+                `}
+            >
+                <MessageSquarePlus
+                    className="text-cyan-300"
+                    size={18}
+                />
+
+                {!collapsed && (
+                    <span className="font-medium text-white">
+                        New Chat
+                    </span>
+                )}
+            </button>
+
+            {/* Search */}
+
+            <button
                 className={`
                     mt-3
                     flex
@@ -79,24 +140,32 @@ export default function SidebarHeader({
                     items-center
                     rounded-xl
                     border
-                    border-neutral-700
+                    border-white/5
+                    bg-white/[0.03]
                     transition-all
-                    hover:border-neutral-600
-                    hover:bg-neutral-800
+                    hover:bg-white/[0.06]
                     ${collapsed
                         ? "justify-center p-3"
-                        : "gap-3 px-4 py-3"
-                    }
+                        : "gap-3 px-4 py-3"}
                 `}
             >
-                <MessageSquarePlus className="h-5 w-5 text-white" />
+                <Search
+                    size={18}
+                    className="text-neutral-400"
+                />
 
                 {!collapsed && (
-                    <span className="text-sm font-medium text-white">
-                        New chat
-                    </span>
+                    <>
+                        <span className="flex-1 text-left text-sm text-neutral-300">
+                            Search
+                        </span>
+
+                        <span className="rounded-md border border-white/10 px-2 py-0.5 text-[10px] text-neutral-500">
+                            ⌘K
+                        </span>
+                    </>
                 )}
-            </motion.button>
+            </button>
         </div>
     );
 }

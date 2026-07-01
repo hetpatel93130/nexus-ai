@@ -1,6 +1,7 @@
 "use client";
 
 import type { Conversation } from "@/types/chat";
+
 import SidebarHeader from "./SidebarHeader";
 import SidebarFooter from "./SidebarFooter";
 import ConversationList from "./ConversationList";
@@ -31,11 +32,18 @@ export default function Sidebar({
     return (
         <aside
             className={`
-                flex flex-col h-full
-                border-r border-white/10
-                bg-[#070A12]
+                relative
+                flex
+                h-full
+                shrink-0
+                flex-col
+                border-r
+                border-white/10
+                bg-[#080A10]/95
+                backdrop-blur-2xl
                 transition-all
-                ${collapsed ? "w-20" : "w-72"}
+                duration-300
+                ${collapsed ? "w-20" : "w-80"}
             `}
         >
             <SidebarHeader
@@ -44,14 +52,16 @@ export default function Sidebar({
                 onNewChat={onNewChat}
             />
 
-            <ConversationList
-                conversations={conversations}
-                activeConversationId={activeConversationId}
-                collapsed={collapsed}
-                onSelect={onConversationSelect}
-                onRename={onRenameConversation}
-                onDelete={onDeleteConversation}
-            />
+            <div className="flex-1 overflow-hidden">
+                <ConversationList
+                    conversations={conversations}
+                    activeConversationId={activeConversationId}
+                    collapsed={collapsed}
+                    onSelect={onConversationSelect}
+                    onRename={onRenameConversation}
+                    onDelete={onDeleteConversation}
+                />
+            </div>
 
             <SidebarFooter collapsed={collapsed} />
         </aside>
