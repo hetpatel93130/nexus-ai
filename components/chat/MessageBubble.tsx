@@ -1,0 +1,90 @@
+"use client";
+
+import { memo } from "react";
+import { motion } from "framer-motion";
+import { Bot, User } from "lucide-react";
+
+import MarkdownRenderer from "./MarkdownRenderer";
+import CopyButton from "./CopyButton";
+
+export interface Message {
+    id: number;
+    message: string;
+    sender: "user" | "ai";
+}
+
+interface MessageBubbleProps {
+    message: Message;
+}
+
+function MessageBubble({
+    message,
+}: MessageBubbleProps) {
+    const isUser = message.sender === "user";
+
+    return (
+        <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+                duration: 0.25,
+                ease: "easeOut",
+            }}
+            className={`flex w-full ${isUser ? "justify-end" : "justify-start"
+                }`}
+        >
+            <div
+                className={`flex w-full max-w-[92%] gap-4 ${isUser ? "flex-row-reverse" : ""
+                    }`}
+            >
+                <div
+                    className={`mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border backdrop-blur-xl ${isUser
+                        ? "border-cyan-400/20 bg-cyan-500/10 text-cyan-300"
+                        : "border-violet-400/20 bg-violet-500/10 text-violet-300"
+                        }`}
+                >
+                    {isUser ? (
+                        <User className="h-5 w-5" />
+                    ) : (
+                        <Bot className="h-5 w-5" />
+                    )}
+                </div>
+
+                <div
+                    className={`group flex flex-1 flex-col ${isUser ? "items-end" : "items-start"
+                        }`}
+                >
+                    <div
+                        className={`w-full overflow-hidden rounded-3xl border backdrop-blur-2xl ${isUser
+                            ? "border-cyan-400/20 bg-cyan-500/10"
+                            : "border-white/10 bg-white/5"
+                            }`}
+                    >
+                        <div className="px-6 py-5">
+                            {isUser ? (
+                                <p className="whitespace-pre-wrap break-words text-[15px] leading-8 text-white">
+                                    {message.message}
+                                </p>
+                            ) : (
+                                <MarkdownRenderer
+                                    content={message.message}
+                                />
+                            )}
+                        </div>
+                    </div>
+
+                    {!isUser && (
+                        <div className="mt-2 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+                            <CopyButton
+                                text={message.message}
+                                label="Copy Response"
+                            />
+                        </div>
+                    )}
+                </div>
+            </div>
+        </motion.div>
+    );
+}
+
+export default memo(MessageBubble);
