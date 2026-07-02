@@ -6,6 +6,7 @@ import ComposerInput from "./ComposerInput";
 import ComposerActions from "./ComposerActions";
 import ComposerAttachments from "./ComposerAttachments";
 import ComposerDropZone from "./ComposerDropZone";
+import { GlassPanel } from "@/components/ui";
 
 interface ComposerProps {
     value: string;
@@ -133,35 +134,61 @@ export default function Composer({
     );
 
     return (
-        <div
+        <GlassPanel
             ref={containerRef}
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
-            className="
-                relative
-                rounded-3xl
-                border
-                border-white/10
-                bg-white/5
-                backdrop-blur-2xl
-                p-4
-                transition-all
-                duration-300
-                focus-within:border-cyan-400/40
-                focus-within:shadow-[0_0_40px_rgba(34,211,238,0.15)]
-            "
-        >
+            glow
+            elevated
+            className="px-5 py-4"
+        ><div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[28px]">
+                <div
+                    className="
+            absolute
+            -left-24
+            -top-24
+            h-64
+            w-64
+            rounded-full
+         bg-cyan-400/[0.08]
+            blur-3xl
+            opacity-70
+            transition-opacity
+            duration-500
+            group-focus-within:opacity-100
+        "
+                />
+
+                <div
+                    className="
+            absolute
+            -right-24
+            bottom-0
+            h-56
+            w-56
+            rounded-full
+           bg-violet-500/[0.06]
+            blur-3xl
+            opacity-50
+            transition-opacity
+            duration-500
+            group-focus-within:opacity-100
+        "
+                />
+            </div>
             <ComposerDropZone
                 visible={dragging}
             />
 
-            <ComposerAttachments
-                files={files}
-                onRemove={removeFile}
-            />
+            <div className="relative z-10">
+                <ComposerAttachments
+                    files={files}
+                    onRemove={removeFile}
+                />
+            </div>
 
-            <div className="flex items-end gap-4">
+            <div className="relative z-10 flex items-end gap-4">
                 <ComposerInput
                     value={value}
                     disabled={disabled}
@@ -178,7 +205,19 @@ export default function Composer({
                 />
             </div>
 
-            <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-3">
+            <div
+                className="
+        relative
+        z-10
+        mt-4
+        flex
+        items-center
+        justify-between
+        border-t
+        border-white/5
+        pt-4
+    "
+            >
                 <p className="text-xs text-zinc-500">
                     Nexus AI may produce inaccurate information. Verify important responses.
                 </p>
@@ -191,6 +230,6 @@ export default function Composer({
                     <span>Shift + Enter New Line</span>
                 </div>
             </div>
-        </div>
+        </GlassPanel>
     );
 }

@@ -1,7 +1,9 @@
 "use client";
 
 import { memo } from "react";
+
 import AutoResizeTextarea from "../AutoResizeTextarea";
+import AnimatedPlaceholder from "./AnimatedPlaceholder";
 
 interface ComposerInputProps {
     value: string;
@@ -18,12 +20,19 @@ function ComposerInput({
     onChange,
     onSend,
 }: ComposerInputProps) {
+    const showAnimatedPlaceholder =
+        !disabled && value.trim().length === 0;
+
     return (
-        <div className="flex min-w-0 flex-1">
+        <div className="relative flex min-w-0 flex-1 items-end">
+            {showAnimatedPlaceholder && (
+                <AnimatedPlaceholder active />
+            )}
+
             <AutoResizeTextarea
                 value={value}
                 disabled={disabled}
-                placeholder={placeholder}
+                placeholder=""
                 onChange={onChange}
                 onEnter={onSend}
             />

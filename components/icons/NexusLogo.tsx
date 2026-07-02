@@ -9,7 +9,7 @@ type Variant = "mark" | "full";
 
 interface NexusLogoProps {
     variant?: Variant;
-    size?: "xs" | "sm" | "md" | "lg" | "xl";
+    size?: "xs" | "sm" | "md" | "lg" | "xl" | "hero";
     glow?: boolean;
     animated?: boolean;
     className?: string;
@@ -20,8 +20,9 @@ const sizes = {
     xs: 24,
     sm: 36,
     md: 48,
-    lg: 72,
+    lg: 96,
     xl: 120,
+    hero: 150,
 };
 
 export default function NexusLogo({

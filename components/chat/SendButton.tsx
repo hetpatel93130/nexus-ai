@@ -1,13 +1,14 @@
 "use client";
 
 import { memo } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUp, Loader2, Square } from "lucide-react";
-import { motion } from "framer-motion";
 
 interface SendButtonProps {
     disabled?: boolean;
     loading?: boolean;
     streaming?: boolean;
+    hasValue?: boolean;
     onClick: () => void;
     onStop?: () => void;
 }
@@ -16,18 +17,17 @@ function SendButton({
     disabled = false,
     loading = false,
     streaming = false,
+    hasValue = false,
     onClick,
     onStop,
 }: SendButtonProps) {
     const isBusy = loading || streaming;
+    const isActive = hasValue && !disabled && !isBusy;
 
     return (
         <motion.button
-            whileTap={{ scale: 0.94 }}
-            whileHover={{
-                scale: disabled ? 1 : 1.04,
-            }}
             type="button"
+            aria-label={isBusy ? "Stop generating" : "Send message"}
             disabled={disabled && !isBusy}
             onClick={() => {
                 if (isBusy) {
@@ -37,39 +37,152 @@ function SendButton({
 
                 onClick();
             }}
+            whileTap={{
+                scale: 0.96,
+            }}
+            whileHover={
+                disabled
+                    ? {}
+                    : {
+                        scale: 1.03,
+                        y: -1,
+                    }
+            }
+            animate={{
+                boxShadow: isActive
+                    ? "0 10px 35px rgba(255,255,255,0.10)"
+                    : "0 0 0 rgba(255,255,255,0)",
+            }}
+            transition={{
+                type: "spring",
+                stiffness: 420,
+                damping: 28,
+            }}
             className={`
+                relative
                 flex
                 h-11
                 w-11
                 shrink-0
                 items-center
                 justify-center
+                overflow-hidden
                 rounded-2xl
                 border
-                transition-all
-                duration-200
                 backdrop-blur-xl
+                transition-all
+                duration-300
+                focus-visible:outline-none
+                focus-visible:ring-2
+                focus-visible:ring-white/20
+
                 ${isBusy
-                    ? "border-red-500/20 bg-red-500/15 text-red-300 hover:bg-red-500/25"
-                    : disabled
-                        ? "cursor-not-allowed border-white/10 bg-white/5 text-zinc-500"
-                        : "border-cyan-400/20 bg-cyan-500/15 text-cyan-300 hover:border-cyan-400/40 hover:bg-cyan-500/25"
+                    ? "border-red-500/20 bg-red-500/15 text-red-300 hover:bg-red-500/20"
+                    : isActive
+                        ? "border-white bg-white text-black shadow-lg shadow-white/10"
+                        : disabled
+                            ? "cursor-not-allowed border-neutral-800 bg-neutral-900 text-neutral-500"
+                            : "border-neutral-800 bg-neutral-900 text-neutral-400 hover:border-neutral-600 hover:bg-neutral-800/90"
                 }
             `}
         >
-            {loading ? (
-                <Loader2
-                    size={18}
-                    className="animate-spin"
-                />
-            ) : streaming ? (
-                <Square
-                    size={15}
-                    fill="currentColor"
-                />
-            ) : (
-                <ArrowUp size={18} />
-            )}
+            {/* Premium Glow */}
+            <motion.div
+                aria-hidden
+                className="absolute inset-0 rounded-2xl bg-white"
+                animate={{
+                    opacity: isActive ? 0.12 : 0,
+                    scale: isActive ? 1 : 0.85,
+                }}
+                transition={{
+                    duration: 0.25,
+                }}
+            />
+
+            {/* Icon */}
+            <div className="relative z-10 flex items-center justify-center">
+                <AnimatePresence mode="wait" initial={false}>
+                    {loading ? (
+                        <motion.div
+                            key="loading"
+                            initial={{
+                                opacity: 0,
+                                rotate: -90,
+                                scale: 0.8,
+                            }}
+                            animate={{
+                                opacity: 1,
+                                rotate: 0,
+                                scale: 1,
+                            }}
+                            exit={{
+                                opacity: 0,
+                                rotate: 90,
+                                scale: 0.8,
+                            }}
+                            transition={{
+                                duration: 0.18,
+                            }}
+                        >
+                            <Loader2
+                                size={18}
+                                className="animate-spin"
+                            />
+                        </motion.div>
+                    ) : streaming ? (
+                        <motion.div
+                            key="streaming"
+                            initial={{
+                                opacity: 0,
+                                scale: 0.8,
+                            }}
+                            animate={{
+                                opacity: 1,
+                                scale: 1,
+                            }}
+                            exit={{
+                                opacity: 0,
+                                scale: 0.8,
+                            }}
+                            transition={{
+                                duration: 0.18,
+                            }}
+                        >
+                            <Square
+                                size={15}
+                                fill="currentColor"
+                            />
+                        </motion.div>
+                    ) : (
+                        <motion.div
+                            key="send"
+                            initial={{
+                                opacity: 0,
+                                y: 4,
+                            }}
+                            animate={{
+                                opacity: 1,
+                                y: isActive ? -1 : 0,
+                            }}
+                            exit={{
+                                opacity: 0,
+                                y: -4,
+                            }}
+                            transition={{
+                                type: "spring",
+                                stiffness: 500,
+                                damping: 30,
+                                mass: 0.7,
+                            }}
+                        >
+                            <ArrowUp
+                                size={18}
+                                strokeWidth={2.4}
+                            />
+                        </motion.div>
+                    )}
+                </AnimatePresence>
+            </div>
         </motion.button>
     );
 }

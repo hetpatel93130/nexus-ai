@@ -5,3 +5,5 @@ export { default as Container } from "./Container";
 export { default as Glass } from "./Glass";
 export { default as Heading } from "./Heading";
 export { default as Section } from "./Section";
+export { default as GlassPanel } from "./GlassPanel";
+export { default as PremiumButton } from "./PremiumButton";

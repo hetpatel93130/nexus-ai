@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 
+import { chatService } from "@/lib/chat/service";
+
 export async function POST(request: Request) {
     try {
         const body = await request.json();
@@ -20,15 +22,19 @@ export async function POST(request: Request) {
             );
         }
 
-        // Temporary AI response.
-        // Gemini/OpenAI provider will be connected later.
+        const response =
+            await chatService.sendMessage(message);
+
         return NextResponse.json({
-            message: `You said: ${message}`,
+            message: response.text,
         });
-    } catch {
+    } catch (error) {
+        console.error(error);
+
         return NextResponse.json(
             {
-                message: "Invalid request.",
+                message:
+                    "Something went wrong while contacting Nexus AI.",
             },
             {
                 status: 500,
