@@ -2,7 +2,10 @@
 
 import { memo } from "react";
 import { motion } from "framer-motion";
-import { Bot, User, Loader2 } from "lucide-react";
+import { Bot, User } from "lucide-react";
+
+import StreamingCursor from "./messages/StreamingCursor";
+import ThinkingBubble from "../messages/ThinkingBubble";
 
 import MarkdownRenderer from "./MarkdownRenderer";
 import CopyButton from "./CopyButton";
@@ -20,10 +23,18 @@ function MessageBubble({
 
     return (
         <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{
+                opacity: 0,
+                y: 14,
+                filter: "blur(6px)",
+            }}
+            animate={{
+                opacity: 1,
+                y: 0,
+                filter: "blur(0px)",
+            }}
             transition={{
-                duration: 0.25,
+                duration: 0.28,
                 ease: "easeOut",
             }}
             className={`flex w-full ${isUser ? "justify-end" : "justify-start"
@@ -33,10 +44,11 @@ function MessageBubble({
                 className={`flex w-full max-w-[92%] gap-4 ${isUser ? "flex-row-reverse" : ""
                     }`}
             >
+                {/* Avatar */}
                 <div
                     className={`mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border backdrop-blur-xl ${isUser
-                            ? "border-cyan-400/20 bg-cyan-500/10 text-cyan-300"
-                            : "border-violet-400/20 bg-violet-500/10 text-violet-300"
+                        ? "border-cyan-400/20 bg-cyan-500/10 text-cyan-300"
+                        : "border-violet-400/20 bg-violet-500/10 text-violet-300"
                         }`}
                 >
                     {isUser ? (
@@ -46,14 +58,27 @@ function MessageBubble({
                     )}
                 </div>
 
+                {/* Content */}
                 <div
                     className={`group flex flex-1 flex-col ${isUser ? "items-end" : "items-start"
                         }`}
                 >
+                    {!isUser && (
+                        <div className="mb-2 flex items-center gap-2 px-2">
+                            <span className="text-sm font-semibold text-white">
+                                Nexus
+                            </span>
+
+                            <span className="rounded-full border border-cyan-500/20 bg-cyan-500/10 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-cyan-300">
+                                Alpha 2.0
+                            </span>
+                        </div>
+                    )}
+
                     <div
                         className={`w-full overflow-hidden rounded-3xl border backdrop-blur-2xl ${isUser
-                                ? "border-cyan-400/20 bg-cyan-500/10"
-                                : "border-white/10 bg-white/5"
+                            ? "border-cyan-400/20 bg-cyan-500/10"
+                            : "border-white/10 bg-white/5"
                             }`}
                     >
                         <div className="px-6 py-5">
@@ -62,20 +87,23 @@ function MessageBubble({
                                     {message.message}
                                 </p>
                             ) : message.status === "thinking" ? (
-                                <div className="flex items-center gap-3 text-zinc-400">
-                                    <Loader2 className="h-4 w-4 animate-spin" />
-                                    <span>Nexus is thinking...</span>
-                                </div>
+                                <ThinkingBubble />
                             ) : (
-                                <MarkdownRenderer
-                                    content={message.message}
-                                />
+                                <div>
+                                    <MarkdownRenderer
+                                        content={message.message}
+                                    />
+
+                                    {message.status === "streaming" && (
+                                        <StreamingCursor />
+                                    )}
+                                </div>
                             )}
                         </div>
                     </div>
 
                     {!isUser &&
-                        message.status !== "thinking" && (
+                        message.status === "complete" && (
                             <div className="mt-2 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
                                 <CopyButton
                                     text={message.message}

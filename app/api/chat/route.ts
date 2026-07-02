@@ -1,5 +1,3 @@
-import { NextResponse } from "next/server";
-
 import { chatService } from "@/lib/chat/service";
 
 import type { ChatMessage } from "@/lib/ai";
@@ -13,32 +11,36 @@ export async function POST(request: Request) {
             : [];
 
         if (messages.length === 0) {
-            return NextResponse.json(
-                {
-                    message: "Message is required.",
-                },
+            return new Response(
+                "Message is required.",
                 {
                     status: 400,
                 }
             );
         }
 
-        const response =
-            await chatService.sendConversation(
+        const stream =
+            chatService.streamConversation(
                 messages
             );
 
-        return NextResponse.json({
-            message: response.text,
+        return new Response(stream, {
+            headers: {
+                "Content-Type":
+                    "text/plain; charset=utf-8",
+
+                "Cache-Control":
+                    "no-cache",
+
+                Connection:
+                    "keep-alive",
+            },
         });
     } catch (error) {
-        console.error(error);
+        console.error("API ERROR:", error);
 
-        return NextResponse.json(
-            {
-                message:
-                    "Something went wrong while contacting Nexus AI.",
-            },
+        return new Response(
+            error instanceof Error ? error.message : "Unknown error",
             {
                 status: 500,
             }

@@ -26,6 +26,7 @@ function ComposerActions({
             />
 
             <SendButton
+            
                 disabled={disabled || !canSend}
                 onClick={onSend}
             />

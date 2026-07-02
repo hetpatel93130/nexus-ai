@@ -5,6 +5,7 @@ export interface Message {
 
     status?:
     | "thinking"
+    | "streaming"
     | "complete"
     | "error";
 }

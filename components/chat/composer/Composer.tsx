@@ -141,7 +141,7 @@ export default function Composer({
             onDrop={handleDrop}
             glow
             elevated
-            className="px-5 py-4"
+            className="group rounded-[30px] border border-cyan-400/15 bg-white/[0.035] px-6 py-6 shadow-[0_0_40px_rgba(34,211,238,0.08)] transition-all duration-300 focus-within:border-cyan-300/40 focus-within:shadow-[0_0_80px_rgba(34,211,238,0.22)]"
         ><div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[28px]">
                 <div
                     className="
@@ -194,7 +194,7 @@ export default function Composer({
                     disabled={disabled}
                     onChange={onChange}
                     onSend={handleSend}
-                    placeholder="Message Nexus AI..."
+                    placeholder="Ask Nexus anything..."
                 />
 
                 <ComposerActions

@@ -44,14 +44,14 @@ function SendButton({
                 disabled
                     ? {}
                     : {
-                        scale: 1.03,
-                        y: -1,
+                        scale: 1.08,
+                        y: -2,
                     }
             }
             animate={{
                 boxShadow: isActive
-                    ? "0 10px 35px rgba(255,255,255,0.10)"
-                    : "0 0 0 rgba(255,255,255,0)",
+                    ? "0 0 40px rgba(34,211,238,0.35)"
+                    : "0 0 0 rgba(34,211,238,0)",
             }}
             transition={{
                 type: "spring",
@@ -79,7 +79,7 @@ function SendButton({
                 ${isBusy
                     ? "border-red-500/20 bg-red-500/15 text-red-300 hover:bg-red-500/20"
                     : isActive
-                        ? "border-white bg-white text-black shadow-lg shadow-white/10"
+                        ? "border-cyan-300/70 bg-cyan-300 text-slate-950 shadow-lg shadow-cyan-400/30 hover:shadow-cyan-400/50"
                         : disabled
                             ? "cursor-not-allowed border-neutral-800 bg-neutral-900 text-neutral-500"
                             : "border-neutral-800 bg-neutral-900 text-neutral-400 hover:border-neutral-600 hover:bg-neutral-800/90"
@@ -89,7 +89,7 @@ function SendButton({
             {/* Premium Glow */}
             <motion.div
                 aria-hidden
-                className="absolute inset-0 rounded-2xl bg-white"
+                className="absolute inset-0 rounded-2xl bg-cyan-300"
                 animate={{
                     opacity: isActive ? 0.12 : 0,
                     scale: isActive ? 1 : 0.85,

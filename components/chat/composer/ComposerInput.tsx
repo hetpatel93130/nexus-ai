@@ -16,7 +16,7 @@ interface ComposerInputProps {
 function ComposerInput({
     value,
     disabled = false,
-    placeholder = "Ask Nexus AI anything...",
+    placeholder = "Ask Nexus anything...",
     onChange,
     onSend,
 }: ComposerInputProps) {

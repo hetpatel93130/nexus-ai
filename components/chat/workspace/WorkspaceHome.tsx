@@ -6,28 +6,18 @@ import WorkspaceHero from "./WorkspaceHero";
 import ContinueCard from "./ContinueCard";
 import WorkflowGrid from "./WorkflowGrid";
 
-import Composer from "../composer/Composer";
-
 interface WorkspaceHomeProps {
-    input: string;
-    isLoading: boolean;
     hasMessages: boolean;
-    onInputChange: (value: string) => void;
-    onSend: () => void;
     children?: React.ReactNode;
 }
 
 export default function WorkspaceHome({
-    input,
-    isLoading,
     hasMessages,
-    onInputChange,
-    onSend,
     children,
 }: WorkspaceHomeProps) {
     return (
-        <main className="relative min-h-full overflow-hidden bg-gradient-to-b from-[#030712] via-[#070B17] to-black">
-            {/* Aurora Background */}
+        <div className="relative min-h-full overflow-hidden">
+            {/* Aurora */}
             <div className="pointer-events-none absolute inset-0 overflow-hidden">
                 <motion.div
                     animate={{
@@ -55,34 +45,9 @@ export default function WorkspaceHome({
                 />
             </div>
 
-            <div className="relative z-10 mx-auto flex max-w-6xl flex-col items-center px-6 pt-10 pb-24">
-
-                {/* Hero */}
+            <div className="relative z-10 mx-auto flex max-w-6xl flex-col px-6 pt-10">
                 <WorkspaceHero compact={hasMessages} />
 
-                {/* Composer */}
-                <motion.div
-                    layout
-                    transition={{
-                        layout: {
-                            duration: 0.55,
-                        },
-                    }}
-                    className={
-                        hasMessages
-                            ? "mt-8 w-full max-w-4xl"
-                            : "mt-14 w-full max-w-4xl"
-                    }
-                >
-                    <Composer
-                        value={input}
-                        onChange={onInputChange}
-                        onSend={onSend}
-                        loading={isLoading}
-                    />
-                </motion.div>
-
-                {/* Continue + Workflow (ALWAYS MOUNTED) */}
                 <motion.div
                     layout
                     animate={{
@@ -96,7 +61,7 @@ export default function WorkspaceHome({
                         duration: 0.45,
                         ease: "easeInOut",
                     }}
-                    className="w-full overflow-hidden"
+                    className="overflow-hidden"
                     style={{
                         pointerEvents: hasMessages ? "none" : "auto",
                     }}
@@ -108,7 +73,6 @@ export default function WorkspaceHome({
                     </div>
                 </motion.div>
 
-                {/* Messages (ALWAYS MOUNTED) */}
                 <motion.div
                     layout
                     animate={{
@@ -120,7 +84,6 @@ export default function WorkspaceHome({
                         duration: 0.45,
                         ease: "easeOut",
                     }}
-                    className="w-full"
                     style={{
                         pointerEvents: hasMessages ? "auto" : "none",
                     }}
@@ -128,6 +91,6 @@ export default function WorkspaceHome({
                     {children}
                 </motion.div>
             </div>
-        </main>
+        </div>
     );
 }

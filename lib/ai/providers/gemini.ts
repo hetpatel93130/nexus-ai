@@ -86,6 +86,8 @@ export class GeminiProvider extends BaseAIProvider {
         for await (const chunk of stream) {
             const text = chunk.text;
 
+            console.log("GEMINI CHUNK:", JSON.stringify(text));
+
             if (text) {
                 yield text;
             }

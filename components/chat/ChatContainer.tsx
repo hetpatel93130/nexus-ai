@@ -1,6 +1,10 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import {
+    useCallback,
+    useRef,
+    useState,
+} from "react";
 
 import Layout from "./layout/Layout";
 import type { Message } from "@/types/chat";
@@ -14,6 +18,10 @@ export default function ChatContainer() {
 
     const [isLoading, setIsLoading] =
         useState(false);
+    const abortControllerRef =
+        useRef<AbortController | null>(
+            null
+        );
 
     const sendMessage = useCallback(async () => {
         const content = input.trim();
@@ -44,10 +52,15 @@ export default function ChatContainer() {
         setIsLoading(true);
 
         try {
+            abortControllerRef.current =
+                new AbortController();
             const response = await fetch(
                 "/api/chat",
                 {
                     method: "POST",
+
+                    signal:
+                        abortControllerRef.current.signal,
 
                     headers: {
                         "Content-Type":
@@ -82,19 +95,60 @@ export default function ChatContainer() {
                 throw new Error();
             }
 
-            const data =
-                await response.json();
+            const reader =
+                response.body?.getReader();
+
+            if (!reader) {
+                throw new Error();
+            }
+
+            const decoder =
+                new TextDecoder();
+
+            let aiText = "";
+
+            while (true) {
+                const {
+                    value,
+                    done,
+                } =
+                    await reader.read();
+
+                if (done) {
+                    break;
+                }
+                const chunk = decoder.decode(
+                    value,
+                    {
+                        stream: true,
+                    }
+                );
+
+                console.log("CHUNK:", chunk);
+
+                aiText += chunk;
+
+                setMessages((previous) =>
+                    previous.map((message) =>
+                        message.status === "thinking" ||
+                            message.status === "streaming"
+                            ? {
+                                ...message,
+                                message: aiText,
+                                status: "streaming",
+                            }
+                            : message
+                    )
+                );
+            }
 
             setMessages((previous) =>
                 previous.map((message) =>
-                    message.status ===
-                        "thinking"
+                    message.status === "thinking" ||
+                        message.status === "streaming"
                         ? {
                             ...message,
-                            message:
-                                data.message,
-                            status:
-                                "complete",
+                            status: "complete",
                         }
                         : message
                 )
@@ -102,8 +156,8 @@ export default function ChatContainer() {
         } catch {
             setMessages((previous) =>
                 previous.map((message) =>
-                    message.status ===
-                        "thinking"
+                    message.status === "thinking" ||
+                        message.status === "streaming"
                         ? {
                             ...message,
                             message:
@@ -115,6 +169,7 @@ export default function ChatContainer() {
                 )
             );
         } finally {
+            abortControllerRef.current = null;
             setIsLoading(false);
         }
     }, [

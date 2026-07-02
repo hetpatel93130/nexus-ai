@@ -4,8 +4,19 @@ export interface ChatMessage {
 }
 
 export interface GenerateOptions {
+    /**
+     * Exact provider model name.
+     * Filled automatically by the AIOrchestrator.
+     * Example:
+     * gemini-2.5-flash
+     * llama-3.3-70b-versatile
+     */
+    model?: string;
+
     messages: ChatMessage[];
+
     temperature?: number;
+
     maxTokens?: number;
 }
 
