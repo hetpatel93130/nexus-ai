@@ -24,6 +24,14 @@ export class ChatService {
         });
     }
 
+    async sendConversation(
+        messages: ChatMessage[]
+    ): Promise<AIResponse> {
+        return aiManager.generate({
+            messages,
+        });
+    }
+
     streamMessage(
         message: string,
         history: ChatMessage[] = []
@@ -36,10 +44,19 @@ export class ChatService {
             },
         ];
 
-        const stream =
-            aiManager.generateStream({
-                messages,
-            });
+        const stream = aiManager.generateStream({
+            messages,
+        });
+
+        return toReadableStream(stream);
+    }
+
+    streamConversation(
+        messages: ChatMessage[]
+    ): ReadableStream<Uint8Array> {
+        const stream = aiManager.generateStream({
+            messages,
+        });
 
         return toReadableStream(stream);
     }

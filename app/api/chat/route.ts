@@ -2,16 +2,17 @@ import { NextResponse } from "next/server";
 
 import { chatService } from "@/lib/chat/service";
 
+import type { ChatMessage } from "@/lib/ai";
+
 export async function POST(request: Request) {
     try {
         const body = await request.json();
 
-        const message =
-            typeof body.message === "string"
-                ? body.message.trim()
-                : "";
+        const messages: ChatMessage[] = Array.isArray(body.messages)
+            ? body.messages
+            : [];
 
-        if (!message) {
+        if (messages.length === 0) {
             return NextResponse.json(
                 {
                     message: "Message is required.",
@@ -23,7 +24,9 @@ export async function POST(request: Request) {
         }
 
         const response =
-            await chatService.sendMessage(message);
+            await chatService.sendConversation(
+                messages
+            );
 
         return NextResponse.json({
             message: response.text,

@@ -3,6 +3,7 @@
 import { useCallback, useState } from "react";
 
 import Layout from "./layout/Layout";
+
 import type { Message } from "@/types/chat";
 
 export default function ChatContainer() {
@@ -23,7 +24,12 @@ export default function ChatContainer() {
             sender: "user",
         };
 
-        setMessages((previous) => [...previous, userMessage]);
+        const conversation = [
+            ...messages,
+            userMessage,
+        ];
+
+        setMessages(conversation);
         setInput("");
         setIsLoading(true);
 
@@ -31,18 +37,32 @@ export default function ChatContainer() {
             const response = await fetch("/api/chat", {
                 method: "POST",
                 headers: {
-                    "Content-Type": "application/json",
+                    "Content-Type":
+                        "application/json",
                 },
                 body: JSON.stringify({
-                    message: content,
+                    messages: conversation.map(
+                        (message) => ({
+                            role:
+                                message.sender ===
+                                    "user"
+                                    ? "user"
+                                    : "assistant",
+                            content:
+                                message.message,
+                        })
+                    ),
                 }),
             });
 
             if (!response.ok) {
-                throw new Error("Failed to generate response.");
+                throw new Error(
+                    "Failed to generate response."
+                );
             }
 
-            const data = await response.json();
+            const data =
+                await response.json();
 
             const aiMessage: Message = {
                 id: Date.now() + 1,
@@ -50,7 +70,10 @@ export default function ChatContainer() {
                 sender: "ai",
             };
 
-            setMessages((previous) => [...previous, aiMessage]);
+            setMessages((previous) => [
+                ...previous,
+                aiMessage,
+            ]);
         } catch {
             const errorMessage: Message = {
                 id: Date.now() + 1,
@@ -59,11 +82,14 @@ export default function ChatContainer() {
                 sender: "ai",
             };
 
-            setMessages((previous) => [...previous, errorMessage]);
+            setMessages((previous) => [
+                ...previous,
+                errorMessage,
+            ]);
         } finally {
             setIsLoading(false);
         }
-    }, [input, isLoading]);
+    }, [input, isLoading, messages]);
 
     return (
         <Layout
