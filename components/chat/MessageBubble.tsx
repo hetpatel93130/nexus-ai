@@ -2,16 +2,12 @@
 
 import { memo } from "react";
 import { motion } from "framer-motion";
-import { Bot, User } from "lucide-react";
+import { Bot, User, Loader2 } from "lucide-react";
 
 import MarkdownRenderer from "./MarkdownRenderer";
 import CopyButton from "./CopyButton";
 
-export interface Message {
-    id: number;
-    message: string;
-    sender: "user" | "ai";
-}
+import type { Message } from "@/types/chat";
 
 interface MessageBubbleProps {
     message: Message;
@@ -39,8 +35,8 @@ function MessageBubble({
             >
                 <div
                     className={`mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border backdrop-blur-xl ${isUser
-                        ? "border-cyan-400/20 bg-cyan-500/10 text-cyan-300"
-                        : "border-violet-400/20 bg-violet-500/10 text-violet-300"
+                            ? "border-cyan-400/20 bg-cyan-500/10 text-cyan-300"
+                            : "border-violet-400/20 bg-violet-500/10 text-violet-300"
                         }`}
                 >
                     {isUser ? (
@@ -56,8 +52,8 @@ function MessageBubble({
                 >
                     <div
                         className={`w-full overflow-hidden rounded-3xl border backdrop-blur-2xl ${isUser
-                            ? "border-cyan-400/20 bg-cyan-500/10"
-                            : "border-white/10 bg-white/5"
+                                ? "border-cyan-400/20 bg-cyan-500/10"
+                                : "border-white/10 bg-white/5"
                             }`}
                     >
                         <div className="px-6 py-5">
@@ -65,6 +61,11 @@ function MessageBubble({
                                 <p className="whitespace-pre-wrap break-words text-[15px] leading-8 text-white">
                                     {message.message}
                                 </p>
+                            ) : message.status === "thinking" ? (
+                                <div className="flex items-center gap-3 text-zinc-400">
+                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                    <span>Nexus is thinking...</span>
+                                </div>
                             ) : (
                                 <MarkdownRenderer
                                     content={message.message}
@@ -73,14 +74,15 @@ function MessageBubble({
                         </div>
                     </div>
 
-                    {!isUser && (
-                        <div className="mt-2 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-                            <CopyButton
-                                text={message.message}
-                                label="Copy Response"
-                            />
-                        </div>
-                    )}
+                    {!isUser &&
+                        message.status !== "thinking" && (
+                            <div className="mt-2 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+                                <CopyButton
+                                    text={message.message}
+                                    label="Copy Response"
+                                />
+                            </div>
+                        )}
                 </div>
             </div>
         </motion.div>

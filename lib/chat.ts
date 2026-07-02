@@ -3,7 +3,9 @@ import type { Message } from "@/types/chat";
 /**
  * Create a user message
  */
-export function createUserMessage(content: string): Message {
+export function createUserMessage(
+    content: string
+): Message {
     return {
         id: Date.now(),
         sender: "user",
@@ -14,7 +16,9 @@ export function createUserMessage(content: string): Message {
 /**
  * Create an assistant message
  */
-export function createAssistantMessage(content: string): Message {
+export function createAssistantMessage(
+    content: string
+): Message {
     return {
         id: Date.now() + 1,
         sender: "ai",
