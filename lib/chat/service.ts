@@ -1,5 +1,6 @@
 import { aiManager } from "@/lib/ai";
 import { toReadableStream } from "@/lib/ai/stream";
+import type { StreamEvent } from "@/lib/ai/stream";
 
 import type {
     AIResponse,

@@ -1,9 +1,20 @@
+import {
+    ErrorAction,
+    ErrorClassifier,
+} from "../runtime/ErrorClassifier";
+
+import { SwitchModelError } from "../runtime/SwitchModelError";
+
 import type {
     AIProvider,
     AIResponse,
     GenerateOptions,
 } from "../../types";
+
 export class RetryManager {
+    private readonly classifier =
+        new ErrorClassifier();
+
     constructor(
         private readonly retries = 2
     ) { }
@@ -24,15 +35,50 @@ export class RetryManager {
                     options
                 );
             } catch (error) {
+
+                console.error("\n==============================");
+                console.error("PROVIDER:", provider.name);
+                console.error("ERROR:");
+                console.error(error);
+                console.error("==============================\n");
+
                 lastError = error;
 
-                if (
-                    attempt < this.retries
-                ) {
-                    await this.delay(
-                        500 *
-                        (attempt + 1)
+                const action =
+                    this.classifier.classify(
+                        error
                     );
+
+                switch (action) {
+
+                    case ErrorAction.SwitchModel:
+
+                        console.log(
+                            "➡️ Switching to next model..."
+                        );
+
+                        throw new SwitchModelError();
+
+                    case ErrorAction.Fatal:
+                        throw error;
+
+                    case ErrorAction.Retry:
+
+                        console.log(
+                            `🔄 Retry ${attempt + 1}/${this.retries}`
+                        );
+
+                        if (
+                            attempt < this.retries
+                        ) {
+                            await this.delay(
+                                500 * (attempt + 1)
+                            );
+
+                            continue;
+                        }
+
+                        break;
                 }
             }
         }
@@ -58,15 +104,50 @@ export class RetryManager {
 
                 return;
             } catch (error) {
+
+                console.error("\n==============================");
+                console.error("PROVIDER:", provider.name);
+                console.error("ERROR:");
+                console.error(error);
+                console.error("==============================\n");
+
                 lastError = error;
 
-                if (
-                    attempt < this.retries
-                ) {
-                    await this.delay(
-                        500 *
-                        (attempt + 1)
+                const action =
+                    this.classifier.classify(
+                        error
                     );
+
+                switch (action) {
+
+                    case ErrorAction.SwitchModel:
+
+                        console.log(
+                            "➡️ Switching to next model..."
+                        );
+
+                        throw new SwitchModelError();
+
+                    case ErrorAction.Fatal:
+                        throw error;
+
+                    case ErrorAction.Retry:
+
+                        console.log(
+                            `🔄 Retry ${attempt + 1}/${this.retries}`
+                        );
+
+                        if (
+                            attempt < this.retries
+                        ) {
+                            await this.delay(
+                                500 * (attempt + 1)
+                            );
+
+                            continue;
+                        }
+
+                        break;
                 }
             }
         }

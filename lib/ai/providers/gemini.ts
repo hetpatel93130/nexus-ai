@@ -17,9 +17,15 @@ export class GeminiProvider extends BaseAIProvider {
     async generate(
         options: GenerateOptions
     ): Promise<AIResponse> {
+        if (!options.model) {
+            throw new Error(
+                "GeminiProvider requires options.model."
+            );
+        }
+
         const response =
             await client.models.generateContent({
-                model: "gemini-2.5-flash",
+                model: options.model,
 
                 contents: options.messages.map(
                     (message) => ({
@@ -55,9 +61,15 @@ export class GeminiProvider extends BaseAIProvider {
     async *generateStream(
         options: GenerateOptions
     ): AsyncGenerator<string> {
+        if (!options.model) {
+            throw new Error(
+                "GeminiProvider requires options.model."
+            );
+        }
+
         const stream =
             await client.models.generateContentStream({
-                model: "gemini-2.5-flash",
+                model: options.model,
 
                 contents: options.messages.map(
                     (message) => ({
@@ -85,8 +97,6 @@ export class GeminiProvider extends BaseAIProvider {
 
         for await (const chunk of stream) {
             const text = chunk.text;
-
-            console.log("GEMINI CHUNK:", JSON.stringify(text));
 
             if (text) {
                 yield text;

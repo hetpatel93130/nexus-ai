@@ -1,12 +1,13 @@
 import { Capability } from "../../types/Capability";
 import { createModel } from "../../factory/ModelFactory";
+import { Provider } from "../../types/Provider";
 
 export const Gemini25Flash = createModel({
     id: "gemini-2.5-flash",
 
     name: "Gemini 2.5 Flash",
 
-    provider: "gemini",
+    provider: Provider.GEMINI,
 
     apiModel: "gemini-2.5-flash",
 
@@ -16,6 +17,7 @@ export const Gemini25Flash = createModel({
         Capability.CHAT,
         Capability.REASONING,
         Capability.CODING,
+        Capability.MATHEMATICS,
         Capability.VISION,
         Capability.LONG_CONTEXT,
         Capability.STREAMING,
@@ -26,13 +28,13 @@ export const Gemini25Flash = createModel({
     ],
 
     scores: {
-        reasoning: 95,
-        coding: 94,
-        mathematics: 93,
-        creativity: 92,
+        reasoning: 96,
+        coding: 95,
+        mathematics: 95,
+        creativity: 93,
         vision: 98,
         speed: 99,
-        reliability: 96,
+        reliability: 97,
         instructionFollowing: 97,
     },
 
@@ -50,7 +52,7 @@ export const Gemini25Pro = createModel({
 
     name: "Gemini 2.5 Pro",
 
-    provider: "gemini",
+    provider: Provider.GEMINI,
 
     apiModel: "gemini-2.5-pro",
 
@@ -60,6 +62,7 @@ export const Gemini25Pro = createModel({
         Capability.CHAT,
         Capability.REASONING,
         Capability.CODING,
+        Capability.MATHEMATICS,
         Capability.VISION,
         Capability.LONG_CONTEXT,
         Capability.STREAMING,
@@ -71,12 +74,12 @@ export const Gemini25Pro = createModel({
 
     scores: {
         reasoning: 99,
-        coding: 98,
+        coding: 99,
         mathematics: 99,
         creativity: 97,
         vision: 99,
-        speed: 88,
-        reliability: 98,
+        speed: 90,
+        reliability: 99,
         instructionFollowing: 99,
     },
 

@@ -117,16 +117,39 @@ export default function ChatContainer() {
                 if (done) {
                     break;
                 }
-                const chunk = decoder.decode(
-                    value,
-                    {
-                        stream: true,
+                const chunk = decoder.decode(value, {
+                    stream: true,
+                });
+
+                const lines = chunk
+                    .split("\n")
+                    .filter(Boolean);
+
+                for (const line of lines) {
+
+                    const event = JSON.parse(line);
+
+                    if (event.type === "routing") {
+
+                        setMessages(previous =>
+                            previous.map(message =>
+                                message.status === "thinking"
+                                    ? {
+                                        ...message,
+                                        routing: event.data,
+                                    }
+                                    : message
+                            )
+                        );
+
+                        continue;
                     }
-                );
 
-                console.log("CHUNK:", chunk);
+                    if (event.type === "token") {
+                        aiText += event.data;
+                    }
 
-                aiText += chunk;
+                }
 
                 setMessages((previous) =>
                     previous.map((message) =>
@@ -135,6 +158,7 @@ export default function ChatContainer() {
                             ? {
                                 ...message,
                                 message: aiText,
+                                routing: message.routing,
                                 status: "streaming",
                             }
                             : message

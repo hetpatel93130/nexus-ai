@@ -97,6 +97,38 @@ function MessageBubble({
                                     {message.status === "streaming" && (
                                         <StreamingCursor />
                                     )}
+
+                                    {message.routing && (
+                                        <div className="mt-5 rounded-2xl border border-cyan-500/20 bg-cyan-500/5 p-4">
+                                            <div className="mb-3 text-xs font-semibold uppercase tracking-wider text-cyan-300">
+                                                🧠 Nexus Selected
+                                            </div>
+
+                                            <div className="grid grid-cols-2 gap-2 text-sm">
+                                                <div className="text-white/60">Model</div>
+                                                <div className="text-white">
+                                                    {message.routing.model}
+                                                </div>
+
+                                                <div className="text-white/60">Provider</div>
+                                                <div className="text-white">
+                                                    {message.routing.provider}
+                                                </div>
+
+                                                <div className="text-white/60">Score</div>
+                                                <div className="text-cyan-300">
+                                                    {(message.routing.score * 100).toFixed(1)}
+                                                </div>
+
+                                                <div className="text-white/60">Latency</div>
+                                                <div className="text-white">
+                                                    {message.routing.latency
+                                                        ? `${Math.round(message.routing.latency)} ms`
+                                                        : "--"}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    )}
                                 </div>
                             )}
                         </div>

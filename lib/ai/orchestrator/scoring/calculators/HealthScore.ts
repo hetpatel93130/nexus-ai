@@ -1,6 +1,9 @@
 import type { ModelNode } from "../../types/ModelNode";
 import type { ScoringContext } from "../ScoringContext";
 import { BaseScorePlugin } from "../BaseScorePlugin";
+import { RuntimeStatisticsEngine } from "../../engines/RuntimeStatisticsEngine";
+const statistics =
+    new RuntimeStatisticsEngine();
 
 export class HealthScore extends BaseScorePlugin {
     readonly name = "Health";
@@ -9,20 +12,14 @@ export class HealthScore extends BaseScorePlugin {
         model: ModelNode,
         _context: ScoringContext
     ): number {
-        const runtime = model.runtime;
-
-        if (!runtime.enabled) {
+        if (!model.runtime.enabled) {
             return 0;
         }
 
-        if (!runtime.healthy) {
-            return 0;
-        }
+        const score =
+            statistics.getHealthScore(model);
 
-        return Math.max(
-            0,
-            Math.min(1, runtime.successRate / 100)
-        );
+        return score / 100;
     }
 
     protected reason(
@@ -38,8 +35,10 @@ export class HealthScore extends BaseScorePlugin {
             return "Model is unhealthy.";
         }
 
-        return `Success rate ${model.runtime.successRate.toFixed(
-            1
-        )}% (${Math.round(value * 100)}%).`;
+        return [
+            `Health: ${statistics.getHealthScore(model).toFixed(1)}`,
+            `Success: ${model.runtime.successRate.toFixed(1)}%`,
+            `Failures: ${model.runtime.consecutiveFailures}`,
+        ].join(" | ");
     }
 }

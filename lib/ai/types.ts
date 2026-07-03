@@ -22,6 +22,38 @@ export interface GenerateOptions {
 
 export interface AIResponse {
     text: string;
+
+    metadata?: {
+        provider: string;
+
+        model: string;
+
+        apiModel: string;
+
+        score?: number;
+
+        latency?: number;
+
+        fallback?: boolean;
+
+        routing?: {
+            capability?: number;
+
+            quality?: number;
+
+            health?: number;
+
+            latency?: number;
+
+            cost?: number;
+
+            preference?: number;
+
+            total?: number;
+
+            reason?: string;
+        };
+    };
 }
 
 export interface AIProvider {

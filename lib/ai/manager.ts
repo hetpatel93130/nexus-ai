@@ -1,6 +1,7 @@
 import { conversation } from "./conversation";
 
 import { AIRouter } from "./orchestrator/routing/AIRouter";
+import type { StreamEvent } from "./stream";
 
 import type { GenerateOptions } from "./types";
 
@@ -19,7 +20,7 @@ export class AIManager {
 
     generateStream(
         options: GenerateOptions
-    ) {
+    ): AsyncGenerator<string | StreamEvent> {
         return this.router.generateStream(
             conversation.build(options)
         );

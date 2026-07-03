@@ -1,5 +1,3 @@
-import { DEFAULT_SCORE_WEIGHTS } from "./ScoreWeights";
-
 import type {
     ScoringContext,
     UserPreferences,
@@ -8,16 +6,46 @@ import type {
 import type { ModelNode } from "../types/ModelNode";
 import type { Task } from "../types/Task";
 
+import { PolicyEngine } from "../policy/PolicyEngine";
+
+const policyEngine =
+    new PolicyEngine();
+
 export class ScoringContextFactory {
     create(
         task: Task,
         candidateModels: ModelNode[],
         preferences: UserPreferences = {}
     ): ScoringContext {
+
+        const policy =
+            policyEngine.resolve(task);
+
         return {
             task,
+
             candidateModels,
-            weights: DEFAULT_SCORE_WEIGHTS,
+
+            weights: {
+                capability: policy.capabilityWeight,
+
+                quality: policy.qualityWeight,
+
+                health: policy.healthWeight,
+
+                latency: policy.latencyWeight,
+
+                cost: policy.costWeight,
+
+                preference: policy.preferenceWeight,
+
+                thresholds: {
+                    maxLatency: 2000,
+
+                    minSuccessRate: 90,
+                },
+            },
+
             preferences,
         };
     }

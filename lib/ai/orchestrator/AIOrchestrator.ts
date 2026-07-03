@@ -6,46 +6,79 @@ import { DecisionEngine } from "./decision/DecisionEngine";
 import { ModelRegistry } from "./registry/ModelRegistry";
 
 import { ProviderResolver } from "./runtime/ProviderResolver";
+import { SwitchModelError } from "./runtime/SwitchModelError";
 
 import { ScoringContextFactory } from "./scoring/ScoringContextFactory";
-
+import { HealthEngine } from "./engines/HealthEngine";
+import { MetricsEngine } from "./engines/MetricsEngine";
+import { ContextFilter } from "./engines/ContextFilter";
+import type { StreamEvent } from "../stream";
+import { routingInspector } from "../runtime/RoutingInspector";
 import type {
     AIResponse,
     GenerateOptions,
 } from "../types";
 
 export class AIOrchestrator {
-    private readonly analyzer =
-        new TaskAnalyzer();
-
-    private readonly contextFactory =
-        new ScoringContextFactory();
-
-    private readonly decisionEngine =
-        new DecisionEngine();
-
     constructor(
         private readonly models: ModelRegistry,
 
         private readonly providers: ProviderResolver,
 
-        private readonly retry =
-            new RetryManager()
+        private readonly analyzer: TaskAnalyzer,
+
+        private readonly contextFactory: ScoringContextFactory,
+
+        private readonly decisionEngine: DecisionEngine,
+
+        private readonly retry: RetryManager,
+
+        private readonly health: HealthEngine,
+
+        private readonly metrics: MetricsEngine,
+
+        private readonly contextFilter: ContextFilter
     ) { }
+
+    private buildPrompt(
+        options: GenerateOptions
+    ): string {
+        return options.messages
+            .map((m) => m.content)
+            .join("\n");
+    }
 
     async generate(
         options: GenerateOptions
     ): Promise<AIResponse> {
+
         const prompt =
-            options.messages
-                .map((m) => m.content)
-                .join("\n");
+            this.buildPrompt(options);
 
         const task =
             this.analyzer.analyze(prompt);
 
+        this.health.refreshAll(
+            this.models.getAll()
+        );
+
+        const forceProvider =
+            process.env.FORCE_PROVIDER;
+
+        const availableModels =
+            this.models
+                .getAvailable()
+                .filter(
+                    (model) =>
+                        !forceProvider ||
+                        model.provider === forceProvider
+                );
+
         const candidates =
-            this.models.getAvailable();
+            this.contextFilter.filter(
+                availableModels,
+                task
+            );
 
         if (candidates.length === 0) {
             throw new Error(
@@ -65,35 +98,148 @@ export class AIOrchestrator {
                 context
             );
 
-        const provider =
-            this.providers.resolve(
-                decision.model
-            );
+        let lastError: unknown;
 
-        return this.retry.generate(
-            provider,
-            {
-                ...options,
+        for (const ranked of decision.ranked) {
 
-                model:
-                    decision.model.apiModel,
+            const model =
+                this.models.get(
+                    ranked.modelId
+                );
+
+            if (!model) {
+                continue;
             }
+
+            const provider =
+                this.providers.resolve(
+                    model
+                );
+
+            try {
+
+                const started =
+                    performance.now();
+
+                const response =
+                    await this.retry.generate(
+                        provider,
+                        {
+                            ...options,
+                            model: model.apiModel,
+                        }
+                    );
+
+                const latency =
+                    performance.now() - started;
+
+                this.health.markSuccess(
+                    model,
+                    latency
+                );
+                this.metrics.recordSuccess(
+                    model,
+                    {
+                        latency,
+                    }
+                );
+                routingInspector.set({
+                    provider: model.provider,
+                    model: model.name,
+                    apiModel: model.apiModel,
+                    score: ranked.total,
+                    latency,
+                    fallback:
+                        ranked !== decision.ranked[0],
+                });
+
+                response.metadata = {
+                    provider: model.provider,
+
+                    model: model.name,
+
+                    apiModel: model.apiModel,
+
+                    score: ranked.total,
+
+                    latency,
+
+                    fallback:
+                        ranked !== decision.ranked[0],
+
+                    routing: decision.routing,
+                };
+                console.table({
+                    Provider: model.provider,
+                    Model: model.name,
+                    API: model.apiModel,
+                    Score: ranked.total,
+                    Latency: `${latency.toFixed(0)} ms`,
+                    Fallback:
+                        ranked !== decision.ranked[0],
+                });
+
+                return response;
+            } catch (error) {
+
+                lastError = error;
+                this.health.markFailure(
+                    model
+                );
+                this.metrics.recordFailure(
+                    model
+                );
+
+                if (
+                    error instanceof
+                    SwitchModelError
+                ) {
+                    continue;
+                }
+
+                throw error;
+            }
+        }
+
+        throw (
+            lastError ??
+            new Error(
+                "No AI model could satisfy the request."
+            )
         );
     }
 
     async *generateStream(
         options: GenerateOptions
-    ): AsyncGenerator<string> {
+    ): AsyncGenerator<string | StreamEvent> {
+
         const prompt =
-            options.messages
-                .map((m) => m.content)
-                .join("\n");
+            this.buildPrompt(options);
 
         const task =
             this.analyzer.analyze(prompt);
 
+        this.health.refreshAll(
+            this.models.getAll()
+        );
+
+        const forceProvider =
+            process.env.FORCE_PROVIDER;
+
+        const availableModels =
+            this.models
+                .getAvailable()
+                .filter(
+                    (model) =>
+                        !forceProvider ||
+                        model.provider === forceProvider
+                );
+
         const candidates =
-            this.models.getAvailable();
+            this.contextFilter.filter(
+                availableModels,
+                task
+            );
 
         if (candidates.length === 0) {
             throw new Error(
@@ -113,19 +259,98 @@ export class AIOrchestrator {
                 context
             );
 
-        const provider =
-            this.providers.resolve(
-                decision.model
-            );
+        let lastError: unknown;
 
-        yield* this.retry.generateStream(
-            provider,
-            {
-                ...options,
+        for (const ranked of decision.ranked) {
 
-                model:
-                    decision.model.apiModel,
+            const model =
+                this.models.get(
+                    ranked.modelId
+                );
+
+            if (!model) {
+                continue;
             }
+
+            const provider =
+                this.providers.resolve(
+                    model
+                );
+
+            try {
+
+                const started = performance.now();
+                yield {
+                    type: "routing",
+                    data: {
+                        provider: model.provider,
+                        model: model.name,
+                        apiModel: model.apiModel,
+                        score: ranked.total,
+                        fallback:
+                            ranked !== decision.ranked[0],
+                    },
+                };
+                yield* this.retry.generateStream(
+                    provider,
+                    {
+                        ...options,
+                        model:
+                            model.apiModel,
+                    }
+                );
+
+                const latency =
+                    performance.now() - started;
+                routingInspector.set({
+                    provider: model.provider,
+                    model: model.name,
+                    apiModel: model.apiModel,
+                    score: ranked.total,
+                    latency,
+                    fallback:
+                        ranked !== decision.ranked[0],
+                });
+
+                this.health.markSuccess(
+                    model,
+                    latency
+                );
+                this.metrics.recordSuccess(
+                    model,
+                    {
+                        latency,
+                        streamed: true,
+                    }
+                );
+                return;
+
+            } catch (error) {
+
+                lastError = error;
+                this.health.markFailure(
+                    model
+                );
+                this.metrics.recordFailure(
+                    model
+                );
+
+                if (
+                    error instanceof
+                    SwitchModelError
+                ) {
+                    continue;
+                }
+
+                throw error;
+            }
+        }
+
+        throw (
+            lastError ??
+            new Error(
+                "No AI model could satisfy the request."
+            )
         );
     }
 }

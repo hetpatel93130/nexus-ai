@@ -1,4 +1,5 @@
 import { AIOrchestrator } from "../AIOrchestrator";
+import type { StreamEvent } from "../../stream";
 
 import type {
     AIResponse,
@@ -20,7 +21,7 @@ export class AIRouter {
 
     async *generateStream(
         options: GenerateOptions
-    ): AsyncGenerator<string> {
+    ): AsyncGenerator<string | StreamEvent> {
         yield* this.orchestrator.generateStream(
             options
         );

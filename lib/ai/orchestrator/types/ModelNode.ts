@@ -1,4 +1,5 @@
 import { Capability } from "./Capability";
+import { Provider } from "./Provider";
 
 export interface ModelScores {
     reasoning: number;
@@ -10,6 +11,7 @@ export interface ModelScores {
     reliability: number;
     instructionFollowing: number;
 }
+
 
 export interface ModelPricing {
     inputPerMillion: number;
@@ -38,11 +40,28 @@ export interface ModelRuntimeState {
 
     successRate: number;
 
+    requests: number;
+
+    successes: number;
+
+    failures: number;
+
+    consecutiveFailures: number;
+
+    averageLatency: number;
+
+    averageResponseTime: number;
+
+    averageTokensPerSecond: number;
+
     lastFailure?: number;
 
     lastSuccess?: number;
-}
 
+    lastUsed?: number;
+
+    cooldownUntil?: number;
+}
 export interface ModelNode {
     /**
      * Internal unique id
@@ -62,7 +81,7 @@ export interface ModelNode {
      * groq
      * openai
      */
-    provider: string;
+    provider: Provider;
 
     /**
      * Exact API model name

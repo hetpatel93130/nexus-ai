@@ -8,13 +8,14 @@ import type {
 } from "../types/ModelNode";
 
 import { Capability } from "../types/Capability";
+import { Provider } from "../types/Provider";
 
 export interface CreateModelOptions {
     id: string;
 
     name: string;
 
-    provider: string;
+    provider: Provider;
 
     apiModel: string;
 
@@ -36,9 +37,26 @@ export function createModel(
 ): ModelNode {
     const runtime: ModelRuntimeState = {
         enabled: true,
+
         healthy: true,
+
         latency: 0,
+
         successRate: 100,
+
+        requests: 0,
+
+        successes: 0,
+
+        failures: 0,
+
+        consecutiveFailures: 0,
+
+        averageLatency: 0,
+
+        averageResponseTime: 0,
+
+        averageTokensPerSecond: 0,
     };
 
     return {

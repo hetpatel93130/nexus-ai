@@ -1,30 +1,26 @@
 import type { ModelNode } from "../../types/ModelNode";
 import type { ScoringContext } from "../ScoringContext";
+
 import { BaseScorePlugin } from "../BaseScorePlugin";
+import { RuntimeStatisticsEngine } from "../../engines/RuntimeStatisticsEngine";
+
+const statistics =
+    new RuntimeStatisticsEngine();
 
 export class LatencyScore extends BaseScorePlugin {
+
     readonly name = "Latency";
 
     protected compute(
         model: ModelNode,
-        context: ScoringContext
+        _context: ScoringContext
     ): number {
-        const latency = model.runtime.latency;
 
-        const maxLatency =
-            context.weights.thresholds.maxLatency;
-
-        if (latency <= 0) {
-            return 1;
-        }
-
-        return Math.max(
-            0,
-            Math.min(
-                1,
-                1 - latency / maxLatency
-            )
+        return (
+            statistics.getLatencyScore(model) /
+            100
         );
+
     }
 
     protected reason(
@@ -32,8 +28,17 @@ export class LatencyScore extends BaseScorePlugin {
         _context: ScoringContext,
         value: number
     ): string {
-        return `Latency ${model.runtime.latency} ms (${Math.round(
+
+        const latency =
+            model.runtime.averageLatency ||
+            model.runtime.latency;
+
+        return `Latency ${latency.toFixed(
+            0
+        )} ms (${Math.round(
             value * 100
         )}%).`;
+
     }
+
 }
