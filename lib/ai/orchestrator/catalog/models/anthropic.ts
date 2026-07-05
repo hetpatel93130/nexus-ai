@@ -11,6 +11,9 @@ const commonCapabilities = [
     Capability.JSON,
     Capability.TOOL_USE,
     Capability.FUNCTION_CALLING,
+    Capability.VISION,
+    Capability.IMAGE_UNDERSTANDING,
+    Capability.MULTIMODAL,
 ];
 
 const commonFeatures = {
@@ -32,11 +35,7 @@ export const ClaudeOpus = createModel({
 
     priority: 130,
 
-    capabilities: [
-        ...commonCapabilities,
-        Capability.VISION,
-        Capability.MULTIMODAL,
-    ],
+    capabilities: commonCapabilities,
 
     scores: {
         reasoning: 99,
@@ -63,12 +62,7 @@ export const ClaudeSonnet = createModel({
 
     priority: 106,
 
-    capabilities: [
-        ...commonCapabilities,
-        Capability.VISION,
-        Capability.MULTIMODAL,
-    ],
-
+    capabilities: commonCapabilities,
     scores: {
         reasoning: 97,
         coding: 99,
@@ -94,11 +88,7 @@ export const ClaudeHaiku = createModel({
 
     priority: 97,
 
-    capabilities: [
-        ...commonCapabilities,
-        Capability.VISION,
-        Capability.MULTIMODAL,
-    ],
+    capabilities: commonCapabilities,
 
     scores: {
         reasoning: 90,

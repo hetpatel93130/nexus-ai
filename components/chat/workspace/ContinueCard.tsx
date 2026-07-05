@@ -2,11 +2,27 @@
 
 import { motion } from "framer-motion";
 import { ArrowRight, Clock3, Sparkles } from "lucide-react";
+import { useRouter } from "next/navigation";
+
+import { useChatSessionContext } from "@/hooks/useChatSessionContext";
 
 export default function ContinueCard() {
+    const router = useRouter();
+
+    const {
+        currentSession,
+    } = useChatSessionContext();
+
+    if (
+        !currentSession ||
+        currentSession.messages.length === 0
+    ) {
+        return null;
+    }
     return (
         <motion.button
             type="button"
+            onClick={() => router.push("/chat")}
             whileHover={{ y: -2, scale: 1.01 }}
             whileTap={{ scale: 0.995 }}
             transition={{
@@ -31,13 +47,11 @@ export default function ContinueCard() {
 
                     <div className="space-y-2">
                         <h3 className="text-2xl font-semibold tracking-tight text-white">
-                            Resume your latest conversation
+                            {currentSession.title}
                         </h3>
 
                         <p className="max-w-2xl text-sm leading-7 text-zinc-400 md:text-base">
-                            Your recent chats, projects, and AI workflows will
-                            appear here so you can continue exactly where you
-                            left off.
+                            Continue exactly where you left off.
                         </p>
                     </div>
 

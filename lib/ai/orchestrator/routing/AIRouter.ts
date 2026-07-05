@@ -22,6 +22,9 @@ export class AIRouter {
     async *generateStream(
         options: GenerateOptions
     ): AsyncGenerator<string | StreamEvent> {
+
+
+
         yield* this.orchestrator.generateStream(
             options
         );

@@ -56,7 +56,10 @@ export class AIOrchestrator {
             this.buildPrompt(options);
 
         const task =
-            this.analyzer.analyze(prompt);
+            this.analyzer.analyze(
+                prompt,
+                options.images?.length ?? 0
+            );
 
         this.health.refreshAll(
             this.models.getAll()
@@ -155,19 +158,10 @@ export class AIOrchestrator {
 
                 response.metadata = {
                     provider: model.provider,
-
                     model: model.name,
-
                     apiModel: model.apiModel,
-
                     score: ranked.total,
-
-                    latency,
-
-                    fallback:
-                        ranked !== decision.ranked[0],
-
-                    routing: decision.routing,
+                    fallback: ranked !== decision.ranked[0],
                 };
                 console.table({
                     Provider: model.provider,
@@ -213,15 +207,21 @@ export class AIOrchestrator {
         options: GenerateOptions
     ): AsyncGenerator<string | StreamEvent> {
 
+
         const prompt =
             this.buildPrompt(options);
+        console.log("MARKER B");
 
         const task =
-            this.analyzer.analyze(prompt);
+            this.analyzer.analyze(
+                prompt,
+                options.images?.length ?? 0
+            );
 
         this.health.refreshAll(
             this.models.getAll()
         );
+
 
         const forceProvider =
             process.env.FORCE_PROVIDER;
@@ -235,11 +235,13 @@ export class AIOrchestrator {
                         model.provider === forceProvider
                 );
 
+
         const candidates =
             this.contextFilter.filter(
                 availableModels,
                 task
             );
+
 
         if (candidates.length === 0) {
             throw new Error(
@@ -253,20 +255,25 @@ export class AIOrchestrator {
                 candidates
             );
 
+
         const decision =
             this.decisionEngine.decide(
                 candidates,
                 context
             );
 
+
+
         let lastError: unknown;
 
         for (const ranked of decision.ranked) {
+            console.log("Trying:", ranked.modelId);
 
             const model =
                 this.models.get(
                     ranked.modelId
                 );
+
 
             if (!model) {
                 continue;
@@ -277,9 +284,11 @@ export class AIOrchestrator {
                     model
                 );
 
+
             try {
 
                 const started = performance.now();
+
                 yield {
                     type: "routing",
                     data: {
@@ -287,8 +296,7 @@ export class AIOrchestrator {
                         model: model.name,
                         apiModel: model.apiModel,
                         score: ranked.total,
-                        fallback:
-                            ranked !== decision.ranked[0],
+                        fallback: ranked !== decision.ranked[0],
                     },
                 };
                 yield* this.retry.generateStream(
@@ -307,9 +315,7 @@ export class AIOrchestrator {
                     model: model.name,
                     apiModel: model.apiModel,
                     score: ranked.total,
-                    latency,
-                    fallback:
-                        ranked !== decision.ranked[0],
+                    fallback: ranked !== decision.ranked[0],
                 });
 
                 this.health.markSuccess(
@@ -319,10 +325,11 @@ export class AIOrchestrator {
                 this.metrics.recordSuccess(
                     model,
                     {
-                        latency,
+                        latency: 0,
                         streamed: true,
                     }
                 );
+
                 return;
 
             } catch (error) {

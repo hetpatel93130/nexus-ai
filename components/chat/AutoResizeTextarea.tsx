@@ -14,6 +14,7 @@ interface AutoResizeTextareaProps {
     disabled?: boolean;
     onChange: (value: string) => void;
     onEnter?: () => void;
+    className?: string;
 }
 
 const MAX_HEIGHT = 220;
@@ -29,21 +30,16 @@ const AutoResizeTextarea = forwardRef<
             disabled = false,
             onChange,
             onEnter,
+            className = "",
         },
         ref
     ) => {
-        const textareaRef =
-            useRef<HTMLTextAreaElement>(null);
+        const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-        useImperativeHandle(
-            ref,
-            () => textareaRef.current!,
-            []
-        );
+        useImperativeHandle(ref, () => textareaRef.current!, []);
 
         useEffect(() => {
             const textarea = textareaRef.current;
-
             if (!textarea) return;
 
             textarea.style.transition =
@@ -82,10 +78,8 @@ const AutoResizeTextarea = forwardRef<
                 autoCorrect="off"
                 autoCapitalize="sentences"
                 onKeyDown={handleKeyDown}
-                onChange={(e) =>
-                    onChange(e.target.value)
-                }
-                className="
+                onChange={(e) => onChange(e.target.value)}
+                className={`
                     w-full
                     min-h-[40px]
                     max-h-[220px]
@@ -110,9 +104,6 @@ const AutoResizeTextarea = forwardRef<
                     caret-white
 
                     placeholder:text-zinc-500
-                    placeholder:font-normal
-
-                    selection:bg-white/20
 
                     outline-none
                     focus:outline-none
@@ -120,13 +111,14 @@ const AutoResizeTextarea = forwardRef<
                     scrollbar-thin
                     scrollbar-thumb-white/10
                     scrollbar-track-transparent
-                "
+
+                    ${className}
+                `}
             />
         );
     }
 );
 
-AutoResizeTextarea.displayName =
-    "AutoResizeTextarea";
+AutoResizeTextarea.displayName = "AutoResizeTextarea";
 
 export default memo(AutoResizeTextarea);

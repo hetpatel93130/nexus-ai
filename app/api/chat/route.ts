@@ -1,37 +1,67 @@
+import { AttachmentMapper } from "@/lib/ai/attachments/AttachmentMapper";
 import { chatService } from "@/lib/chat/service";
 
-import type { ChatMessage } from "@/lib/ai";
+import type {
+    ChatMessage,
+    ImageAttachment,
+} from "@/lib/ai";
 
 export async function POST(request: Request) {
     try {
-        const body = await request.json();
+        const contentType =
+            request.headers.get("content-type") ?? "";
 
-        const messages: ChatMessage[] = Array.isArray(body.messages)
-            ? body.messages
-            : [];
+        let messages: ChatMessage[] = [];
+        let images: ImageAttachment[] = [];
 
-        if (messages.length === 0) {
-            return new Response(
-                "Message is required.",
-                {
-                    status: 400,
-                }
-            );
+        if (contentType.includes("application/json")) {
+            const body = await request.json();
+
+            messages = Array.isArray(body.messages)
+                ? body.messages
+                : [];
+        } else {
+            const formData = await request.formData();
+
+            const rawMessages =
+                formData.get("messages");
+
+            if (typeof rawMessages !== "string") {
+                return new Response(
+                    "Messages are required.",
+                    {
+                        status: 400,
+                    }
+                );
+            }
+
+            messages = JSON.parse(rawMessages);
+
+            const files = formData
+                .getAll("files")
+                .filter(
+                    (value): value is File =>
+                        value instanceof File
+                );
+
+            images =
+                await AttachmentMapper.fromFiles(
+                    files
+                );
         }
 
         const stream =
             chatService.streamConversation(
-                messages
+                messages,
+                images
             );
 
         return new Response(stream, {
             headers: {
                 "Content-Type":
                     "text/plain; charset=utf-8",
-
                 "Cache-Control":
                     "no-cache",
-
                 Connection:
                     "keep-alive",
             },
@@ -40,7 +70,9 @@ export async function POST(request: Request) {
         console.error("API ERROR:", error);
 
         return new Response(
-            error instanceof Error ? error.message : "Unknown error",
+            error instanceof Error
+                ? error.message
+                : "Unknown error",
             {
                 status: 500,
             }

@@ -1,69 +1,75 @@
 "use client";
 
-import type { Conversation } from "@/types/chat";
+import { useState } from "react";
 
 import SidebarHeader from "./SidebarHeader";
-import SidebarFooter from "./SidebarFooter";
 import ConversationList from "./ConversationList";
+import SidebarFooter from "./SidebarFooter";
 
-interface Props {
-    collapsed: boolean;
-    onToggle: () => void;
+import { useChatSessionContext } from "@/hooks/useChatSessionContext";
 
-    conversations: Conversation[];
-    activeConversationId: number | null;
+export default function Sidebar() {
+    const {
+        sessions,
+        currentSessionId,
+        selectSession,
+        createSession,
+        deleteSession,
+        renameSession,
+    } = useChatSessionContext();
 
-    onConversationSelect: (id: number) => void;
-    onNewChat: () => void;
-    onRenameConversation: (id: number, title: string) => void;
-    onDeleteConversation: (id: number) => void;
-}
+    const [collapsed, setCollapsed] =
+        useState(false);
 
-export default function Sidebar({
-    collapsed,
-    onToggle,
-    conversations,
-    activeConversationId,
-    onConversationSelect,
-    onNewChat,
-    onRenameConversation,
-    onDeleteConversation,
-}: Props) {
     return (
         <aside
             className={`
-                relative
-                flex
-                h-full
-                shrink-0
-                flex-col
-                border-r
-                border-white/10
-                bg-[#080A10]/95
-                backdrop-blur-2xl
-                transition-all
-                duration-300
-                ${collapsed ? "w-20" : "w-80"}
-            `}
+        relative
+        flex
+        h-screen
+        shrink-0
+        flex-col
+
+        border-r border-white/5
+
+        bg-gradient-to-b from-[#050914] via-[#05070F] to-[#03040A]
+
+        backdrop-blur-2xl
+
+        shadow-2xl shadow-black/40
+
+        transition-all
+        duration-300
+
+        ${collapsed ? "w-[72px]" : "w-[310px]"}
+    `}
         >
+            {/* Premium Glow Layer */}
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(34,211,238,0.10),transparent_60%)]" />
             <SidebarHeader
                 collapsed={collapsed}
-                onToggle={onToggle}
-                onNewChat={onNewChat}
+                onToggle={() =>
+                    setCollapsed(
+                        !collapsed
+                    )
+                }
+                onNewChat={createSession}
             />
 
             <div className="flex-1 overflow-hidden">
                 <ConversationList
-                    conversations={conversations}
-                    activeConversationId={activeConversationId}
+                    conversations={sessions}
+                    activeConversationId={currentSessionId}
                     collapsed={collapsed}
-                    onSelect={onConversationSelect}
-                    onRename={onRenameConversation}
-                    onDelete={onDeleteConversation}
+                    onSelect={selectSession}
+                    onRename={renameSession}
+                    onDelete={deleteSession}
                 />
             </div>
 
-            <SidebarFooter collapsed={collapsed} />
+            <SidebarFooter
+                collapsed={collapsed}
+            />
         </aside>
     );
 }

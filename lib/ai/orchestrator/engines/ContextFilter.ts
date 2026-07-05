@@ -2,14 +2,11 @@ import type { ModelNode } from "../types/ModelNode";
 import type { Task } from "../types/Task";
 
 export class ContextFilter {
-
     filter(
         models: ModelNode[],
         task: Task,
     ): ModelNode[] {
-
-        return models.filter(model => {
-
+        return models.filter((model) => {
             if (
                 task.requiresVision &&
                 !model.features.vision
@@ -47,7 +44,5 @@ export class ContextFilter {
 
             return true;
         });
-
     }
-
 }

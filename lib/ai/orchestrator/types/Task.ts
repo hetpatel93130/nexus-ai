@@ -9,6 +9,8 @@ export enum TaskType {
 
     VISION = "vision",
 
+    IMAGE_GENERATION = "image_generation",
+
     DOCUMENT = "document",
 
     SEARCH = "search",
@@ -22,6 +24,22 @@ export enum TaskType {
     CREATIVE = "creative",
 
     MATH = "math",
+}
+
+export interface ImageInput {
+    id: string;
+
+    mimeType: string;
+
+    data: string;
+
+    name?: string;
+
+    size?: number;
+
+    width?: number;
+
+    height?: number;
 }
 
 export interface Task {
@@ -40,4 +58,8 @@ export interface Task {
     requiresJson: boolean;
 
     requiresTools: boolean;
+
+    images?: ImageInput[];
+
+    metadata?: Record<string, unknown>;
 }

@@ -11,6 +11,9 @@ const commonCapabilities = [
     Capability.JSON,
     Capability.TOOL_USE,
     Capability.FUNCTION_CALLING,
+    Capability.VISION,
+    Capability.IMAGE_UNDERSTANDING,
+    Capability.MULTIMODAL,
 ];
 
 const commonFeatures = {
@@ -27,11 +30,7 @@ export const GPT5 = createModel({
     provider: Provider.OPENAI,
     apiModel: "gpt-5",
     priority: 120,
-    capabilities: [
-        ...commonCapabilities,
-        Capability.VISION,
-        Capability.MULTIMODAL,
-    ],
+    capabilities: commonCapabilities,
     scores: {
         reasoning: 100,
         coding: 99,
@@ -51,11 +50,7 @@ export const GPT5Mini = createModel({
     provider: Provider.OPENAI,
     apiModel: "gpt-5-mini",
     priority: 104,
-    capabilities: [
-        ...commonCapabilities,
-        Capability.VISION,
-        Capability.MULTIMODAL,
-    ],
+    capabilities: commonCapabilities,
     scores: {
         reasoning: 95,
         coding: 95,
@@ -95,11 +90,7 @@ export const GPT41 = createModel({
     provider: Provider.OPENAI,
     apiModel: "gpt-4.1",
     priority: 101,
-    capabilities: [
-        ...commonCapabilities,
-        Capability.VISION,
-        Capability.MULTIMODAL,
-    ],
+    capabilities: commonCapabilities,
     scores: {
         reasoning: 97,
         coding: 98,
@@ -119,11 +110,7 @@ export const GPT41Mini = createModel({
     provider: Provider.OPENAI,
     apiModel: "gpt-4.1-mini",
     priority: 98,
-    capabilities: [
-        ...commonCapabilities,
-        Capability.VISION,
-        Capability.MULTIMODAL,
-    ],
+    capabilities: commonCapabilities,
     scores: {
         reasoning: 92,
         coding: 93,
@@ -143,11 +130,7 @@ export const GPT4o = createModel({
     provider: Provider.OPENAI,
     apiModel: "gpt-4o",
     priority: 99,
-    capabilities: [
-        ...commonCapabilities,
-        Capability.VISION,
-        Capability.MULTIMODAL,
-    ],
+    capabilities: commonCapabilities,
     scores: {
         reasoning: 95,
         coding: 96,
@@ -167,11 +150,7 @@ export const GPT4oMini = createModel({
     provider: Provider.OPENAI,
     apiModel: "gpt-4o-mini",
     priority: 95,
-    capabilities: [
-        ...commonCapabilities,
-        Capability.VISION,
-        Capability.MULTIMODAL,
-    ],
+    capabilities: commonCapabilities,
     scores: {
         reasoning: 90,
         coding: 91,

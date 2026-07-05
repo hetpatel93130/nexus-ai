@@ -3,17 +3,37 @@ export interface ChatMessage {
     content: string;
 }
 
+export interface ImageAttachment {
+    id: string;
+
+    mimeType: string;
+
+    data: string;
+
+    name?: string;
+
+    size?: number;
+
+    width?: number;
+
+    height?: number;
+}
+
 export interface GenerateOptions {
     /**
      * Exact provider model name.
      * Filled automatically by the AIOrchestrator.
-     * Example:
-     * gemini-2.5-flash
-     * llama-3.3-70b-versatile
      */
     model?: string;
 
     messages: ChatMessage[];
+
+    /**
+     * Optional image attachments.
+     * Providers that support vision will consume these.
+     * Text-only providers simply ignore them.
+     */
+    images?: ImageAttachment[];
 
     temperature?: number;
 

@@ -2,212 +2,252 @@
 
 import {
     useCallback,
+    useEffect,
     useRef,
     useState,
 } from "react";
 
 import Layout from "./layout/Layout";
-import type { Message } from "@/types/chat";
+import type { Message, ChatAttachment } from "@/types/chat";
+import { useChatSessionContext } from "@/hooks/useChatSessionContext";
+
 
 export default function ChatContainer() {
-    const [messages, setMessages] =
-        useState<Message[]>([]);
+    const { messages, updateMessages } = useChatSessionContext();
 
-    const [input, setInput] =
-        useState("");
+    const messagesRef = useRef<Message[]>([]);
+    const activeAiMessageId = useRef<number | null>(null);
 
-    const [isLoading, setIsLoading] =
-        useState(false);
-    const abortControllerRef =
-        useRef<AbortController | null>(
-            null
+    const abortControllerRef = useRef<AbortController | null>(null);
+    const streamBufferRef = useRef("");
+    const animationFrameRef = useRef<number | null>(null);
+
+    const [input, setInput] = useState("");
+    const [files, setFiles] = useState<ChatAttachment[]>([]);
+    const [isLoading, setIsLoading] = useState(false);
+
+    useEffect(() => {
+        messagesRef.current = messages;
+    }, [messages]);
+
+    // ================= STREAM FLUSH =================
+    const flushStream = useCallback(() => {
+        animationFrameRef.current = null;
+
+        const text = streamBufferRef.current;
+
+        const updated = messagesRef.current.map((m) =>
+            m.id === activeAiMessageId.current
+                ? {
+                    ...m,
+                    message: text,
+                    status: "streaming" as const,
+                }
+                : m
         );
 
+        messagesRef.current = updated;
+        updateMessages(updated);
+    }, [updateMessages]);
+
+    const scheduleFlush = useCallback(() => {
+        if (animationFrameRef.current !== null) return;
+
+        animationFrameRef.current = requestAnimationFrame(flushStream);
+    }, [flushStream]);
+
+    // ================= SEND MESSAGE =================
     const sendMessage = useCallback(async () => {
         const content = input.trim();
-
         if (!content || isLoading) return;
+
+        streamBufferRef.current = "";
+
+        if (animationFrameRef.current) {
+            cancelAnimationFrame(animationFrameRef.current);
+            animationFrameRef.current = null;
+        }
 
         const userMessage: Message = {
             id: Date.now(),
             sender: "user",
             message: content,
+            attachments: files,
             status: "complete",
         };
 
+        const aiId = Date.now() + 1;
+        activeAiMessageId.current = aiId;
+
         const thinkingMessage: Message = {
-            id: Date.now() + 1,
+            id: aiId,
             sender: "ai",
             message: "",
             status: "thinking",
         };
 
-        setMessages((previous) => [
-            ...previous,
+        const updatedMessages = [
+            ...messagesRef.current,
             userMessage,
             thinkingMessage,
-        ]);
+        ];
+
+        messagesRef.current = updatedMessages;
+        updateMessages(updatedMessages);
 
         setInput("");
+        setFiles([]);
         setIsLoading(true);
 
         try {
-            abortControllerRef.current =
-                new AbortController();
-            const response = await fetch(
-                "/api/chat",
-                {
+            abortControllerRef.current = new AbortController();
+
+            let response: Response;
+
+            const hasAttachments = files.length > 0;
+
+            if (!hasAttachments) {
+                response = await fetch("/api/chat", {
                     method: "POST",
-
-                    signal:
-                        abortControllerRef.current.signal,
-
+                    signal: abortControllerRef.current.signal,
                     headers: {
-                        "Content-Type":
-                            "application/json",
+                        "Content-Type": "application/json",
                     },
-
                     body: JSON.stringify({
-                        messages: [
-                            ...messages.map(
-                                (message) => ({
-                                    role:
-                                        message.sender ===
-                                            "user"
-                                            ? "user"
-                                            : "assistant",
-
-                                    content:
-                                        message.message,
-                                })
-                            ),
-
-                            {
-                                role: "user",
-                                content,
-                            },
-                        ],
+                        messages: updatedMessages.map((m) => ({
+                            role:
+                                m.sender === "user"
+                                    ? "user"
+                                    : "assistant",
+                            content: m.message,
+                        })),
                     }),
+                });
+            } else {
+                const formData = new FormData();
+
+                formData.append(
+                    "messages",
+                    JSON.stringify(
+                        updatedMessages.map((m) => ({
+                            role:
+                                m.sender === "user"
+                                    ? "user"
+                                    : "assistant",
+                            content: m.message,
+                        }))
+                    )
+                );
+
+                for (const message of updatedMessages) {
+                    if (!message.attachments) continue;
+
+                    for (const attachment of message.attachments) {
+                        formData.append(
+                            "files",
+                            attachment.file,
+                            attachment.name
+                        );
+                    }
                 }
-            );
 
-            if (!response.ok) {
-                throw new Error();
+                response = await fetch("/api/chat", {
+                    method: "POST",
+                    signal: abortControllerRef.current.signal,
+                    body: formData,
+                });
             }
 
-            const reader =
-                response.body?.getReader();
-
-            if (!reader) {
-                throw new Error();
-            }
-
-            const decoder =
-                new TextDecoder();
+            const reader = response.body?.getReader();
+            const decoder = new TextDecoder();
 
             let aiText = "";
 
             while (true) {
-                const {
-                    value,
-                    done,
-                } =
-                    await reader.read();
-
-                if (done) {
-                    break;
-                }
-                const chunk = decoder.decode(value, {
-                    stream: true,
-                });
+                const { value, done } = await reader!.read();
+                if (done) break;
+                const chunk = decoder.decode(value, { stream: true });
 
                 const lines = chunk
                     .split("\n")
-                    .filter(Boolean);
+                    .map((l) => l.trim())
+                    .filter((l) => l.length > 0);
 
                 for (const line of lines) {
-
+                    console.log("STREAM:", line);
                     const event = JSON.parse(line);
 
-                    if (event.type === "routing") {
-
-                        setMessages(previous =>
-                            previous.map(message =>
-                                message.status === "thinking"
-                                    ? {
-                                        ...message,
-                                        routing: event.data,
-                                    }
-                                    : message
-                            )
-                        );
-
-                        continue;
-                    }
-
+                    // ================= TOKEN STREAM =================
                     if (event.type === "token") {
                         aiText += event.data;
+                        streamBufferRef.current = aiText;
+
+                        requestAnimationFrame(() => {
+                            scheduleFlush();
+                        });
                     }
 
-                }
+                    // ================= ROUTING =================
+                    if (event.type === "routing") {
+                        const updated = messagesRef.current.map((m) =>
+                            m.id === activeAiMessageId.current
+                                ? {
+                                    ...m,
+                                    routing: event.data,
+                                }
+                                : m
+                        );
 
-                setMessages((previous) =>
-                    previous.map((message) =>
-                        message.status === "thinking" ||
-                            message.status === "streaming"
-                            ? {
-                                ...message,
-                                message: aiText,
-                                routing: message.routing,
-                                status: "streaming",
-                            }
-                            : message
-                    )
-                );
+                        messagesRef.current = updated;
+                        updateMessages(updated);
+                    }
+                }
             }
 
-            setMessages((previous) =>
-                previous.map((message) =>
-                    message.status === "thinking" ||
-                        message.status === "streaming"
-                        ? {
-                            ...message,
-                            status: "complete",
-                        }
-                        : message
-                )
+            // ================= FINAL UPDATE =================
+            const finalMessages = messagesRef.current.map((m) =>
+                m.id === activeAiMessageId.current
+                    ? {
+                        ...m,
+                        message: streamBufferRef.current,
+                        status: "complete" as const,
+                        routing: m.routing,
+                    }
+                    : m
             );
-        } catch {
-            setMessages((previous) =>
-                previous.map((message) =>
-                    message.status === "thinking" ||
-                        message.status === "streaming"
-                        ? {
-                            ...message,
-                            message:
-                                "Something went wrong while contacting Nexus AI.",
-                            status:
-                                "error",
-                        }
-                        : message
-                )
+
+            messagesRef.current = finalMessages;
+            updateMessages(finalMessages);
+
+            activeAiMessageId.current = null;
+        } catch (err) {
+            const errorMessages = messagesRef.current.map((m) =>
+                m.id === activeAiMessageId.current
+                    ? {
+                        ...m,
+                        message:
+                            "Something went wrong while contacting Nexus AI.",
+                        status: "error" as const,
+                    }
+                    : m
             );
+
+            messagesRef.current = errorMessages;
+            updateMessages(errorMessages);
         } finally {
-            abortControllerRef.current = null;
             setIsLoading(false);
+            abortControllerRef.current = null;
         }
-    }, [
-        input,
-        isLoading,
-        messages,
-    ]);
+    }, [input, isLoading, scheduleFlush, updateMessages]);
 
     return (
         <Layout
             messages={messages}
             input={input}
+            files={files}
             isLoading={isLoading}
             onInputChange={setInput}
+            onFilesChange={setFiles}
             onSend={sendMessage}
         />
     );

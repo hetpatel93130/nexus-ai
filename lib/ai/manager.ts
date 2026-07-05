@@ -13,6 +13,8 @@ export class AIManager {
     async generate(
         options: GenerateOptions
     ) {
+
+
         return this.router.generate(
             conversation.build(options)
         );
@@ -21,6 +23,9 @@ export class AIManager {
     generateStream(
         options: GenerateOptions
     ): AsyncGenerator<string | StreamEvent> {
+
+
+
         return this.router.generateStream(
             conversation.build(options)
         );

@@ -7,20 +7,32 @@ import ComposerActions from "./ComposerActions";
 import ComposerAttachments from "./ComposerAttachments";
 import ComposerDropZone from "./ComposerDropZone";
 import { GlassPanel } from "@/components/ui";
-
+import type { ChatAttachment } from "@/types/chat";
 interface ComposerProps {
     value: string;
+
+    files: ChatAttachment[];
+
     onChange: (value: string) => void;
+
+    onFilesChange: (
+        files: ChatAttachment[]
+    ) => void;
+
     onSend: () => void;
 
     loading?: boolean;
+
     streaming?: boolean;
+
     onStop?: () => void;
 }
 
 export default function Composer({
     value,
+    files,
     onChange,
+    onFilesChange,
     onSend,
     loading = false,
     streaming = false,
@@ -29,8 +41,7 @@ export default function Composer({
     const containerRef =
         useRef<HTMLDivElement>(null);
 
-    const [files, setFiles] =
-        useState<File[]>([]);
+
 
     const [dragging, setDragging] =
         useState(false);
@@ -42,33 +53,67 @@ export default function Composer({
         value.trim().length > 0 ||
         files.length > 0;
 
+    const MAX_FILES = 10;
+    const MAX_SIZE = 25 * 1024 * 1024;
+
+    const SUPPORTED_TYPES = [
+        "image/",
+        "application/pdf",
+        "text/",
+        "application/vnd.openxmlformats",
+        "application/msword",
+        "application/vnd.ms-excel",
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    ];
+
     const handleFiles = useCallback(
         (selected: File[]) => {
-            setFiles((prev) => [
-                ...prev,
-                ...selected,
-            ]);
-        },
-        []
-    );
+            const valid = selected
+                .filter((file) => {
+                    const supported = SUPPORTED_TYPES.some(
+                        (type) =>
+                            file.type.startsWith(type) ||
+                            file.type.includes(type)
+                    );
 
-    const removeFile = useCallback(
-        (index: number) => {
-            setFiles((prev) =>
-                prev.filter(
-                    (_, i) => i !== index
+                    return (
+                        supported &&
+                        file.size <= MAX_SIZE
+                    );
+                })
+                .map((file) => ({
+                    id: crypto.randomUUID(),
+                    name: file.name,
+                    type: file.type,
+                    size: file.size,
+                    url: URL.createObjectURL(file),
+                    file,
+                }));
+
+            onFilesChange(
+                [...files, ...valid].slice(
+                    0,
+                    MAX_FILES
                 )
             );
         },
-        []
+        [files, onFilesChange]
     );
+    const removeFile = useCallback(
+        (index: number) => {
+            onFilesChange(
+                files.filter((_, i) => i !== index)
+            );
+        },
+        [files, onFilesChange]
+    );
+
+
 
     const handleSend = useCallback(() => {
         if (!canSend) return;
 
         onSend();
-
-        setFiles([]);
     }, [
         canSend,
         onSend,
@@ -81,11 +126,13 @@ export default function Composer({
             e.preventDefault();
             e.stopPropagation();
 
+            if (disabled) return;
+
             if (!dragging) {
                 setDragging(true);
             }
         },
-        [dragging]
+        [dragging, disabled]
     );
 
     const handleDragLeave = useCallback(
@@ -187,6 +234,13 @@ export default function Composer({
                     onRemove={removeFile}
                 />
             </div>
+            {files.length > 0 && (
+                <div className="relative z-10 mb-3 flex justify-end">
+                    <div className="rounded-full border border-cyan-500/20 bg-cyan-500/10 px-3 py-1 text-[11px] font-medium text-cyan-300">
+                        ✨ Nexus will intelligently route your attachments
+                    </div>
+                </div>
+            )}
 
             <div className="relative z-10 flex items-end gap-4">
                 <ComposerInput

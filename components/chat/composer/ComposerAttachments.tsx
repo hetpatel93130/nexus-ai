@@ -4,8 +4,10 @@ import { memo } from "react";
 
 import AttachmentPreview from "../AttachmentPreview";
 
+import type { ChatAttachment } from "@/types/chat";
+
 interface ComposerAttachmentsProps {
-    files: File[];
+    files: ChatAttachment[];
     onRemove: (index: number) => void;
 }
 

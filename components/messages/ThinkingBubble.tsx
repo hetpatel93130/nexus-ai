@@ -1,42 +1,103 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useEffect, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { BrainCircuit, Sparkles, Cpu, Wand2 } from "lucide-react";
+
+const stages = [
+    { icon: BrainCircuit, title: "Analyzing your request" },
+    { icon: Cpu, title: "Comparing AI models" },
+    { icon: Sparkles, title: "Selecting best response strategy" },
+    { icon: Wand2, title: "Generating response" },
+];
 
 export default function ThinkingBubble() {
+    const [stage, setStage] = useState(0);
+
+    useEffect(() => {
+        const interval = setInterval(() => {
+            setStage((prev) => (prev < stages.length - 1 ? prev + 1 : prev));
+        }, 900);
+
+        return () => clearInterval(interval);
+    }, []);
+
+    const CurrentIcon = stages[stage].icon;
+
     return (
-        <div className="flex items-center gap-3 py-1">
-            <div className="flex items-center gap-1.5">
-                {[0, 1, 2].map((index) => (
-                    <motion.div
-                        key={index}
-                        className="h-2 w-2 rounded-full bg-cyan-300"
-                        animate={{
-                            opacity: [0.3, 1, 0.3],
-                            scale: [0.8, 1.15, 0.8],
-                            y: [0, -2, 0],
-                        }}
-                        transition={{
-                            duration: 0.9,
-                            repeat: Infinity,
-                            delay: index * 0.18,
-                            ease: "easeInOut",
-                        }}
-                    />
-                ))}
+        <div className="relative overflow-hidden rounded-3xl border border-cyan-400/15 bg-gradient-to-br from-cyan-500/10 via-white/5 to-violet-500/10 p-5 backdrop-blur-2xl shadow-[0_0_40px_rgba(34,211,238,0.06)]">
+
+            {/* Glow background pulse */}
+            <div className="pointer-events-none absolute inset-0 opacity-40 bg-[radial-gradient(circle_at_top,rgba(34,211,238,0.15),transparent_60%)]" />
+
+            <div className="relative flex items-center gap-4">
+
+                {/* Rotating Icon */}
+                <motion.div
+                    animate={{ rotate: 360 }}
+                    transition={{
+                        repeat: Infinity,
+                        duration: 12,
+                        ease: "linear",
+                    }}
+                    className="flex h-12 w-12 items-center justify-center rounded-2xl bg-cyan-500/15 text-cyan-300 backdrop-blur-xl border border-cyan-400/20"
+                >
+                    <CurrentIcon className="h-5 w-5" />
+                </motion.div>
+
+                {/* Text */}
+                <div className="flex-1">
+
+                    <AnimatePresence mode="wait">
+                        <motion.p
+                            key={stage}
+                            initial={{ opacity: 0, y: 8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -8 }}
+                            transition={{ duration: 0.25 }}
+                            className="text-sm font-medium text-white"
+                        >
+                            {stages[stage].title}
+                        </motion.p>
+                    </AnimatePresence>
+
+                    {/* Subtle AI thinking dots */}
+                    <div className="mt-3 flex gap-2">
+                        {[0, 1, 2].map((i) => (
+                            <motion.div
+                                key={i}
+                                className="h-1.5 w-1.5 rounded-full bg-cyan-300"
+                                animate={{
+                                    scale: [1, 1.6, 1],
+                                    opacity: [0.3, 1, 0.3],
+                                }}
+                                transition={{
+                                    repeat: Infinity,
+                                    duration: 1.2,
+                                    delay: i * 0.2,
+                                }}
+                            />
+                        ))}
+                    </div>
+
+                </div>
             </div>
 
-            <motion.span
-                className="text-sm text-zinc-400"
-                animate={{
-                    opacity: [0.6, 1, 0.6],
-                }}
-                transition={{
-                    duration: 1.4,
-                    repeat: Infinity,
-                }}
-            >
-                Nexus is thinking...
-            </motion.span>
+            {/* Progress Bar */}
+            <div className="relative mt-5 h-[3px] overflow-hidden rounded-full bg-white/10">
+
+                <motion.div
+                    className="h-full rounded-full bg-gradient-to-r from-cyan-400 via-sky-400 to-violet-400"
+                    animate={{ x: ["-100%", "100%"] }}
+                    transition={{
+                        repeat: Infinity,
+                        duration: 1.4,
+                        ease: "linear",
+                    }}
+                />
+
+            </div>
+
         </div>
     );
 }

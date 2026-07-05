@@ -5,32 +5,33 @@ import {
 } from "../types/Task";
 
 export class TaskAnalyzer {
-    analyze(prompt: string): Task {
+    analyze(
+        prompt: string,
+        imageCount = 0
+    ): Task {
         const text = prompt.toLowerCase();
+        const hasImages = imageCount > 0;
 
         const capabilities = new Set<Capability>();
 
         let type = TaskType.CHAT;
 
         let requiresVision = false;
-
         let requiresJson = false;
-
         let requiresTools = false;
 
         // --------------------
-        // Coding
+        // Coding / Debugging
         // --------------------
 
         if (
-            /(code|program|typescript|javascript|python|java|c\+\+|react|next\.?js|bug|debug|algorithm|api)/i.test(
+            /(code|coding|program|typescript|javascript|python|java|c#|c\+\+|rust|go|react|next\.?js|node|api|bug|debug|fix|refactor|implementation|architecture|terminal|git|sql|database|regex|docker|kubernetes)/i.test(
                 text
             )
         ) {
             type = TaskType.CODE;
 
             capabilities.add(Capability.CODING);
-
             capabilities.add(Capability.REASONING);
         }
 
@@ -39,57 +40,73 @@ export class TaskAnalyzer {
         // --------------------
 
         if (
-            /(math|equation|integral|derivative|solve|proof|calculate)/i.test(
+            /(math|equation|integral|derivative|probability|statistics|calculate|proof|matrix|algebra|geometry|physics)/i.test(
                 text
             )
         ) {
             type = TaskType.MATH;
 
             capabilities.add(Capability.MATHEMATICS);
-
             capabilities.add(Capability.REASONING);
         }
 
         // --------------------
-        // Vision
+        // Vision / OCR
+        // --------------------
+
+        // --------------------
+        // Vision / OCR
+        // --------------------
+
+        const imageUnderstandingRequest =
+            hasImages ||
+            /(image|photo|picture|ocr|diagram|screenshot|scan|camera|chart|graph)/i.test(
+                text
+            );
+
+        if (imageUnderstandingRequest) {
+            requiresVision = true;
+
+            type = TaskType.VISION;
+
+            capabilities.add(Capability.VISION);
+            capabilities.add(Capability.IMAGE_UNDERSTANDING);
+            capabilities.add(Capability.MULTIMODAL);
+
+            if (
+                /(ocr|scan|extract text|read text)/i.test(text)
+            ) {
+                capabilities.add(Capability.OCR);
+            }
+        }
+        // --------------------
+        // Image Generation
         // --------------------
 
         if (
-            /(image|photo|picture|ocr|diagram|screenshot|scan)/i.test(
+            /(generate image|create image|draw|illustrate|render|logo|poster|wallpaper|concept art|photorealistic|image generation)/i.test(
                 text
             )
         ) {
-            requiresVision = true;
+            type = TaskType.IMAGE_GENERATION;
 
-            capabilities.add(Capability.VISION);
-
-            capabilities.add(
-                Capability.IMAGE_UNDERSTANDING
-            );
-
-            capabilities.add(Capability.OCR);
-
-            type = TaskType.VISION;
+            capabilities.add(Capability.IMAGE_GENERATION);
+            capabilities.add(Capability.MULTIMODAL);
         }
-
         // --------------------
         // Documents
         // --------------------
 
         if (
-            /(pdf|document|summarize|summary|report|research paper)/i.test(
+            /(pdf|docx|document|report|research|paper|markdown|txt|csv|excel|spreadsheet|ppt|presentation|summarize|summary)/i.test(
                 text
             )
         ) {
             type = TaskType.DOCUMENT;
 
-            capabilities.add(
-                Capability.DOCUMENT_ANALYSIS
-            );
-
-            capabilities.add(
-                Capability.LONG_CONTEXT
-            );
+            capabilities.add(Capability.DOCUMENT_ANALYSIS);
+            capabilities.add(Capability.LONG_CONTEXT);
+            capabilities.add(Capability.SUMMARIZATION);
         }
 
         // --------------------
@@ -97,21 +114,19 @@ export class TaskAnalyzer {
         // --------------------
 
         if (
-            /(translate|translation)/i.test(text)
+            /(translate|translation|language)/i.test(text)
         ) {
             type = TaskType.TRANSLATION;
 
-            capabilities.add(
-                Capability.TRANSLATION
-            );
+            capabilities.add(Capability.TRANSLATION);
         }
 
         // --------------------
-        // Search
+        // Search / Research
         // --------------------
 
         if (
-            /(search|lookup|find latest|news)/i.test(
+            /(search|lookup|find|latest|today|news|research|internet|web)/i.test(
                 text
             )
         ) {
@@ -121,45 +136,61 @@ export class TaskAnalyzer {
         }
 
         // --------------------
-        // JSON
+        // Structured Output
         // --------------------
 
         if (
-            /(json|schema|structured output)/i.test(
+            /(json|schema|yaml|xml|structured output)/i.test(
                 text
             )
         ) {
             requiresJson = true;
 
             capabilities.add(Capability.JSON);
-
-            capabilities.add(
-                Capability.STRUCTURED_OUTPUT
-            );
+            capabilities.add(Capability.STRUCTURED_OUTPUT);
         }
 
         // --------------------
-        // Tools
+        // Tool Use / Agents
         // --------------------
 
         if (
-            /(tool|function call|function calling|mcp)/i.test(
+            /(tool|function|function calling|tool calling|mcp|agent)/i.test(
                 text
             )
         ) {
             requiresTools = true;
 
-            capabilities.add(
-                Capability.TOOL_USE
-            );
+            capabilities.add(Capability.TOOL_USE);
+            capabilities.add(Capability.FUNCTION_CALLING);
+            capabilities.add(Capability.AGENT);
+        }
 
-            capabilities.add(
-                Capability.FUNCTION_CALLING
-            );
+        // --------------------
+        // Creative Writing
+        // --------------------
+
+        if (
+            /(story|poem|essay|blog|linkedin|caption|tweet|creative|script|novel|lyrics)/i.test(
+                text
+            )
+        ) {
+            capabilities.add(Capability.CREATIVE_WRITING);
+        }
+
+        // --------------------
+        // Summarization
+        // --------------------
+
+        if (
+            /(summarize|summary|tldr|brief|condense|shorten)/i.test(
+                text
+            )
+        ) {
+            capabilities.add(Capability.SUMMARIZATION);
         }
 
         capabilities.add(Capability.CHAT);
-
         capabilities.add(Capability.STREAMING);
 
         return {
@@ -169,11 +200,10 @@ export class TaskAnalyzer {
 
             capabilities: [...capabilities],
 
-            estimatedTokens:
-                Math.max(
-                    256,
-                    Math.ceil(prompt.length * 1.5)
-                ),
+            estimatedTokens: Math.max(
+                256,
+                Math.ceil(prompt.length * 1.5)
+            ),
 
             requiresStreaming: true,
 
@@ -182,6 +212,10 @@ export class TaskAnalyzer {
             requiresJson,
 
             requiresTools,
+
+            images: undefined,
+
+            metadata: undefined,
         };
     }
 }

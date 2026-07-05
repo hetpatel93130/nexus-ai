@@ -2,22 +2,19 @@ import { createOpenRouterModel } from "../../../factory/OpenRouterModelFactory";
 
 export const OpenRouterMistralLarge = createOpenRouterModel({
     id: "openrouter-mistral-large",
-
     name: "Mistral Large",
-
     apiModel: "mistralai/mistral-large",
-
     priority: 94,
 
     scores: {
-        reasoning: 95,
-        coding: 93,
-        mathematics: 93,
-        creativity: 95,
+        reasoning: 96,
+        coding: 94,
+        mathematics: 94,
+        creativity: 96,
         vision: 0,
         speed: 92,
-        reliability: 96,
-        instructionFollowing: 95,
+        reliability: 97,
+        instructionFollowing: 96,
     },
 
     limits: {
@@ -28,22 +25,19 @@ export const OpenRouterMistralLarge = createOpenRouterModel({
 
 export const OpenRouterMistralNemo = createOpenRouterModel({
     id: "openrouter-mistral-nemo",
-
     name: "Mistral Nemo",
-
     apiModel: "mistralai/mistral-nemo",
-
-    priority: 91,
+    priority: 92,
 
     scores: {
-        reasoning: 91,
-        coding: 90,
-        mathematics: 90,
-        creativity: 92,
+        reasoning: 92,
+        coding: 91,
+        mathematics: 91,
+        creativity: 93,
         vision: 0,
-        speed: 97,
-        reliability: 94,
-        instructionFollowing: 92,
+        speed: 98,
+        reliability: 95,
+        instructionFollowing: 94,
     },
 
     limits: {

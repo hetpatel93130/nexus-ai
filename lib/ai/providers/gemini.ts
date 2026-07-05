@@ -14,6 +14,48 @@ const client = new GoogleGenAI({
 export class GeminiProvider extends BaseAIProvider {
     readonly name = "gemini";
 
+    private buildContents(options: GenerateOptions) {
+        return options.messages.map((message, index) => {
+            const parts: Array<
+                | { text: string }
+                | {
+                    inlineData: {
+                        mimeType: string;
+                        data: string;
+                    };
+                }
+            > = [
+                    {
+                        text: message.content,
+                    },
+                ];
+
+            // Attach uploaded images to the latest user message.
+            if (
+                message.role === "user" &&
+                index === options.messages.length - 1 &&
+                options.images?.length
+            ) {
+                for (const image of options.images) {
+                    parts.push({
+                        inlineData: {
+                            mimeType: image.mimeType,
+                            data: image.data,
+                        },
+                    });
+                }
+            }
+
+            return {
+                role:
+                    message.role === "assistant"
+                        ? "model"
+                        : "user",
+                parts,
+            };
+        });
+    }
+
     async generate(
         options: GenerateOptions
     ): Promise<AIResponse> {
@@ -27,20 +69,7 @@ export class GeminiProvider extends BaseAIProvider {
             await client.models.generateContent({
                 model: options.model,
 
-                contents: options.messages.map(
-                    (message) => ({
-                        role:
-                            message.role === "assistant"
-                                ? "model"
-                                : "user",
-
-                        parts: [
-                            {
-                                text: message.content,
-                            },
-                        ],
-                    })
-                ),
+                contents: this.buildContents(options),
 
                 config: {
                     temperature:
@@ -71,20 +100,7 @@ export class GeminiProvider extends BaseAIProvider {
             await client.models.generateContentStream({
                 model: options.model,
 
-                contents: options.messages.map(
-                    (message) => ({
-                        role:
-                            message.role === "assistant"
-                                ? "model"
-                                : "user",
-
-                        parts: [
-                            {
-                                text: message.content,
-                            },
-                        ],
-                    })
-                ),
+                contents: this.buildContents(options),
 
                 config: {
                     temperature:
@@ -96,10 +112,8 @@ export class GeminiProvider extends BaseAIProvider {
             });
 
         for await (const chunk of stream) {
-            const text = chunk.text;
-
-            if (text) {
-                yield text;
+            if (chunk.text) {
+                yield chunk.text;
             }
         }
     }

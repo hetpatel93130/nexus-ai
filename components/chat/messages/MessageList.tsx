@@ -1,24 +1,33 @@
 "use client";
 
 import MessageBubble from "../MessageBubble";
-
 import type { Message } from "@/types/chat";
 
-interface MessageListProps {
+interface Props {
     messages: Message[];
 }
 
-export default function MessageList({
-    messages,
-}: MessageListProps) {
+export default function MessageList({ messages }: Props) {
     return (
-        <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-6 py-8">
-            {messages.map((message) => (
-                <MessageBubble
+        <div className="flex flex-col gap-7 px-4 py-10">
+
+            {/* Top safe spacing (Apple UI breathing room) */}
+            <div className="h-6" />
+
+            {messages.map((message, index) => (
+                <div
                     key={message.id}
-                    message={message}
-                />
+                    className="animate-in fade-in slide-in-from-bottom-2 duration-300"
+                    style={{
+                        animationDelay: `${index * 40}ms`,
+                    }}
+                >
+                    <MessageBubble message={message} />
+                </div>
             ))}
+
+            {/* Bottom space for composer dock */}
+            <div className="h-36" />
         </div>
     );
 }

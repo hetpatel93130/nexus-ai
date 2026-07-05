@@ -1,9 +1,25 @@
+export interface ChatAttachment {
+    id: string;
+
+    name: string;
+
+    type: string;
+
+    size: number;
+
+    url: string;
+
+    file: File;
+}
+
 export interface Message {
     id: number;
 
     message: string;
 
     sender: "user" | "ai";
+
+    attachments?: ChatAttachment[];
 
     status?:
     | "thinking"
@@ -24,6 +40,16 @@ export interface Message {
 
         fallback: boolean;
     };
+}
+
+export interface ChatSession {
+    id: string;
+
+    title: string;
+
+    messages: Message[];
+
+    createdAt: number;
 }
 
 export interface Conversation {

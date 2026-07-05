@@ -22,11 +22,11 @@ function ComposerActions({
         <div className="flex items-end gap-2">
             <AttachmentButton
                 disabled={disabled}
-                onFilesSelected={onFilesSelected}
+                onFiles={onFilesSelected}
             />
 
             <SendButton
-            
+
                 disabled={disabled || !canSend}
                 onClick={onSend}
             />

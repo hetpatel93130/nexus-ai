@@ -35,9 +35,9 @@ export interface CreateModelOptions {
 export function createModel(
     options: CreateModelOptions
 ): ModelNode {
+
     const runtime: ModelRuntimeState = {
         enabled: true,
-
         healthy: true,
 
         latency: 0,
@@ -45,21 +45,57 @@ export function createModel(
         successRate: 100,
 
         requests: 0,
-
         successes: 0,
-
         failures: 0,
 
         consecutiveFailures: 0,
 
         averageLatency: 0,
-
         averageResponseTime: 0,
-
         averageTokensPerSecond: 0,
     };
 
+    const defaultLimits: ModelLimits = {
+        /**
+         * Safe production defaults.
+         * Individual models should override these.
+         */
+
+        contextWindow: 1_048_576,
+
+        maxOutputTokens: 65_536,
+    };
+
+    const defaultPricing: ModelPricing = {
+        inputPerMillion: 0,
+        outputPerMillion: 0,
+    };
+
+    const defaultScores: ModelScores = {
+        reasoning: 50,
+        coding: 50,
+        mathematics: 50,
+        creativity: 50,
+        vision: 0,
+        speed: 50,
+        reliability: 100,
+        instructionFollowing: 50,
+    };
+
+    const defaultFeatures: ModelFeatures = {
+        streaming: true,
+
+        vision: false,
+
+        functionCalling: false,
+
+        json: false,
+
+        tools: false,
+    };
+
     return {
+
         id: options.id,
 
         name: options.name,
@@ -76,35 +112,22 @@ export function createModel(
             options.capabilities ?? [],
 
         scores: {
-            reasoning: 50,
-            coding: 50,
-            mathematics: 50,
-            creativity: 50,
-            vision: 0,
-            speed: 50,
-            reliability: 100,
-            instructionFollowing: 50,
+            ...defaultScores,
             ...options.scores,
         },
 
         pricing: {
-            inputPerMillion: 0,
-            outputPerMillion: 0,
+            ...defaultPricing,
             ...options.pricing,
         },
 
         limits: {
-            contextWindow: 0,
-            maxOutputTokens: 0,
+            ...defaultLimits,
             ...options.limits,
         },
 
         features: {
-            streaming: true,
-            vision: false,
-            functionCalling: false,
-            json: false,
-            tools: false,
+            ...defaultFeatures,
             ...options.features,
         },
     };
