@@ -9,14 +9,14 @@ import {
     X,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import type { ChatAttachment } from "@/types/chat";
+
 
 interface AttachmentPreviewProps {
-    files: ChatAttachment[];
+    files: File[];
     onRemove: (index: number) => void;
 }
 
-function getIcon(file: ChatAttachment) {
+function getIcon(file: File) {
     if (file.type.startsWith("image/")) {
         return FileImage;
     }

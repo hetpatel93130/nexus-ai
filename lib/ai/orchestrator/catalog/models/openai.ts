@@ -163,6 +163,41 @@ export const GPT4oMini = createModel({
     },
     features: commonFeatures,
 });
+export const GPTImage1 = createModel({
+    id: "gpt-image-1",
+
+    name: "GPT Image 1",
+
+    provider: Provider.OPENAI,
+
+    apiModel: "gpt-image-1",
+
+    priority: 97,
+
+    capabilities: [
+        Capability.IMAGE_GENERATION,
+        Capability.MULTIMODAL,
+    ],
+
+    scores: {
+        reasoning: 0,
+        coding: 0,
+        mathematics: 0,
+        creativity: 100,
+        vision: 100,
+        speed: 92,
+        reliability: 99,
+        instructionFollowing: 100,
+    },
+
+    features: {
+        streaming: false,
+        vision: false,
+        functionCalling: false,
+        json: false,
+        tools: false,
+    },
+});
 
 export default [
     GPT5,
@@ -172,4 +207,5 @@ export default [
     GPT41Mini,
     GPT4o,
     GPT4oMini,
+    GPTImage1,
 ];

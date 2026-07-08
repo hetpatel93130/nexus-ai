@@ -1,4 +1,7 @@
+import { Capability } from "../types/Capability";
 import type { ModelNode } from "../types/ModelNode";
+import { TaskType } from "../types/Task";
+
 import type { Task } from "../types/Task";
 
 export class ContextFilter {
@@ -6,13 +9,35 @@ export class ContextFilter {
         models: ModelNode[],
         task: Task,
     ): ModelNode[] {
+
         return models.filter((model) => {
+
+            // -------------------------
+            // Image Generation
+            // -------------------------
+
+            if (
+                task.type === TaskType.IMAGE_GENERATION
+            ) {
+                return model.capabilities.includes(
+                    Capability.IMAGE_GENERATION
+                );
+            }
+
+            // -------------------------
+            // Vision
+            // -------------------------
+
             if (
                 task.requiresVision &&
                 !model.features.vision
             ) {
                 return false;
             }
+
+            // -------------------------
+            // JSON
+            // -------------------------
 
             if (
                 task.requiresJson &&
@@ -21,6 +46,10 @@ export class ContextFilter {
                 return false;
             }
 
+            // -------------------------
+            // Tools
+            // -------------------------
+
             if (
                 task.requiresTools &&
                 !model.features.tools
@@ -28,12 +57,20 @@ export class ContextFilter {
                 return false;
             }
 
+            // -------------------------
+            // Streaming
+            // -------------------------
+
             if (
                 task.requiresStreaming &&
                 !model.features.streaming
             ) {
                 return false;
             }
+
+            // -------------------------
+            // Context Window
+            // -------------------------
 
             if (
                 task.estimatedTokens >

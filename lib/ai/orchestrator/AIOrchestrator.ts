@@ -7,6 +7,7 @@ import { ModelRegistry } from "./registry/ModelRegistry";
 
 import { ProviderResolver } from "./runtime/ProviderResolver";
 import { SwitchModelError } from "./runtime/SwitchModelError";
+import { documentPromptBuilder } from "../documents/DocumentPromptBuilder";
 
 import { ScoringContextFactory } from "./scoring/ScoringContextFactory";
 import { HealthEngine } from "./engines/HealthEngine";
@@ -14,6 +15,7 @@ import { MetricsEngine } from "./engines/MetricsEngine";
 import { ContextFilter } from "./engines/ContextFilter";
 import type { StreamEvent } from "../stream";
 import { routingInspector } from "../runtime/RoutingInspector";
+import { capabilityExecutor } from "../capabilities/CapabilityExecutor";
 import type {
     AIResponse,
     GenerateOptions,
@@ -43,9 +45,30 @@ export class AIOrchestrator {
     private buildPrompt(
         options: GenerateOptions
     ): string {
-        return options.messages
-            .map((m) => m.content)
-            .join("\n");
+
+        const conversation =
+            options.messages
+                .map((m) => m.content)
+                .join("\n");
+
+        if (
+            !options.documents ||
+            options.documents.length === 0
+        ) {
+            return conversation;
+        }
+
+        const documentContext =
+            documentPromptBuilder.build(
+                options.documents
+            );
+
+        return [
+            documentContext,
+            "",
+            "===== Conversation =====",
+            conversation,
+        ].join("\n");
     }
 
     async generate(
@@ -60,6 +83,15 @@ export class AIOrchestrator {
                 prompt,
                 options.images?.length ?? 0
             );
+        const capabilityResponse =
+            await capabilityExecutor.execute(
+                options,
+                task
+            );
+
+        if (capabilityResponse) {
+            return capabilityResponse;
+        }
 
         this.health.refreshAll(
             this.models.getAll()
@@ -295,8 +327,25 @@ export class AIOrchestrator {
                         provider: model.provider,
                         model: model.name,
                         apiModel: model.apiModel,
+
                         score: ranked.total,
+                        latency: 0,
                         fallback: ranked !== decision.ranked[0],
+
+                        reasoning: model.scores.reasoning,
+                        coding: model.scores.coding,
+                        mathematics: model.scores.mathematics,
+                        creativity: model.scores.creativity,
+                        vision: model.scores.vision,
+                        speed: model.scores.speed,
+                        reliability: model.scores.reliability,
+                        instructionFollowing:
+                            model.scores.instructionFollowing,
+
+                        contextWindow:
+                            model.limits.contextWindow,
+                        maxOutputTokens:
+                            model.limits.maxOutputTokens,
                     },
                 };
                 yield* this.retry.generateStream(

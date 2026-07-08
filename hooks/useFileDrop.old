@@ -1,0 +1,111 @@
+"use client";
+
+import { useCallback, useState } from "react";
+
+interface UseFileDropOptions {
+    disabled?: boolean;
+    onFiles: (files: File[]) => void;
+}
+
+export function useFileDrop({
+    disabled = false,
+    onFiles,
+}: UseFileDropOptions) {
+    const [isDragging, setIsDragging] =
+        useState(false);
+
+    const dragCounter = useState(0);
+    const [counter, setCounter] = dragCounter;
+
+    const isFileDrag = useCallback(
+        (event: React.DragEvent) =>
+            Array.from(event.dataTransfer.types).includes(
+                "Files"
+            ),
+        []
+    );
+
+    const onDragEnter = useCallback(
+        (event: React.DragEvent) => {
+            if (disabled || !isFileDrag(event)) {
+                return;
+            }
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            setCounter((c) => c + 1);
+            setIsDragging(true);
+        },
+        [disabled, isFileDrag]
+    );
+
+    const onDragOver = useCallback(
+        (event: React.DragEvent) => {
+            if (disabled || !isFileDrag(event)) {
+                return;
+            }
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            event.dataTransfer.dropEffect = "copy";
+        },
+        [disabled, isFileDrag]
+    );
+
+    const onDragLeave = useCallback(
+        (event: React.DragEvent) => {
+            if (disabled || !isFileDrag(event)) {
+                return;
+            }
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            setCounter((current) => {
+                const next = Math.max(0, current - 1);
+
+                if (next === 0) {
+                    setIsDragging(false);
+                }
+
+                return next;
+            });
+        },
+        [disabled, isFileDrag]
+    );
+
+    const onDrop = useCallback(
+        (event: React.DragEvent) => {
+            if (disabled || !isFileDrag(event)) {
+                return;
+            }
+
+            event.preventDefault();
+            event.stopPropagation();
+
+            setCounter(0);
+            setIsDragging(false);
+
+            const files = Array.from(
+                event.dataTransfer.files
+            );
+
+            if (files.length > 0) {
+                onFiles(files);
+            }
+        },
+        [disabled, isFileDrag, onFiles]
+    );
+
+    return {
+        isDragging,
+        bind: {
+            onDragEnter,
+            onDragOver,
+            onDragLeave,
+            onDrop,
+        },
+    };
+}

@@ -1,31 +1,62 @@
 import { createOpenRouterModel } from "../../../factory/OpenRouterModelFactory";
 
-export const OpenRouterGemma3 = createOpenRouterModel({
-    id: "openrouter-gemma-3",
+export const OpenRouterGemma327B = createOpenRouterModel({
+    id: "openrouter-gemma3-27b",
 
-    name: "Gemma 3",
+    name: "Gemma 3 27B",
 
     apiModel: "google/gemma-3-27b-it",
 
-    priority: 90,
+    priority: 92,
+
+    vision: true,
 
     scores: {
-        reasoning: 91,
-        coding: 89,
-        mathematics: 90,
-        creativity: 93,
-        vision: 95,
-        speed: 94,
+        reasoning: 92,
+        coding: 90,
+        mathematics: 91,
+        creativity: 94,
+        vision: 96,
+        speed: 95,
+        reliability: 96,
+        instructionFollowing: 94,
+    },
+
+    limits: {
+        contextWindow: 128000,
+        maxOutputTokens: 32768,
+    },
+});
+
+export const OpenRouterGemma312B = createOpenRouterModel({
+    id: "openrouter-gemma3-12b",
+
+    name: "Gemma 3 12B",
+
+    apiModel: "google/gemma-3-12b-it",
+
+    priority: 88,
+
+    vision: true,
+
+    scores: {
+        reasoning: 88,
+        coding: 87,
+        mathematics: 88,
+        creativity: 91,
+        vision: 94,
+        speed: 98,
         reliability: 95,
         instructionFollowing: 92,
     },
 
     limits: {
         contextWindow: 128000,
-        maxOutputTokens: 8192,
+        maxOutputTokens: 32768,
     },
 });
 
 export default [
-    OpenRouterGemma3,
+    OpenRouterGemma327B,
+    OpenRouterGemma312B,
 ];

@@ -1,6 +1,8 @@
 import OpenAI from "openai";
 
 import { BaseAIProvider } from "../../provider";
+import { MessageBuilder } from "./MessageBuilder";
+import { ModelUnavailableError } from "../../orchestrator/runtime/errors/ModelUnavailableError";
 
 import type {
     AIResponse,
@@ -41,18 +43,60 @@ export abstract class BaseOpenAICompatibleProvider extends BaseAIProvider {
             );
         }
 
-        const response =
-            await this.client.chat.completions.create({
-                model: options.model,
+        console.log("========== GENERATE ==========");
+        console.log("Model:", options.model);
+        console.log("Images:", options.images?.length ?? 0);
+        console.log(
+            JSON.stringify(
+                MessageBuilder.build(options),
+                null,
+                2
+            )
+        );
 
-                messages: options.messages,
+        let response;
 
-                temperature:
-                    options.temperature ?? 0.7,
+        try {
+            response =
+                await this.client.chat.completions.create({
+                    model: options.model,
 
-                max_tokens:
-                    options.maxTokens ?? 2048,
-            });
+                    messages: MessageBuilder.build(options),
+
+                    temperature:
+                        options.temperature ?? 0.7,
+
+                    max_tokens:
+                        options.maxTokens ?? 1024,
+                });
+        } catch (error) {
+
+            console.error("\n========== PROVIDER ERROR ==========");
+            console.error("Provider:", this.name);
+            console.error("Model:", options.model);
+            console.error(error);
+
+            const message =
+                error instanceof Error
+                    ? error.message.toLowerCase()
+                    : "";
+
+            if (
+                message.includes("404") ||
+                message.includes("no endpoints found") ||
+                message.includes("model not found") ||
+                message.includes("unknown model") ||
+                message.includes("endpoint not found")
+            ) {
+                throw new ModelUnavailableError(
+                    error instanceof Error
+                        ? error.message
+                        : "Model unavailable."
+                );
+            }
+
+            throw error;
+        }
 
         return {
             text:
@@ -78,29 +122,71 @@ export abstract class BaseOpenAICompatibleProvider extends BaseAIProvider {
             );
         }
 
-        const stream =
-            await this.client.chat.completions.create({
-                model: options.model,
+        console.log("========== STREAM ==========");
+        console.log(
+            "Documents:",
+            options.documents?.length ?? 0
+        );
+        console.log("Model:", options.model);
+        console.log("Images:", options.images?.length ?? 0);
+        console.log(
+            JSON.stringify(
+                MessageBuilder.build(options),
+                null,
+                2
+            )
+        );
+        try {
+            const stream =
+                await this.client.chat.completions.create({
+                    model: options.model,
 
-                messages: options.messages,
+                    messages: MessageBuilder.build(options),
 
-                temperature:
-                    options.temperature ?? 0.7,
+                    temperature:
+                        options.temperature ?? 0.7,
 
-                max_tokens:
-                    options.maxTokens ?? 2048,
+                    max_tokens:
+                        options.maxTokens ?? 1024,
 
-                stream: true,
-            });
+                    stream: true,
+                });
 
-        for await (const chunk of stream) {
+            for await (const chunk of stream) {
+                const text =
+                    chunk.choices[0]?.delta?.content;
 
-            const text =
-                chunk.choices[0]?.delta?.content;
-
-            if (text) {
-                yield text;
+                if (text) {
+                    yield text;
+                }
             }
+        } catch (error) {
+
+            console.error("\n========== PROVIDER STREAM ERROR ==========");
+            console.error("Provider:", this.name);
+            console.error("Model:", options.model);
+            console.error(error);
+
+            const message =
+                error instanceof Error
+                    ? error.message.toLowerCase()
+                    : "";
+
+            if (
+                message.includes("404") ||
+                message.includes("no endpoints found") ||
+                message.includes("model not found") ||
+                message.includes("unknown model") ||
+                message.includes("endpoint not found")
+            ) {
+                throw new ModelUnavailableError(
+                    error instanceof Error
+                        ? error.message
+                        : "Model unavailable."
+                );
+            }
+
+            throw error;
         }
     }
 }

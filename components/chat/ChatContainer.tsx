@@ -103,6 +103,18 @@ export default function ChatContainer() {
             abortControllerRef.current = new AbortController();
 
             let response: Response;
+            console.log("Files state:", files);
+
+            console.log("Files length:", files.length);
+
+            for (const file of files) {
+                console.log({
+                    name: file.name,
+                    type: file.type,
+                    size: file.size,
+                    hasFile: !!file.file,
+                });
+            }
 
             const hasAttachments = files.length > 0;
 
@@ -126,6 +138,7 @@ export default function ChatContainer() {
             } else {
                 const formData = new FormData();
 
+
                 formData.append(
                     "messages",
                     JSON.stringify(
@@ -139,16 +152,16 @@ export default function ChatContainer() {
                     )
                 );
 
-                for (const message of updatedMessages) {
-                    if (!message.attachments) continue;
+                for (const attachment of files) {
+                    formData.append(
+                        "files",
+                        attachment.file,
+                        attachment.file.name
+                    );
+                }
 
-                    for (const attachment of message.attachments) {
-                        formData.append(
-                            "files",
-                            attachment.file,
-                            attachment.name
-                        );
-                    }
+                for (const [key, value] of formData.entries()) {
+                    console.log("FormData:", key, value);
                 }
 
                 response = await fetch("/api/chat", {
@@ -156,6 +169,11 @@ export default function ChatContainer() {
                     signal: abortControllerRef.current.signal,
                     body: formData,
                 });
+                if (!response.ok) {
+                    const text = await response.text();
+                    throw new Error(text);
+                }
+
             }
 
             const reader = response.body?.getReader();
@@ -182,9 +200,7 @@ export default function ChatContainer() {
                         aiText += event.data;
                         streamBufferRef.current = aiText;
 
-                        requestAnimationFrame(() => {
-                            scheduleFlush();
-                        });
+                        scheduleFlush();
                     }
 
                     // ================= ROUTING =================
@@ -202,6 +218,11 @@ export default function ChatContainer() {
                         updateMessages(updated);
                     }
                 }
+            }
+            if (animationFrameRef.current !== null) {
+                cancelAnimationFrame(animationFrameRef.current);
+                animationFrameRef.current = null;
+                flushStream();
             }
 
             // ================= FINAL UPDATE =================
@@ -221,12 +242,17 @@ export default function ChatContainer() {
 
             activeAiMessageId.current = null;
         } catch (err) {
+            console.error("CHAT ERROR");
+            console.error(err);
+
             const errorMessages = messagesRef.current.map((m) =>
                 m.id === activeAiMessageId.current
                     ? {
                         ...m,
                         message:
-                            "Something went wrong while contacting Nexus AI.",
+                            err instanceof Error
+                                ? err.message
+                                : "Something went wrong while contacting Nexus AI.",
                         status: "error" as const,
                     }
                     : m
@@ -239,6 +265,15 @@ export default function ChatContainer() {
             abortControllerRef.current = null;
         }
     }, [input, isLoading, scheduleFlush, updateMessages]);
+    useEffect(() => {
+        return () => {
+            abortControllerRef.current?.abort();
+
+            if (animationFrameRef.current !== null) {
+                cancelAnimationFrame(animationFrameRef.current);
+            }
+        };
+    }, []);
 
     return (
         <Layout

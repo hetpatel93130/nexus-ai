@@ -27,7 +27,16 @@ function CodeBlock({
                 />
             </div>
 
-            <pre className="overflow-x-auto p-5 text-[14px] leading-7">
+            <pre
+                className="
+        overflow-x-auto
+        overscroll-x-contain
+        [scrollbar-gutter:stable]
+        p-5
+        text-[14px]
+        leading-7
+    "
+            >
                 {children}
             </pre>
         </div>

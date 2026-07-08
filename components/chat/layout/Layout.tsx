@@ -7,8 +7,11 @@ import WorkspaceHome from "../workspace/WorkspaceHome";
 import MessageList from "../messages/MessageList";
 import Composer from "../composer/Composer";
 
-import { useSmartScroll } from "@/hooks/useSmartScroll";
+import { useChatScroll } from "@/hooks/useChatScroll";
+import { useGlobalFileDrop } from "@/hooks/useGlobalFileDrop";
 import { useChatSessionContext } from "@/hooks/useChatSessionContext";
+import { useClipboardFiles } from "@/hooks/useClipboardFiles";
+import { useEffect } from "react";
 
 import type {
     ChatAttachment,
@@ -45,17 +48,145 @@ export default function Layout({
 }: LayoutProps) {
     const hasMessages = messages.length > 0;
 
-    const {
-        scrollRef,
-        isAtBottom,
-        scrollToBottom,
-    } = useSmartScroll(messages);
-
     const { currentSession } =
         useChatSessionContext();
 
+    const {
+        scrollRef,
+        contentRef,
+        isAtBottom,
+        scrollToBottom,
+    } = useChatScroll({
+        messageCount: messages.length,
+        conversationId: currentSession?.id ?? null,
+        enabled: hasMessages,
+    });
+    const addAttachments = (
+        incomingFiles: File[]
+    ) => {
+
+        const attachments: ChatAttachment[] =
+            incomingFiles.map((file) => ({
+                id: crypto.randomUUID(),
+                name: file.name,
+                type: file.type,
+                size: file.size,
+                url: URL.createObjectURL(file),
+                file,
+            }));
+
+        const existing = new Set(
+            files.map(
+                (f) => `${f.name}-${f.size}`
+            )
+        );
+
+        const unique = attachments.filter(
+            (f) =>
+                !existing.has(
+                    `${f.name}-${f.size}`
+                )
+        );
+
+        onFilesChange([
+            ...files,
+            ...unique,
+        ]);
+    };
+    const {
+        isDragging,
+    } = useGlobalFileDrop({
+        disabled: isLoading,
+
+        onFiles: addAttachments,
+
+        onText: (text) => {
+            onInputChange(
+                input.trim()
+                    ? `${input}\n${text}`
+                    : text
+            );
+        },
+    });
+    useClipboardFiles({
+        disabled: isLoading,
+        onFiles: addAttachments,
+    });
+    useEffect(() => {
+        return () => {
+            files.forEach((file) =>
+                URL.revokeObjectURL(file.url)
+            );
+        };
+    }, [files]);
+
+
     return (
-        <main className="flex h-screen w-full overflow-hidden bg-gradient-to-b from-[#030712] via-[#070B17] to-black">
+        <main
+            className="relative flex h-screen w-full overflow-hidden bg-gradient-to-b from-[#030712] via-[#070B17] to-black"
+        >
+            <AnimatePresence>
+                {isDragging && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="
+                pointer-events-none
+                absolute
+                inset-0
+                z-[999]
+                flex
+                items-center
+                justify-center
+                bg-cyan-500/10
+                backdrop-blur-md
+            "
+                    >
+                        <motion.div
+                            initial={{
+                                scale: 0.92,
+                                opacity: 0,
+                            }}
+                            animate={{
+                                scale: 1,
+                                opacity: 1,
+                            }}
+                            exit={{
+                                scale: 0.95,
+                                opacity: 0,
+                            }}
+                            transition={{
+                                duration: 0.18,
+                            }}
+                            className="
+                    rounded-3xl
+                    border
+                    border-cyan-400/30
+                    bg-[#07131d]/95
+                    px-12
+                    py-10
+                    shadow-[0_0_80px_rgba(34,211,238,0.18)]
+                "
+                        >
+                            <div className="text-center">
+                                <div className="mb-4 text-6xl">
+                                    📎
+                                </div>
+
+                                <h2 className="text-2xl font-semibold text-white">
+                                    Drop files to attach
+                                </h2>
+
+                                <p className="mt-2 text-zinc-300">
+                                    Images, PDF, Word,
+                                    Excel, Markdown & Text
+                                </p>
+                            </div>
+                        </motion.div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
 
             {/* Sidebar */}
             <Sidebar />
@@ -68,13 +199,17 @@ export default function Layout({
                     <div
                         ref={scrollRef}
                         className="h-full overflow-y-auto overflow-x-hidden"
+                        style={{
+                            overflowAnchor: "none",
+                        }}
                     >
-                        <WorkspaceHome hasMessages={hasMessages}>
-                            <MessageList messages={messages} />
+                        <div ref={contentRef}>
+                            <WorkspaceHome hasMessages={hasMessages}>
+                                <MessageList messages={messages} />
 
-                            {/* Bottom Spacer */}
-                            <div className="h-48" />
-                        </WorkspaceHome>
+                                <div className="h-48" />
+                            </WorkspaceHome>
+                        </div>
                     </div>
 
                     {/* Jump to Latest */}

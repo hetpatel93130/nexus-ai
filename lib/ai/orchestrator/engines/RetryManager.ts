@@ -57,7 +57,11 @@ export class RetryManager {
                             "➡️ Switching to next model..."
                         );
 
-                        throw new SwitchModelError();
+                        throw new SwitchModelError(
+                            error instanceof Error
+                                ? error.message
+                                : "Switching to next model."
+                        );
 
                     case ErrorAction.Fatal:
                         throw error;
@@ -126,7 +130,11 @@ export class RetryManager {
                             "➡️ Switching to next model..."
                         );
 
-                        throw new SwitchModelError();
+                        throw new SwitchModelError(
+                            error instanceof Error
+                                ? error.message
+                                : "Switching to next model."
+                        );
 
                     case ErrorAction.Fatal:
                         throw error;

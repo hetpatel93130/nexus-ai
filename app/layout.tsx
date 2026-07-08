@@ -1,4 +1,5 @@
 import "./globals.css";
+import "katex/dist/katex.min.css";
 import ChatSessionProvider from "@/components/providers/ChatSessionProvider";
 
 export default function RootLayout({

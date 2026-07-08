@@ -10,6 +10,8 @@ import type {
     ImageAttachment,
 } from "@/lib/ai";
 
+import type { Document } from "@/lib/ai/documents/types/Document";
+
 export class ChatService {
     async sendMessage(
         message: string,
@@ -30,11 +32,14 @@ export class ChatService {
 
     async sendConversation(
         messages: ChatMessage[],
-        images: ImageAttachment[] = []
+        images: ImageAttachment[] = [],
+        documents: Document[] = []
     ): Promise<AIResponse> {
+
         return aiManager.generate({
             messages,
             images,
+            documents,
         });
     }
 
@@ -59,12 +64,16 @@ export class ChatService {
 
     streamConversation(
         messages: ChatMessage[],
-        images: ImageAttachment[] = []
+        images: ImageAttachment[] = [],
+        documents: Document[] = []
     ): ReadableStream<Uint8Array> {
-        const stream = aiManager.generateStream({
-            messages,
-            images,
-        });
+
+        const stream =
+            aiManager.generateStream({
+                messages,
+                images,
+                documents,
+            });
 
         return toReadableStream(stream);
     }

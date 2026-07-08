@@ -2,28 +2,61 @@ import { createOpenRouterModel } from "../../../factory/OpenRouterModelFactory";
 
 export const OpenRouterKimiK2 = createOpenRouterModel({
     id: "openrouter-kimi-k2",
+
     name: "Kimi K2",
+
     apiModel: "moonshotai/kimi-k2",
 
-    priority: 95,
+    priority: 96,
+
+    vision: false,
 
     scores: {
-        reasoning: 97,
-        coding: 95,
-        mathematics: 96,
-        creativity: 98,
+        reasoning: 98,
+        coding: 96,
+        mathematics: 97,
+        creativity: 99,
         vision: 0,
-        speed: 92,
-        reliability: 96,
-        instructionFollowing: 98,
+        speed: 93,
+        reliability: 98,
+        instructionFollowing: 99,
     },
 
     limits: {
         contextWindow: 128000,
-        maxOutputTokens: 8192,
+        maxOutputTokens: 32768,
+    },
+});
+
+export const OpenRouterKimiDev72B = createOpenRouterModel({
+    id: "openrouter-kimi-dev-72b",
+
+    name: "Kimi Dev 72B",
+
+    apiModel: "moonshotai/kimi-dev-72b",
+
+    priority: 92,
+
+    vision: false,
+
+    scores: {
+        reasoning: 95,
+        coding: 97,
+        mathematics: 94,
+        creativity: 95,
+        vision: 0,
+        speed: 96,
+        reliability: 97,
+        instructionFollowing: 97,
+    },
+
+    limits: {
+        contextWindow: 128000,
+        maxOutputTokens: 32768,
     },
 });
 
 export default [
     OpenRouterKimiK2,
+    OpenRouterKimiDev72B,
 ];

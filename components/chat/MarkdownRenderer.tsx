@@ -5,8 +5,11 @@ import ReactMarkdown from "react-markdown";
 import type { Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
 
 import CodeBlock from "./CodeBlock";
+import { formatResponse } from "@/lib/chat/response/ResponseNormalizer";
 
 interface MarkdownRendererProps {
     content: string;
@@ -93,6 +96,23 @@ const components: Components = {
             {children}
         </a>
     ),
+    img: ({ src, alt }) => (
+        <img
+            src={src ?? ""}
+            alt={alt ?? ""}
+            loading="lazy"
+            decoding="async"
+            className="
+            my-6
+            w-full
+            max-h-[700px]
+            rounded-2xl
+            border
+            border-white/10
+            object-contain
+        "
+        />
+    ),
 
     table: ({ children }) => (
         <div className="my-6 overflow-x-auto rounded-xl border border-white/10">
@@ -132,7 +152,8 @@ const components: Components = {
         </td>
     ),
     code({ children, className, ...props }) {
-        const match = /language-(\w+)/.exec(className || "");
+        const match =
+            /language-([^\s]+)/.exec(className ?? "");
 
         const code = String(children).replace(/\n$/, "");
 
@@ -169,14 +190,24 @@ function MarkdownRenderer({
     return (
         <div className="prose prose-invert prose-zinc max-w-none break-words">
             <ReactMarkdown
-                remarkPlugins={[remarkGfm]}
-                rehypePlugins={[rehypeHighlight]}
+                remarkPlugins={[
+                    remarkGfm,
+                    remarkMath,
+                ]}
+                rehypePlugins={[
+                    rehypeHighlight,
+                    rehypeKatex,
+                ]}
                 components={components}
             >
-                {content}
+                {formatResponse(content)}
             </ReactMarkdown>
         </div>
     );
 }
 
-export default memo(MarkdownRenderer);
+export default memo(
+    MarkdownRenderer,
+    (prev, next) =>
+        prev.content === next.content
+);

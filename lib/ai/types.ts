@@ -1,3 +1,5 @@
+import type { Document } from "./documents/types/Document";
+import type { TaskType } from "./types/TaskType";
 export interface ChatMessage {
     role: "system" | "user" | "assistant";
     content: string;
@@ -25,6 +27,7 @@ export interface GenerateOptions {
      * Filled automatically by the AIOrchestrator.
      */
     model?: string;
+    task?: TaskType;
 
     messages: ChatMessage[];
 
@@ -35,13 +38,38 @@ export interface GenerateOptions {
      */
     images?: ImageAttachment[];
 
+    /**
+     * Parsed uploaded documents.
+     * These are converted into AI context before generation.
+     */
+    documents?: Document[];
+
     temperature?: number;
 
     maxTokens?: number;
 }
 
 export interface AIResponse {
+    /**
+     * Text response.
+     * Empty for image generation.
+     */
     text: string;
+
+    /**
+     * Generated image URL.
+     */
+    imageUrl?: string;
+
+    /**
+     * Generated base64 image.
+     */
+    imageBase64?: string;
+
+    /**
+     * Revised prompt returned by the image model.
+     */
+    revisedPrompt?: string;
 
     metadata?: {
         provider: string;
