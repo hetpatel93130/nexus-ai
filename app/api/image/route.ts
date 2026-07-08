@@ -1,32 +1,12 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 
-import { imageManager } from "@/lib/ai/image/ImageManager";
+export async function POST() {
+    return NextResponse.json({
+        message:
+            `Nexus Alpha 2.0 focuses on intelligent understanding rather than content generation.
 
-export async function POST(
-    request: NextRequest
-) {
-    try {
-        const body = await request.json();
+I can analyze images, documents, PDFs, screenshots, diagrams, and other uploaded content, answer questions about them, extract information, summarize, compare, and help you work with them.
 
-        const result = await imageManager.generate({
-            prompt: body.prompt,
-            size: body.size,
-            quality: body.quality,
-            background: body.background,
-        });
-
-        return NextResponse.json(result);
-    } catch (error) {
-        return NextResponse.json(
-            {
-                error:
-                    error instanceof Error
-                        ? error.message
-                        : "Image generation failed.",
-            },
-            {
-                status: 500,
-            }
-        );
-    }
+Image, video, and document generation will be available in Nexus Vision Alpha 3.0.`,
+    });
 }

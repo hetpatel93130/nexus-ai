@@ -249,6 +249,35 @@ export class AIOrchestrator {
                 prompt,
                 options.images?.length ?? 0
             );
+        const capabilityResponse =
+            await capabilityExecutor.execute(
+                options,
+                task
+            );
+
+        if (capabilityResponse) {
+
+            yield {
+                type: "routing",
+                data: capabilityResponse.metadata,
+            };
+
+            yield {
+                type: "image",
+                data: {
+                    imageUrl:
+                        capabilityResponse.imageUrl,
+
+                    imageBase64:
+                        capabilityResponse.imageBase64,
+
+                    revisedPrompt:
+                        capabilityResponse.revisedPrompt,
+                },
+            };
+
+            return;
+        }
 
         this.health.refreshAll(
             this.models.getAll()

@@ -6,23 +6,19 @@ import { motion } from "framer-motion";
 import { Check, MoreHorizontal, X } from "lucide-react";
 
 import ConversationMenu from "./ConversationMenu";
+import type { ChatSession } from "@/types/chat";
 
-interface Conversation {
-    id: number;
-    title: string;
-    messages: unknown[];
-    createdAt: number;
-    updatedAt: number;
-}
 
 interface ConversationItemProps {
-    conversation: Conversation;
+    conversation: ChatSession;
     active: boolean;
     collapsed: boolean;
 
-    onSelect: (id: number) => void;
-    onRename: (id: number, title: string) => void;
-    onDelete: (id: number) => void;
+    onSelect: (id: string) => void;
+
+    onRename: (id: string, title: string) => void;
+
+    onDelete: (id: string) => void;
 }
 
 export default function ConversationItem({

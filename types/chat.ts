@@ -21,6 +21,12 @@ export interface Message {
 
     attachments?: ChatAttachment[];
 
+    image?: {
+        url?: string;
+        base64?: string;
+        revisedPrompt?: string;
+    };
+
     status?:
     | "thinking"
     | "streaming"

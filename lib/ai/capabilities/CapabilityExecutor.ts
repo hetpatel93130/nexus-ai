@@ -1,14 +1,53 @@
+import { imageGenerationExecutor } from "./executors/ImageGenerationExecutor";
+
+import { TaskType } from "../orchestrator/types/Task";
+
 import type {
     AIResponse,
     GenerateOptions,
 } from "../types";
+
 import type { Task } from "../orchestrator/types/Task";
 
 export class CapabilityExecutor {
     async execute(
-        _options: GenerateOptions
+        options: GenerateOptions,
+        task: Task
     ): Promise<AIResponse | null> {
-        return null;
+
+        switch (task.type) {
+
+            case TaskType.IMAGE_GENERATION: {
+
+                const prompt =
+                    options.messages.at(-1)?.content.trim() ?? "";
+
+                const result =
+                    await imageGenerationExecutor.execute({
+                        prompt,
+                    });
+
+                return {
+                    text: "",
+
+                    imageUrl: result.url,
+
+                    imageBase64: result.b64,
+
+                    revisedPrompt:
+                        result.revisedPrompt,
+
+                    metadata: {
+                        provider: "openai",
+                        model: "GPT Image 1",
+                        apiModel: "gpt-image-1",
+                    },
+                };
+            }
+
+            default:
+                return null;
+        }
     }
 }
 

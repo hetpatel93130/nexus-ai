@@ -8,6 +8,14 @@ export type StreamEvent =
         data: string;
     }
     | {
+        type: "image";
+        data: {
+            imageUrl?: string;
+            imageBase64?: string;
+            revisedPrompt?: string;
+        };
+    }
+    | {
         type: "done";
     }
     | {

@@ -60,6 +60,12 @@ export default function ChatContainer() {
     const sendMessage = useCallback(async () => {
         const content = input.trim();
         if (!content || isLoading) return;
+        const lower = content.toLowerCase();
+
+        const generationRequest =
+            /\b(create|generate|make|design|draw|render|illustrate)\b/.test(lower) &&
+            /\b(image|picture|photo|logo|icon|wallpaper|art|video|animation|movie|pdf|document|presentation|ppt|powerpoint|spreadsheet|excel|word)\b/.test(lower);
+
 
         streamBufferRef.current = "";
 
@@ -98,6 +104,31 @@ export default function ChatContainer() {
         setInput("");
         setFiles([]);
         setIsLoading(true);
+        if (generationRequest) {
+
+            const comingSoonMessage = `Nexus Alpha 2.0 focuses on intelligent understanding rather than content generation.
+
+I can analyze images, documents, PDFs, screenshots, diagrams, and other uploaded content, answer questions about them, extract information, summarize, compare, and help you work with them.
+
+Image, video, and document generation will be available in Nexus Vision Alpha 3.0.`;
+
+            const finalMessages = updatedMessages.map((m) =>
+                m.id === aiId
+                    ? {
+                        ...m,
+                        message: comingSoonMessage,
+                        status: "complete" as const,
+                    }
+                    : m
+            );
+
+            messagesRef.current = finalMessages;
+            updateMessages(finalMessages);
+
+            setIsLoading(false);
+
+            return;
+        }
 
         try {
             abortControllerRef.current = new AbortController();
@@ -119,6 +150,7 @@ export default function ChatContainer() {
             const hasAttachments = files.length > 0;
 
             if (!hasAttachments) {
+
                 response = await fetch("/api/chat", {
                     method: "POST",
                     signal: abortControllerRef.current.signal,
@@ -135,9 +167,15 @@ export default function ChatContainer() {
                         })),
                     }),
                 });
-            } else {
-                const formData = new FormData();
 
+                if (!response.ok) {
+                    const text = await response.text();
+                    throw new Error(text);
+                }
+
+            } else {
+
+                const formData = new FormData();
 
                 formData.append(
                     "messages",
@@ -169,12 +207,13 @@ export default function ChatContainer() {
                     signal: abortControllerRef.current.signal,
                     body: formData,
                 });
+
                 if (!response.ok) {
                     const text = await response.text();
                     throw new Error(text);
                 }
-
             }
+
 
             const reader = response.body?.getReader();
             const decoder = new TextDecoder();
@@ -217,6 +256,7 @@ export default function ChatContainer() {
                         messagesRef.current = updated;
                         updateMessages(updated);
                     }
+
                 }
             }
             if (animationFrameRef.current !== null) {
