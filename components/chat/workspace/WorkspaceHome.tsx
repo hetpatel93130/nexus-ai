@@ -53,13 +53,14 @@ export default function WorkspaceHome({
                     animate={{
                         opacity: hasMessages ? 0 : 1,
                         scale: hasMessages ? 0.98 : 1,
-                        y: hasMessages ? -24 : 0,
+                        y: hasMessages ? -12 : 0,
                         height: hasMessages ? 0 : "auto",
-                        marginTop: hasMessages ? 0 : 64,
+                        marginTop: hasMessages ? 12 : 64,
                     }}
                     transition={{
-                        duration: 0.45,
-                        ease: "easeInOut",
+                        type: "spring",
+                        stiffness: 110,
+                        damping: 18,
                     }}
                     className="overflow-hidden"
                     style={{
@@ -77,12 +78,14 @@ export default function WorkspaceHome({
                     layout
                     animate={{
                         opacity: hasMessages ? 1 : 0,
-                        y: hasMessages ? 0 : 24,
+                        scale: hasMessages ? 1 : 0.995,
+                        y: hasMessages ? 0 : 16,
                         marginTop: hasMessages ? 48 : 0,
                     }}
                     transition={{
-                        duration: 0.45,
-                        ease: "easeOut",
+                        type: "spring",
+                        stiffness: 125,
+                        damping: 18,
                     }}
                     style={{
                         pointerEvents: hasMessages ? "auto" : "none",

@@ -117,7 +117,7 @@ function MessageBubble({ message }: MessageBubbleProps) {
                                             />
 
                                             <>
-                                                {console.log("ROUTING:", routing)}
+
 
                                                 <RoutingDetails
                                                     open={routingOpen}

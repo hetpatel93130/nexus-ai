@@ -12,8 +12,14 @@ interface AutoResizeTextareaProps {
     value: string;
     placeholder?: string;
     disabled?: boolean;
+    autoFocus?: boolean;
+
     onChange: (value: string) => void;
     onEnter?: () => void;
+
+    onFocus?: React.FocusEventHandler<HTMLTextAreaElement>;
+    onBlur?: React.FocusEventHandler<HTMLTextAreaElement>;
+
     className?: string;
 }
 
@@ -28,8 +34,11 @@ const AutoResizeTextarea = forwardRef<
             value,
             placeholder,
             disabled = false,
+            autoFocus = false,
             onChange,
             onEnter,
+            onFocus,
+            onBlur,
             className = "",
         },
         ref
@@ -77,43 +86,50 @@ const AutoResizeTextarea = forwardRef<
                 autoComplete="off"
                 autoCorrect="off"
                 autoCapitalize="sentences"
+                autoFocus={autoFocus}
+                onFocus={onFocus}
+                onBlur={onBlur}
                 onKeyDown={handleKeyDown}
                 onChange={(e) => onChange(e.target.value)}
                 className={`
-                    w-full
-                    min-h-[40px]
-                    max-h-[220px]
+        w-full
+        min-h-[40px]
+        max-h-[220px]
 
-                    resize-none
-                    overflow-y-auto
-                    overscroll-contain
+        resize-none
+        overflow-y-auto
+        overscroll-contain
 
-                    bg-transparent
+        bg-transparent
 
-                    px-0
-                    py-1
+        px-0
+        py-1
 
-                    text-[18px]
-                    md:text-[20px]
+        text-[20px]
+md:text-[22px]
 
-                    font-normal
-                    leading-8
-                    tracking-[-0.01em]
+        font-medium
+        leading-[2.15rem]
+        tracking-[-0.01em]
 
-                    text-white
-                    caret-white
+        text-white
+        caret-cyan-300
+        selection:bg-cyan-400/30
 
-                    placeholder:text-zinc-500
+        placeholder:text-zinc-500
 
-                    outline-none
-                    focus:outline-none
+        outline-none
+        focus:outline-none
 
-                    scrollbar-thin
-                    scrollbar-thumb-white/10
-                    scrollbar-track-transparent
+        transition-all
+        duration-300
 
-                    ${className}
-                `}
+        scrollbar-thin
+        scrollbar-thumb-white/10
+        scrollbar-track-transparent
+
+        ${className}
+    `}
             />
         );
     }

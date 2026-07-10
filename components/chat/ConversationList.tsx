@@ -1,6 +1,14 @@
 "use client";
 
-import { Clock3 } from "lucide-react";
+import { useCallback, useMemo, useState } from "react";
+import { Clock3, MessageSquare } from "lucide-react";
+import { motion } from "framer-motion";
+
+import PremiumDeleteDialog from "../sidebar/premium/PremiumDeleteDialog";
+import PremiumConversationItem from "../sidebar/premium/PremiumConversationItem";
+import PremiumEmptyState from "../sidebar/premium/PremiumEmptyState";
+import PremiumSidebarSection from "../sidebar/premium/PremiumSidebarSection";
+
 import type { ChatSession } from "@/types/chat";
 
 interface Props {
@@ -18,73 +26,246 @@ export default function ConversationList({
     activeConversationId,
     collapsed,
     onSelect,
+    onRename,
+    onDelete,
 }: Props) {
-    return (
-        <div className="flex h-full flex-col overflow-hidden">
+    const [editingConversationId, setEditingConversationId] =
+        useState<string | null>(null);
 
-            {/* HEADER */}
-            {!collapsed && (
-                <div className="px-5 pt-5 pb-3">
-                    <div className="flex items-center gap-2">
-                        <Clock3 size={14} className="text-neutral-500" />
-                        <span className="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">
-                            Recent Chats
-                        </span>
+    const [pendingDeleteId, setPendingDeleteId] =
+        useState<string | null>(null);
+
+    const pendingConversation = useMemo(
+        () =>
+            conversations.find(
+                (conversation) =>
+                    conversation.id === pendingDeleteId
+            ) ?? null,
+        [conversations, pendingDeleteId]
+    );
+
+    const handleDelete = useCallback((id: string) => {
+        setPendingDeleteId(id);
+    }, []);
+
+    const confirmDelete = useCallback(() => {
+        if (!pendingDeleteId) return;
+
+        onDelete(pendingDeleteId);
+        setPendingDeleteId(null);
+    }, [pendingDeleteId, onDelete]);
+
+    if (collapsed) {
+        return (
+            <div className="flex h-full min-h-0 flex-col">
+                <div className="flex-1 overflow-y-auto px-3 py-4">
+                    <div className="flex flex-col items-center gap-3">
+                        {conversations.map((conversation, index) => {
+                            const active =
+                                activeConversationId ===
+                                conversation.id;
+
+                            return (
+                                <motion.button
+                                    key={conversation.id}
+                                    layout
+                                    initial={{
+                                        opacity: 0,
+                                        scale: 0.9,
+                                        y: 6,
+                                    }}
+                                    animate={{
+                                        opacity: 1,
+                                        scale: 1,
+                                        y: 0,
+                                    }}
+                                    transition={{
+                                        delay:
+                                            Math.min(index, 8) *
+                                            0.02,
+                                        duration: 0.2,
+                                    }}
+                                    onClick={() =>
+                                        onSelect(conversation.id)
+                                    }
+                                    title={conversation.title}
+                                    className={`
+                                        group
+                                        relative
+                                        flex
+                                        h-12
+                                        w-12
+                                        items-center
+                                        justify-center
+                                        overflow-hidden
+                                        rounded-2xl
+                                        border
+                                        backdrop-blur-xl
+                                        transition-all
+                                        duration-300
+                                        active:scale-[0.96]
+
+                                        ${active
+                                            ? `
+                                                    border-cyan-400/35
+                                                    bg-cyan-500/12
+                                                    shadow-[0_0_24px_rgba(34,211,238,0.18)]
+                                                  `
+                                            : `
+                                                    border-white/8
+                                                    bg-white/[0.04]
+                                                    hover:border-white/15
+                                                    hover:bg-white/[0.07]
+                                                  `
+                                        }
+                                    `}
+                                >
+                                    <div
+                                        className={`
+                                            absolute
+                                            inset-0
+                                            opacity-0
+                                            transition-opacity
+                                            duration-300
+                                            group-hover:opacity-100
+                                            bg-[radial-gradient(circle_at_top,rgba(34,211,238,0.16),transparent_70%)]
+                                        `}
+                                    />
+
+                                    <span
+                                        className={`
+                                            relative
+                                            z-10
+                                            flex
+                                            items-center
+                                            justify-center
+
+                                            ${active
+                                                ? "text-cyan-300"
+                                                : "text-white/70 group-hover:text-white"
+                                            }
+                                        `}
+                                    >
+                                        {conversation.title?.trim()
+                                            ? (
+                                                <span className="text-sm font-semibold">
+                                                    {conversation.title
+                                                        .trim()
+                                                        .charAt(0)
+                                                        .toUpperCase()}
+                                                </span>
+                                            )
+                                            : (
+                                                <MessageSquare
+                                                    size={18}
+                                                />
+                                            )}
+                                    </span>
+
+                                    {active && (
+                                        <motion.div
+                                            layoutId="activeConversationIndicator"
+                                            className="absolute -right-1 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-cyan-300"
+                                        />
+                                    )}
+                                </motion.button>
+                            );
+                        })}
                     </div>
                 </div>
-            )}
-
-            {/* LIST */}
-            <div className="flex-1 overflow-y-auto px-3 pb-5">
-                <div className="space-y-1">
-
-                    {conversations.map((conversation) => {
-                        const isActive =
-                            activeConversationId === conversation.id;
-
-                        return (
-                            <button
-                                key={conversation.id}
-                                onClick={() => onSelect(conversation.id)}
-                                className={`
-                                    group flex w-full items-center rounded-xl
-                                    transition-all duration-200 ease-out
-
-                                    ${isActive
-                                        ? "bg-gradient-to-r from-cyan-500/10 to-transparent border border-cyan-400/30 text-white shadow-[0_0_20px_rgba(34,211,238,0.15)] backdrop-blur-xl"
-                                        : "border border-transparent text-neutral-400 hover:bg-white/5 hover:text-white"
-                                    }
-
-                                    ${collapsed ? "justify-center p-3" : "px-3 py-3"}
-                                `}
-                            >
-                                {/* COLLAPSED STATE */}
-                                {collapsed ? (
-                                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/5 text-xs font-semibold">
-                                        {conversation.title?.charAt(0)?.toUpperCase()}
-                                    </div>
-                                ) : (
-                                    /* EXPANDED STATE */
-                                    <div className="min-w-0 flex-1 text-left">
-                                        <p className="truncate text-sm font-medium">
-                                            {conversation.title}
-                                        </p>
-
-                                        <p className="mt-1 truncate text-xs text-neutral-500">
-                                            {conversation.messages?.length
-                                                ? conversation.messages[
-                                                    conversation.messages.length - 1
-                                                ].message.slice(0, 45)
-                                                : "New chat"}
-                                        </p>
-                                    </div>
-                                )}
-                            </button>
-                        );
-                    })}
-
-                </div>
             </div>
-        </div>
+        );
+    }
+
+    return (
+        <>
+            <div className="flex h-full min-h-0 flex-col">
+                <PremiumSidebarSection
+                    title="Recent Chats"
+                    count={conversations.length}
+                    action={
+                        <Clock3
+                            size={14}
+                            className="text-white/35"
+                        />
+                    }
+                    className="flex h-full min-h-0 flex-col px-3 pt-5"
+                >
+                    <div className="flex-1 min-h-0 overflow-y-auto pb-5 pr-1">
+                        <div className="space-y-2">
+                            {conversations.length === 0 ? (
+                                <PremiumEmptyState />
+                            ) : (
+                                conversations.map((conversation) => (
+                                    <PremiumConversationItem
+                                        key={conversation.id}
+                                        id={conversation.id}
+                                        active={
+                                            activeConversationId ===
+                                            conversation.id
+                                        }
+                                        title={conversation.title}
+                                        preview={
+                                            conversation.messages
+                                                ?.length
+                                                ? conversation
+                                                    .messages[
+                                                    conversation
+                                                        .messages
+                                                        .length -
+                                                    1
+                                                ].message
+                                                : "New conversation"
+                                        }
+                                        timestamp=""
+                                        editing={
+                                            editingConversationId ===
+                                            conversation.id
+                                        }
+                                        onClick={() =>
+                                            onSelect(
+                                                conversation.id
+                                            )
+                                        }
+                                        onEditingChange={(
+                                            editing
+                                        ) =>
+                                            setEditingConversationId(
+                                                editing
+                                                    ? conversation.id
+                                                    : null
+                                            )
+                                        }
+                                        onRename={(value) => {
+                                            onRename(
+                                                conversation.id,
+                                                value
+                                            );
+                                            setEditingConversationId(
+                                                null
+                                            );
+                                        }}
+                                        onDelete={() =>
+                                            handleDelete(
+                                                conversation.id
+                                            )
+                                        }
+                                    />
+                                ))
+                            )}
+                        </div>
+                    </div>
+                </PremiumSidebarSection>
+            </div>
+
+            <PremiumDeleteDialog
+                open={pendingConversation !== null}
+                title={pendingConversation?.title ?? ""}
+                onCancel={() =>
+                    setPendingDeleteId(null)
+                }
+                onConfirm={confirmDelete}
+            />
+        </>
     );
 }

@@ -187,6 +187,15 @@ const components: Components = {
 function MarkdownRenderer({
     content,
 }: MarkdownRendererProps) {
+
+    console.log("══════════════════════════════");
+    console.log("RAW RESPONSE");
+    console.log(content);
+
+    console.log("FORMATTED RESPONSE");
+    console.log(formatResponse(content));
+    console.log("══════════════════════════════");
+
     return (
         <div className="prose prose-invert prose-zinc max-w-none break-words">
             <ReactMarkdown

@@ -111,9 +111,8 @@ export default function ChatContainer() {
 I can analyze images, documents, PDFs, screenshots, diagrams, and other uploaded content, answer questions about them, extract information, summarize, compare, and help you work with them.
 
 Image, video, and document generation will be available in Nexus Vision Alpha 3.0.`;
-
-            const finalMessages = updatedMessages.map((m) =>
-                m.id === aiId
+            const finalMessages = messagesRef.current.map((m) =>
+                m.id === activeAiMessageId.current
                     ? {
                         ...m,
                         message: comingSoonMessage,
@@ -219,6 +218,7 @@ Image, video, and document generation will be available in Nexus Vision Alpha 3.
             const decoder = new TextDecoder();
 
             let aiText = "";
+            streamBufferRef.current = "";
 
             while (true) {
                 const { value, done } = await reader!.read();
@@ -262,15 +262,18 @@ Image, video, and document generation will be available in Nexus Vision Alpha 3.
             if (animationFrameRef.current !== null) {
                 cancelAnimationFrame(animationFrameRef.current);
                 animationFrameRef.current = null;
-                flushStream();
             }
+
+            streamBufferRef.current = aiText;
+
+            flushStream();
 
             // ================= FINAL UPDATE =================
             const finalMessages = messagesRef.current.map((m) =>
                 m.id === activeAiMessageId.current
                     ? {
                         ...m,
-                        message: streamBufferRef.current,
+                        message: aiText,
                         status: "complete" as const,
                         routing: m.routing,
                     }

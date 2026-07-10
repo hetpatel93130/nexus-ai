@@ -1,9 +1,16 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useState } from "react";
+import {
+    AnimatePresence,
+    motion,
+} from "framer-motion";
+import {
+    useEffect,
+    useMemo,
+    useState,
+} from "react";
 
-const placeholders = [
+const rotatingPlaceholders = [
     "Research anything...",
     "Build an application...",
     "Explain a complex topic...",
@@ -16,27 +23,49 @@ const placeholders = [
 
 interface AnimatedPlaceholderProps {
     active: boolean;
+    text?: string;
 }
 
 export default function AnimatedPlaceholder({
     active,
+    text,
 }: AnimatedPlaceholderProps) {
-    const [index, setIndex] = useState(0);
+    const [index, setIndex] =
+        useState(0);
 
     useEffect(() => {
-        if (!active) return;
+        if (!active || text) return;
 
-        const interval = setInterval(() => {
-            setIndex((prev) => (prev + 1) % placeholders.length);
-        }, 5000);
+        const interval =
+            window.setInterval(() => {
+                setIndex(
+                    (prev) =>
+                        (prev + 1) %
+                        rotatingPlaceholders.length
+                );
+            }, 5000);
 
-        return () => clearInterval(interval);
-    }, [active]);
+        return () =>
+            window.clearInterval(
+                interval
+            );
+    }, [active, text]);
+
+    const placeholder =
+        useMemo(() => {
+            if (text) {
+                return text;
+            }
+
+            return rotatingPlaceholders[
+                index
+            ];
+        }, [index, text]);
 
     return (
         <AnimatePresence mode="wait">
             <motion.span
-                key={index}
+                key={placeholder}
                 initial={{
                     opacity: 0,
                     y: 8,
@@ -50,20 +79,26 @@ export default function AnimatedPlaceholder({
                     y: -8,
                 }}
                 transition={{
-                    duration: 0.25,
+                    duration: 0.28,
+                    ease: "easeOut",
                 }}
                 className="
+                    pointer-events-none
                     absolute
                     left-0
                     top-1
-                    pointer-events-none
+
                     text-xl
-                    md:text-2xl
                     font-normal
                     text-zinc-500
+
+                    transition-colors
+                    duration-300
+
+                    md:text-2xl
                 "
             >
-                {placeholders[index]}
+                {placeholder}
             </motion.span>
         </AnimatePresence>
     );

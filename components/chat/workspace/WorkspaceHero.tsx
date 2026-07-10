@@ -33,39 +33,62 @@ export default function WorkspaceHero({
             <motion.div
                 layout
                 animate={{
-                    scale: compact ? 0.74 : 1,
+                    scale: compact ? 0.76 : 1,
+                    y: compact ? -10 : 0,
                 }}
                 transition={{
-                    duration: 0.45,
+                    type: "spring",
+                    stiffness: 140,
+                    damping: 22,
                 }}
                 className="relative"
             >
                 {/* Ambient Aurora */}
 
-                <div className="absolute inset-0 scale-[2] rounded-full bg-cyan-400/10 blur-[70px]" />
+                <motion.div
+                    animate={{
+                        scale: [2, 2.08, 2],
+                        opacity: [0.08, 0.13, 0.08],
+                    }}
+                    transition={{
+                        duration: 9,
+                        repeat: Infinity,
+                        ease: "easeInOut",
+                    }}
+                    className="absolute inset-0 rounded-full bg-cyan-400 blur-[70px]"
+                />
 
                 {/* Glass Lens */}
 
-                <div
+                <motion.div
+                    whileHover={{
+                        y: -2,
+                        scale: 1.02,
+                    }}
+                    transition={{
+                        type: "spring",
+                        stiffness: 240,
+                        damping: 20,
+                    }}
                     className="
-                        relative
-                        flex
-                       h-36
-w-36
-                        items-center
-                        justify-center
-                        
-                        rounded-full
+        relative
+        flex
+        h-36
+        w-36
+        items-center
+        justify-center
 
-                        border
-                        border-white/10
+        rounded-full
 
-                        bg-white/[0.035]
+        border
+        border-white/10
 
-                        backdrop-blur-2xl
+        bg-white/[0.035]
 
-                        shadow-[0_12px_40px_rgba(0,0,0,0.30)]
-                    "
+        backdrop-blur-2xl
+
+        shadow-[0_12px_40px_rgba(0,0,0,0.30)]
+    "
                 >
                     {/* Glass reflection */}
 
@@ -105,7 +128,7 @@ w-36
                             priority
                         />
                     </LogoFormation>
-                </div>
+                </motion.div>
             </motion.div>
 
             {/* ================================================= */}
@@ -123,8 +146,10 @@ w-36
                     y: 0,
                 }}
                 transition={{
-                    delay: 0.08,
-                    duration: 0.35,
+                    type: "spring",
+                    stiffness: 180,
+                    damping: 18,
+                    delay: 0.06,
                 }}
                 className="
                     mt-8
@@ -158,8 +183,8 @@ w-36
                     y: 8,
                 }}
                 animate={{
-                    opacity: compact ? 0.82 : 1,
-                    y: 0,
+                    opacity: compact ? 0.72 : 1,
+                    y: compact ? -2 : 0,
                 }}
                 transition={{
                     delay: 0.18,

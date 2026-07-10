@@ -13,46 +13,78 @@ export default function VersionBadge() {
             }}
             className="mt-4 flex justify-center"
         >
-            <div
+            <motion.div
+                whileHover={{
+                    y: -1,
+                    scale: 1.02,
+                }}
+                transition={{
+                    type: "spring",
+                    stiffness: 260,
+                    damping: 20,
+                }}
                 className="
+        group
+        relative
         inline-flex
         items-center
-        gap-2
+        gap-2.5
+        overflow-hidden
         rounded-full
+
         border
-        border-white/10
-        bg-white/[0.035]
+        border-cyan-400/10
+
+        bg-white/[0.045]
+
         px-4
         py-2
-        backdrop-blur-xl
+
+        backdrop-blur-2xl
+
+        shadow-[0_8px_30px_rgba(34,211,238,0.08)]
     "
             >
-                <span className="h-1.5 w-1.5 rounded-full bg-cyan-400/80" />
+                <div className="absolute inset-0 bg-gradient-to-r from-cyan-400/[0.03] via-transparent to-violet-400/[0.03] opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+                <motion.span
+                    animate={{
+                        opacity: [0.5, 1, 0.5],
+                        scale: [1, 1.15, 1],
+                    }}
+                    transition={{
+                        duration: 2.5,
+                        repeat: Infinity,
+                        ease: "easeInOut",
+                    }}
+                    className="relative h-1.5 w-1.5 rounded-full bg-cyan-300"
+                />
 
                 <span
                     className="
-        text-[11px]
-        font-semibold
-        uppercase
-        tracking-[0.22em]
-        text-zinc-300
-    "
+    relative
+    text-[11px]
+    font-semibold
+    tracking-[0.12em]
+    text-zinc-200
+"
                 >
-                    ALPHA
+                    Alpha
                 </span>
 
                 <div className="h-3 w-px bg-white/10" />
 
                 <span
                     className="
-        text-[11px]
-        tracking-[0.08em]
-        text-zinc-500
-    "
+    relative
+    text-[11px]
+    font-medium
+    tracking-[0.08em]
+    text-cyan-300
+"
                 >
-                    2.0
+                    2.0 Alpha
                 </span>
-            </div>
+            </motion.div>
         </motion.div>
     );
 }

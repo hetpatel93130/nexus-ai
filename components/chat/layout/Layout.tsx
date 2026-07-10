@@ -6,12 +6,18 @@ import Sidebar from "../Sidebar";
 import WorkspaceHome from "../workspace/WorkspaceHome";
 import MessageList from "../messages/MessageList";
 import Composer from "../composer/Composer";
-
+import SearchPalette from "../search/SearchPalette";
+import { ChevronRight } from "lucide-react";
+import FloatingSidebarTrigger from "../sidebar/FloatingSidebarTrigger";
 import { useChatScroll } from "@/hooks/useChatScroll";
 import { useGlobalFileDrop } from "@/hooks/useGlobalFileDrop";
 import { useChatSessionContext } from "@/hooks/useChatSessionContext";
 import { useClipboardFiles } from "@/hooks/useClipboardFiles";
-import { useEffect } from "react";
+import {
+    useEffect,
+    useState,
+} from "react";
+
 
 import type {
     ChatAttachment,
@@ -47,9 +53,15 @@ export default function Layout({
     onSend,
 }: LayoutProps) {
     const hasMessages = messages.length > 0;
-
-    const { currentSession } =
-        useChatSessionContext();
+    const [searchOpen, setSearchOpen] =
+        useState(false);
+    const [sidebarOpen, setSidebarOpen] =
+        useState(false);
+    const {
+        currentSession,
+        sessions,
+        selectSession,
+    } = useChatSessionContext();
 
     const {
         scrollRef,
@@ -119,6 +131,34 @@ export default function Layout({
             );
         };
     }, [files]);
+    useEffect(() => {
+        const handleKeyDown = (
+            event: KeyboardEvent
+        ) => {
+            if (
+                (event.metaKey || event.ctrlKey) &&
+                event.key.toLowerCase() === "k"
+            ) {
+                event.preventDefault();
+                setSearchOpen(true);
+            }
+
+            if (event.key === "Escape") {
+                setSearchOpen(false);
+            }
+        };
+
+        window.addEventListener(
+            "keydown",
+            handleKeyDown
+        );
+
+        return () =>
+            window.removeEventListener(
+                "keydown",
+                handleKeyDown
+            );
+    }, []);
 
 
     return (
@@ -189,10 +229,47 @@ export default function Layout({
             </AnimatePresence>
 
             {/* Sidebar */}
-            <Sidebar />
+            <AnimatePresence mode="wait">
+                {sidebarOpen && (
+                    <motion.div
+                        key="sidebar"
+                        initial={{
+                            x: -320,
+                            opacity: 0,
+                        }}
+                        animate={{
+                            x: 0,
+                            opacity: 1,
+                        }}
+                        exit={{
+                            x: -320,
+                            opacity: 0,
+                        }}
+                        transition={{
+                            type: "spring",
+                            stiffness: 280,
+                            damping: 30,
+                        }}
+                    >
+                        <Sidebar
+                            onOpenSearch={() =>
+                                setSearchOpen(true)
+                            }
+                            onClose={() =>
+                                setSidebarOpen(false)
+                            }
+                        />
+                    </motion.div>
+                )}
+            </AnimatePresence>
+            <FloatingSidebarTrigger
+                open={!sidebarOpen}
+                onOpen={() => setSidebarOpen(true)}
+            />
 
             {/* Main Chat Area */}
-            <div className="relative flex flex-1 flex-col overflow-hidden">
+
+            <div className="relative z-0 flex flex-1 flex-col overflow-hidden">
 
                 {/* Scroll Area */}
                 <div className="relative flex-1 overflow-hidden">
@@ -251,6 +328,17 @@ export default function Layout({
                         )}
                     </AnimatePresence>
                 </div>
+                <SearchPalette
+                    open={searchOpen}
+                    conversations={sessions}
+                    onClose={() =>
+                        setSearchOpen(false)
+                    }
+                    onSelectConversation={(id) => {
+                        selectSession(id);
+                        setSearchOpen(false);
+                    }}
+                />
 
                 {/* Composer Dock */}
                 <footer className="relative shrink-0 border-t border-cyan-400/10 bg-[linear-gradient(to_bottom,rgba(8,15,25,.75),rgba(3,8,18,.95))] backdrop-blur-3xl pb-4">
@@ -271,6 +359,7 @@ export default function Layout({
                     </div>
                 </footer>
             </div>
-        </main>
+
+        </main >
     );
 }

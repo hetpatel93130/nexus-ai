@@ -10,6 +10,8 @@ import {
 
 import type { Message } from "@/types/chat";
 import { memoryEngine } from "@/lib/memory/MemoryEngine";
+import { generateConversationTitle } from "@/lib/chat/ConversationTitle";
+
 
 export interface ChatSession {
     id: string;
@@ -101,18 +103,40 @@ export default function ChatSessionProvider({
     };
 
     // UPDATE MESSAGES (CORE FIXED LOGIC)
-    const updateMessages = (newMessages: Message[]) => {
-        if (!currentSessionId) return;
+    const updateMessages = (
+        newMessages: Message[]
+    ) => {
+        if (!currentSessionId) {
+            return;
+        }
 
         setSessions(prev =>
-            prev.map(session =>
-                session.id === currentSessionId
-                    ? { ...session, messages: newMessages }
-                    : session
-            )
+            prev.map(session => {
+                if (
+                    session.id !==
+                    currentSessionId
+                ) {
+                    return session;
+                }
+
+                const shouldGenerateTitle =
+                    session.title ===
+                    "New Chat";
+
+                return {
+                    ...session,
+                    messages:
+                        newMessages,
+                    title:
+                        shouldGenerateTitle
+                            ? generateConversationTitle(
+                                newMessages
+                            )
+                            : session.title,
+                };
+            })
         );
     };
-
     // AUTO CREATE FIRST SESSION
     useEffect(() => {
         if (sessions.length === 0) {

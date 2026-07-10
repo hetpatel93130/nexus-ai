@@ -2,13 +2,28 @@
 
 import { useState } from "react";
 
+import { motion } from "framer-motion";
+
 import SidebarHeader from "./SidebarHeader";
 import ConversationList from "./ConversationList";
 import SidebarFooter from "./SidebarFooter";
 
+import {
+    AccountModal,
+    AboutModal,
+    SettingsModal,
+} from "@/components/settings";
 import { useChatSessionContext } from "@/hooks/useChatSessionContext";
 
-export default function Sidebar() {
+interface SidebarProps {
+    onOpenSearch?: () => void;
+    onClose: () => void;
+}
+
+export default function Sidebar({
+    onOpenSearch,
+    onClose,
+}: SidebarProps) {
     const {
         sessions,
         currentSessionId,
@@ -18,58 +33,121 @@ export default function Sidebar() {
         renameSession,
     } = useChatSessionContext();
 
-    const [collapsed, setCollapsed] =
+    const [settingsOpen, setSettingsOpen] =
+        useState(false);
+
+    const [accountOpen, setAccountOpen] =
+        useState(false);
+
+    const [aboutOpen, setAboutOpen] =
         useState(false);
 
     return (
-        <aside
-            className={`
-        relative
-        flex
-        h-screen
-        shrink-0
-        flex-col
+        <>
+            <aside
+                className="
+                    relative
+                    h-screen
+                    w-[310px]
+                    shrink-0
+                    overflow-visible
+                "
+            >
+                <motion.div
+                    initial={false}
+                    className="
+                        relative
+                        flex
+                        h-full
+                        flex-col
+                        overflow-hidden
 
-        border-r border-white/5
+                        border-r
+                        border-white/5
 
-        bg-gradient-to-b from-[#050914] via-[#05070F] to-[#03040A]
+                        bg-gradient-to-b
+                        from-[#050914]
+                        via-[#05070F]
+                        to-[#03040A]
 
-        backdrop-blur-2xl
+                        backdrop-blur-2xl
 
-        shadow-2xl shadow-black/40
+                        shadow-2xl
+                        shadow-black/40
+                    "
+                >
+                    <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(34,211,238,0.10),transparent_60%)]" />
 
-        transition-all
-        duration-300
+                    <SidebarHeader
+                        collapsed={false}
+                        onToggle={onClose}
+                        onNewChat={createSession}
+                        onOpenSearch={onOpenSearch}
+                    />
 
-        ${collapsed ? "w-[72px]" : "w-[310px]"}
-    `}
-        >
-            {/* Premium Glow Layer */}
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(34,211,238,0.10),transparent_60%)]" />
-            <SidebarHeader
-                collapsed={collapsed}
-                onToggle={() =>
-                    setCollapsed(
-                        !collapsed
-                    )
+                    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+                        <ConversationList
+                            conversations={sessions}
+                            activeConversationId={
+                                currentSessionId
+                            }
+                            collapsed={false}
+                            onSelect={selectSession}
+                            onRename={renameSession}
+                            onDelete={deleteSession}
+                        />
+                    </div>
+
+                    <SidebarFooter
+                        collapsed={false}
+                        onSettings={() =>
+                            setSettingsOpen(true)
+                        }
+                        onHelp={() => {
+                            // Help Modal (next step)
+                        }}
+                    />
+                </motion.div>
+            </aside>
+
+            <SettingsModal
+                open={settingsOpen}
+                onClose={() =>
+                    setSettingsOpen(false)
                 }
-                onNewChat={createSession}
+                onAccount={() => {
+                    setSettingsOpen(false);
+                    setAccountOpen(true);
+                }}
+                onAbout={() => {
+                    setSettingsOpen(false);
+                    setAboutOpen(true);
+                }}
             />
 
-            <div className="flex-1 overflow-hidden">
-                <ConversationList
-                    conversations={sessions}
-                    activeConversationId={currentSessionId}
-                    collapsed={collapsed}
-                    onSelect={selectSession}
-                    onRename={renameSession}
-                    onDelete={deleteSession}
-                />
-            </div>
-
-            <SidebarFooter
-                collapsed={collapsed}
+            <AccountModal
+                open={accountOpen}
+                onClose={() =>
+                    setAccountOpen(false)
+                }
+                onGoogle={() => {
+                    // Google Sign-In
+                }}
+                onApple={() => {
+                    // Apple Sign-In
+                }}
             />
-        </aside>
+
+            <AboutModal
+                open={aboutOpen}
+                onClose={() =>
+                    setAboutOpen(false)
+                }
+                onReleaseNotes={() => { }}
+                onPrivacy={() => { }}
+                onTerms={() => { }}
+                onLicenses={() => { }}
+            />
+        </>
     );
 }

@@ -9,10 +9,14 @@ import {
     Wand2,
 } from "lucide-react";
 
+import { useWorkspaceActions, type WorkspaceAction } from "@/hooks/useWorkspaceActions";
+
 import ActionCard from "./ActionCard";
+import { useComposerFocus } from "@/hooks/useComposerFocus";
 
 const workflows = [
     {
+        id: "research",
         title: "Research",
         description:
             "Explore complex topics with deep reasoning and reliable answers.",
@@ -20,6 +24,7 @@ const workflows = [
         accent: "cyan",
     },
     {
+        id: "create",
         title: "Create",
         description:
             "Write articles, emails, presentations, and creative content effortlessly.",
@@ -27,6 +32,7 @@ const workflows = [
         accent: "violet",
     },
     {
+        id: "code",
         title: "Code",
         description:
             "Build applications, debug code, and architect production systems.",
@@ -34,6 +40,7 @@ const workflows = [
         accent: "emerald",
     },
     {
+        id: "image",
         title: "Image",
         description:
             "Generate visuals, concepts, illustrations, and design inspiration.",
@@ -41,6 +48,7 @@ const workflows = [
         accent: "amber",
     },
     {
+        id: "think",
         title: "Think",
         description:
             "Brainstorm ideas, solve difficult problems, and plan strategically.",
@@ -48,15 +56,28 @@ const workflows = [
         accent: "blue",
     },
     {
+        id: "automate",
         title: "Automate",
         description:
             "Design intelligent workflows that save time and reduce repetitive work.",
         icon: Wand2,
         accent: "pink",
     },
-] as const;
+] as const satisfies ReadonlyArray<{
+    id: WorkspaceAction;
+    title: string;
+    description: string;
+    icon: typeof Search;
+    accent: string;
+}>;
 
 export default function WorkflowGrid() {
+    const { startWorkflow } =
+        useWorkspaceActions();
+
+    const { focusComposer } =
+        useComposerFocus();
+
     return (
         <section className="space-y-6">
             <div>
@@ -73,11 +94,20 @@ export default function WorkflowGrid() {
             <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                 {workflows.map((workflow) => (
                     <ActionCard
-                        key={workflow.title}
+                        key={workflow.id}
                         title={workflow.title}
                         description={workflow.description}
                         icon={workflow.icon}
                         accent={workflow.accent}
+                        onClick={() => {
+                            startWorkflow(workflow.id);
+
+                            requestAnimationFrame(() => {
+                                requestAnimationFrame(() => {
+                                    focusComposer();
+                                });
+                            });
+                        }}
                     />
                 ))}
             </div>
