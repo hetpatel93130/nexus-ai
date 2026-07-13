@@ -38,19 +38,19 @@ function SendButton({
                 onClick();
             }}
             whileTap={{
-                scale: 0.96,
+                scale: 0.92,
             }}
             whileHover={
-                disabled
-                    ? {}
+                disabled || isBusy
+                    ? undefined
                     : {
-                        scale: 1.08,
-                        y: -2,
+                        scale: 1.02,
+                        y: -0.5,
                     }
             }
             animate={{
                 boxShadow: isActive
-                    ? "0 0 40px rgba(34,211,238,0.35)"
+                    ? "0 0 24px rgba(34,211,238,0.22)"
                     : "0 0 0 rgba(34,211,238,0)",
             }}
             transition={{
@@ -61,8 +61,11 @@ function SendButton({
             className={`
                 relative
                 flex
-                h-11
-                w-11
+ h-12
+w-12
+
+sm:h-[46px]
+sm:w-[46px]
                 shrink-0
                 items-center
                 justify-center
@@ -70,28 +73,28 @@ function SendButton({
                 rounded-2xl
                 border
                 backdrop-blur-xl
-                transition-all
-                duration-300
+                transition-[background-color,border-color,color,box-shadow,transform]
+duration-200
                 focus-visible:outline-none
                 focus-visible:ring-2
-                focus-visible:ring-white/20
+               focus-visible:ring-cyan-400/25
 
                 ${isBusy
-                    ? "border-red-500/20 bg-red-500/15 text-red-300 hover:bg-red-500/20"
+                    ? "border-red-500/20 bg-red-500/15 text-red-300 shadow-[0_8px_24px_rgba(239,68,68,0.12)] hover:bg-red-500/20"
                     : isActive
-                        ? "border-cyan-300/70 bg-cyan-300 text-slate-950 shadow-lg shadow-cyan-400/30 hover:shadow-cyan-400/50"
+                        ? "border-cyan-300/70 bg-cyan-300 text-slate-950 shadow-[0_8px_24px_rgba(34,211,238,0.22)] hover:shadow-[0_10px_28px_rgba(34,211,238,0.28)]"
                         : disabled
-                            ? "cursor-not-allowed border-neutral-800 bg-neutral-900 text-neutral-500"
+                            ? "cursor-not-allowed opacity-60 border-neutral-800 bg-neutral-900 text-neutral-500"
                             : "border-neutral-800 bg-neutral-900 text-neutral-400 hover:border-neutral-600 hover:bg-neutral-800/90"
                 }
-            `}
+`}
         >
             {/* Premium Glow */}
             <motion.div
                 aria-hidden
-                className="absolute inset-0 rounded-2xl bg-cyan-300"
+                className="absolute inset-0 rounded-2xl bg-cyan-300/95"
                 animate={{
-                    opacity: isActive ? 0.12 : 0,
+                    opacity: isActive ? 0.18 : 0,
                     scale: isActive ? 1 : 0.85,
                 }}
                 transition={{
@@ -126,6 +129,7 @@ function SendButton({
                         >
                             <Loader2
                                 size={18}
+                                strokeWidth={2.2}
                                 className="animate-spin"
                             />
                         </motion.div>
@@ -149,7 +153,7 @@ function SendButton({
                             }}
                         >
                             <Square
-                                size={15}
+                                size={13}
                                 fill="currentColor"
                             />
                         </motion.div>
@@ -176,8 +180,8 @@ function SendButton({
                             }}
                         >
                             <ArrowUp
-                                size={18}
-                                strokeWidth={2.4}
+                                size={19}
+                                strokeWidth={2.3}
                             />
                         </motion.div>
                     )}
@@ -187,4 +191,11 @@ function SendButton({
     );
 }
 
-export default memo(SendButton);
+export default memo(
+    SendButton,
+    (prev, next) =>
+        prev.disabled === next.disabled &&
+        prev.loading === next.loading &&
+        prev.streaming === next.streaming &&
+        prev.hasValue === next.hasValue
+);

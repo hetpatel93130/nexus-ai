@@ -2,6 +2,7 @@ import type {
     ChatSession,
     ChatStorage,
 } from "@/types/chatSession";
+import { generateId } from "@/lib/utils/generateId";
 
 const STORAGE_KEY = "nexus-chat-storage";
 
@@ -49,7 +50,7 @@ export function createSession(): ChatSession {
     const now = Date.now();
 
     return {
-        id: crypto.randomUUID(),
+        id: generateId(),
         title: "New Chat",
         messages: [],
         createdAt: now,

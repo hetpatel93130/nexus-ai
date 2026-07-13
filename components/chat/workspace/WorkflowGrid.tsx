@@ -9,10 +9,13 @@ import {
     Wand2,
 } from "lucide-react";
 
-import { useWorkspaceActions, type WorkspaceAction } from "@/hooks/useWorkspaceActions";
+import {
+    useWorkspaceActions,
+    type WorkspaceAction,
+} from "@/hooks/useWorkspaceActions";
+import { useComposerFocus } from "@/hooks/useComposerFocus";
 
 import ActionCard from "./ActionCard";
-import { useComposerFocus } from "@/hooks/useComposerFocus";
 
 const workflows = [
     {
@@ -79,19 +82,64 @@ export default function WorkflowGrid() {
         useComposerFocus();
 
     return (
-        <section className="space-y-6">
-            <div>
-                <h2 className="text-2xl font-semibold text-white">
+        <section
+            className="
+    space-y-3
+    sm:space-y-5
+    lg:space-y-6
+"
+        >
+            <div className="text-center sm:text-left">
+                <h2
+                    className="
+                        text-[17px]
+                        font-semibold
+                        text-white
+
+                        sm:text-xl
+
+                        lg:text-2xl
+                    "
+                >
                     Start something new
                 </h2>
 
-                <p className="mt-2 max-w-2xl text-sm leading-7 text-zinc-400">
-                    Choose a workflow to begin. Nexus will adapt the experience
-                    to the task you're working on.
+                <p
+                    className="
+                        mx-auto
+                        mt-2
+                        max-w-xl
+
+                        text-xs
+                        leading-6
+                        text-zinc-400
+
+                        sm:mx-0
+                        sm:text-sm
+                        sm:leading-7
+                    "
+                >
+                    Choose a workflow to begin.
+                    Nexus automatically adapts
+                    to your task.
                 </p>
             </div>
 
-            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            <div
+                className="
+                    grid
+
+                    grid-cols-2
+
+                   gap-2.5
+
+                    sm:grid-cols-2
+                    sm:gap-4
+
+                    lg:grid-cols-3
+                    lg:gap-5
+                "
+            >
                 {workflows.map((workflow) => (
                     <ActionCard
                         key={workflow.id}

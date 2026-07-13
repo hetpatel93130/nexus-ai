@@ -1,14 +1,15 @@
 import type { ChatSession } from "@/components/providers/ChatSessionProvider";
+import type { Message } from "@/types/chat";
 
 class MemoryEngine {
     private sessions: ChatSession[] = [];
 
     load(initial: ChatSession[]) {
-        this.sessions = initial;
+        this.sessions = [...initial];
     }
 
     getAll() {
-        return this.sessions;
+        return [...this.sessions];
     }
 
     get(id: string) {
@@ -16,11 +17,11 @@ class MemoryEngine {
     }
 
     create(session: ChatSession) {
-        this.sessions.unshift(session);
+        this.sessions = [session, ...this.sessions];
         return session;
     }
 
-    update(id: string, messages: any[]) {
+    update(id: string, messages: Message[]) {
         this.sessions = this.sessions.map(s =>
             s.id === id ? { ...s, messages } : s
         );

@@ -23,6 +23,13 @@ export async function GET() {
                     orderBy: {
                         updatedAt: "desc",
                     },
+                    select: {
+                        id: true,
+                        title: true,
+                        messages: true,
+                        createdAt: true,
+                        updatedAt: true,
+                    },
                 },
             },
         });
@@ -64,6 +71,12 @@ export async function POST(
 
         const { conversation } =
             await request.json();
+        if (!conversation?.id) {
+            return NextResponse.json(
+                { error: "Invalid conversation." },
+                { status: 400 }
+            );
+        }
 
         let user =
             await prisma.user.findUnique({
@@ -85,6 +98,18 @@ export async function POST(
                             session.user.image,
                     },
                 });
+        }
+
+        const existing = await prisma.conversation.findUnique({
+            where: { id: conversation.id },
+            select: { userId: true }
+        });
+
+        if (existing && existing.userId !== user.id) {
+            return NextResponse.json(
+                { error: "Forbidden" },
+                { status: 403 }
+            );
         }
 
         const saved =
@@ -111,12 +136,21 @@ export async function POST(
 
         return NextResponse.json(saved);
     } catch (error) {
+        console.error("================================");
         console.error(error);
+
+        if (error instanceof Error) {
+            console.error(error.message);
+            console.error(error.stack);
+        }
+
+        console.error("================================");
 
         return NextResponse.json(
             {
-                error:
-                    "Failed to save conversation",
+                error: error instanceof Error
+                    ? error.message
+                    : "Unknown error",
             },
             {
                 status: 500,
@@ -160,12 +194,28 @@ export async function DELETE(
             );
         }
 
-        await prisma.conversation.deleteMany({
+        const existing = await prisma.conversation.findUnique({
+            where: { id },
+            select: { userId: true, user: { select: { email: true } } },
+        });
+
+        if (existing && existing.user.email !== session.user.email) {
+            return NextResponse.json(
+                { error: "Forbidden" },
+                { status: 403 }
+            );
+        }
+
+        if (!existing) {
+            return NextResponse.json(
+                { error: "Not Found" },
+                { status: 404 }
+            );
+        }
+
+        await prisma.conversation.delete({
             where: {
                 id,
-                user: {
-                    email: session.user.email,
-                },
             },
         });
 
@@ -173,15 +223,21 @@ export async function DELETE(
             success: true,
         });
     } catch (error) {
-        console.error(
-            "DELETE conversation:",
-            error
-        );
+        console.error("================================");
+        console.error(error);
+
+        if (error instanceof Error) {
+            console.error(error.message);
+            console.error(error.stack);
+        }
+
+        console.error("================================");
 
         return NextResponse.json(
             {
-                error:
-                    "Failed to delete conversation.",
+                error: error instanceof Error
+                    ? error.message
+                    : "Unknown error",
             },
             {
                 status: 500,
@@ -210,14 +266,36 @@ export async function PATCH(
 
         const { conversation } =
             await request.json();
+        if (!conversation?.id) {
+            return NextResponse.json(
+                { error: "Invalid conversation." },
+                { status: 400 }
+            );
+        }
+
+        const existing = await prisma.conversation.findUnique({
+            where: { id: conversation.id },
+            select: { userId: true, user: { select: { email: true } } },
+        });
+
+        if (existing && existing.user.email !== session.user.email) {
+            return NextResponse.json(
+                { error: "Forbidden" },
+                { status: 403 }
+            );
+        }
+
+        if (!existing) {
+            return NextResponse.json(
+                { error: "Not Found" },
+                { status: 404 }
+            );
+        }
 
         const updated =
-            await prisma.conversation.updateMany({
+            await prisma.conversation.update({
                 where: {
                     id: conversation.id,
-                    user: {
-                        email: session.user.email,
-                    },
                 },
                 data: {
                     title: conversation.title,
@@ -228,15 +306,21 @@ export async function PATCH(
 
         return NextResponse.json(updated);
     } catch (error) {
-        console.error(
-            "PATCH conversation:",
-            error
-        );
+        console.error("================================");
+        console.error(error);
+
+        if (error instanceof Error) {
+            console.error(error.message);
+            console.error(error.stack);
+        }
+
+        console.error("================================");
 
         return NextResponse.json(
             {
-                error:
-                    "Failed to update conversation.",
+                error: error instanceof Error
+                    ? error.message
+                    : "Unknown error",
             },
             {
                 status: 500,

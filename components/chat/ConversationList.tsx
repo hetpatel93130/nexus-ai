@@ -8,6 +8,8 @@ import PremiumDeleteDialog from "../sidebar/premium/PremiumDeleteDialog";
 import PremiumConversationItem from "../sidebar/premium/PremiumConversationItem";
 import PremiumEmptyState from "../sidebar/premium/PremiumEmptyState";
 import PremiumSidebarSection from "../sidebar/premium/PremiumSidebarSection";
+import MobileConversationItem from "./sidebar/mobile/MobileConversationItem";
+import { useIsMobile } from "@/hooks/useIsMobile";
 
 import type { ChatSession } from "@/types/chat";
 
@@ -34,6 +36,11 @@ export default function ConversationList({
 
     const [pendingDeleteId, setPendingDeleteId] =
         useState<string | null>(null);
+    const isMobile = useIsMobile() ?? false;
+
+    const ConversationItem = isMobile
+        ? MobileConversationItem
+        : PremiumConversationItem;
 
     const pendingConversation = useMemo(
         () =>
@@ -189,15 +196,39 @@ export default function ConversationList({
                             className="text-white/35"
                         />
                     }
-                    className="flex h-full min-h-0 flex-col px-3 pt-5"
+                    className="
+flex
+h-full
+min-h-0
+flex-col
+
+px-3
+pt-4
+
+sm:pt-5
+"
                 >
-                    <div className="flex-1 min-h-0 overflow-y-auto pb-5 pr-1">
-                        <div className="space-y-2">
+                    <div className="
+flex-1
+min-h-0
+
+overflow-y-auto
+overflow-x-hidden
+
+pb-6
+pr-1
+
+[-webkit-overflow-scrolling:touch]
+overscroll-contain
+">
+                        <div className="space-y-2.5 sm:space-y-2">
                             {conversations.length === 0 ? (
-                                <PremiumEmptyState />
+                                <div className="py-8">
+                                    <PremiumEmptyState />
+                                </div>
                             ) : (
                                 conversations.map((conversation) => (
-                                    <PremiumConversationItem
+                                    <ConversationItem
                                         key={conversation.id}
                                         id={conversation.id}
                                         active={

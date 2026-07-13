@@ -2,7 +2,7 @@ import { documentParser } from "../documents/DocumentParser";
 
 import type { ImageAttachment } from "../types";
 import type { Document } from "../documents/types/Document";
-
+import { generateId } from "@/lib/utils/generateId";
 export interface AttachmentResult {
     images: ImageAttachment[];
 
@@ -34,7 +34,7 @@ export class AttachmentMapper {
                 }
 
                 images.push({
-                    id: crypto.randomUUID(),
+                    id: generateId(),
 
                     mimeType: file.type,
 

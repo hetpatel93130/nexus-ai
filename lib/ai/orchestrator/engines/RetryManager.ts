@@ -127,7 +127,7 @@ export class RetryManager {
                     case ErrorAction.SwitchModel:
 
                         console.log(
-                            "➡️ Switching to next model..."
+                            `➡️ ${provider.name}: switching to another model`
                         );
 
                         throw new SwitchModelError(

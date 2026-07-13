@@ -12,10 +12,13 @@ export class ErrorClassifier {
         if (error instanceof ModelUnavailableError) {
             return ErrorAction.SwitchModel;
         }
-        const message =
+        const message = (
             error instanceof Error
-                ? error.message.toLowerCase()
-                : JSON.stringify(error).toLowerCase();
+                ? error.message
+                : JSON.stringify(error)
+        ).toLowerCase();
+
+        console.log("🔍 ErrorClassifier:", message);
 
         // =====================================================
         // Switch to another model
@@ -40,13 +43,23 @@ export class ErrorClassifier {
             message.includes("model overloaded") ||
 
             // OpenRouter
+            // OpenRouter
             message.includes("404") ||
+            message.includes("400") ||
+
             message.includes("no endpoints found") ||
             message.includes("endpoint not found") ||
+
             message.includes("not found") ||
             message.includes("unknown model") ||
             message.includes("model not found") ||
 
+            message.includes("invalid model") ||
+            message.includes("not a valid model id") ||
+            message.includes("does not exist") ||
+            message.includes("unsupported model") ||
+            message.includes("deprecated") ||
+            message.includes("retired") ||
             // Provider unavailable
             message.includes("provider unavailable") ||
             message.includes("provider offline") ||

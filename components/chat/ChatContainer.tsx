@@ -22,7 +22,14 @@ export default function ChatContainer() {
     const streamBufferRef = useRef("");
     const animationFrameRef = useRef<number | null>(null);
 
-    const [input, setInput] = useState("");
+    const [input, _setInput] = useState("");
+
+    const inputRef = useRef("");
+
+    const setInput = useCallback((value: string) => {
+        inputRef.current = value;
+        _setInput(value);
+    }, []);
     const [files, setFiles] = useState<ChatAttachment[]>([]);
     const [isLoading, setIsLoading] = useState(false);
 
@@ -58,7 +65,21 @@ export default function ChatContainer() {
 
     // ================= SEND MESSAGE =================
     const sendMessage = useCallback(async () => {
-        const content = input.trim();
+        console.log(
+            "[SEND INPUT]",
+            JSON.stringify(input),
+            input.length
+        );
+        console.log("STATE input =", input);
+        console.log("STATE length =", input.length);
+        const content = inputRef.current.trim();
+        console.log(
+            "[CONTENT]",
+            JSON.stringify(content),
+            content.length
+        );
+        console.log("CONTENT =", content);
+        console.log("CONTENT length =", content.length); 
         if (!content || isLoading) return;
         const lower = content.toLowerCase();
 
@@ -91,12 +112,17 @@ export default function ChatContainer() {
             message: "",
             status: "thinking",
         };
+        console.log("messagesRef.current", messagesRef.current);
+        console.log("input", input);
+        console.log("content", content);
+        console.log("userMessage", userMessage);
 
         const updatedMessages = [
             ...messagesRef.current,
             userMessage,
             thinkingMessage,
         ];
+        console.log("updatedMessages", updatedMessages);
 
         messagesRef.current = updatedMessages;
         updateMessages(updatedMessages);
@@ -149,6 +175,12 @@ Image, video, and document generation will be available in Nexus Vision Alpha 3.
             const hasAttachments = files.length > 0;
 
             if (!hasAttachments) {
+                const payload = updatedMessages.map((m) => ({
+                    role: m.sender === "user" ? "user" : "assistant",
+                    content: m.message,
+                }));
+
+                console.log("[PAYLOAD]", payload);
 
                 response = await fetch("/api/chat", {
                     method: "POST",
@@ -157,13 +189,7 @@ Image, video, and document generation will be available in Nexus Vision Alpha 3.
                         "Content-Type": "application/json",
                     },
                     body: JSON.stringify({
-                        messages: updatedMessages.map((m) => ({
-                            role:
-                                m.sender === "user"
-                                    ? "user"
-                                    : "assistant",
-                            content: m.message,
-                        })),
+                        messages: payload,
                     }),
                 });
 

@@ -41,7 +41,23 @@ const components: Components = {
     ),
 
     p: ({ children }) => (
-        <p className="mb-5 whitespace-pre-wrap leading-8 text-zinc-200 last:mb-0">
+        <p
+            className="
+            mb-5
+
+            whitespace-pre-wrap
+
+            break-words
+
+            text-[16px]
+
+            leading-8
+
+            text-zinc-200
+
+            last:mb-0
+        "
+        >
             {children}
         </p>
     ),
@@ -188,16 +204,27 @@ function MarkdownRenderer({
     content,
 }: MarkdownRendererProps) {
 
-    console.log("══════════════════════════════");
-    console.log("RAW RESPONSE");
-    console.log(content);
-
-    console.log("FORMATTED RESPONSE");
-    console.log(formatResponse(content));
-    console.log("══════════════════════════════");
 
     return (
-        <div className="prose prose-invert prose-zinc max-w-none break-words">
+        <div
+            className="
+        w-full
+        max-w-full
+
+        overflow-x-hidden
+
+        break-words
+        break-all
+
+        text-[16px]
+        leading-8
+
+        text-zinc-200
+
+        [&_*]:max-w-full
+    "
+        >
+
             <ReactMarkdown
                 remarkPlugins={[
                     remarkGfm,

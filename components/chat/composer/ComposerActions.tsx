@@ -19,19 +19,39 @@ function ComposerActions({
     onFilesSelected,
 }: ComposerActionsProps) {
     return (
-        <div className="flex items-end gap-2">
+        <div
+            role="group"
+            aria-label="Composer actions"
+            className="
+        flex
+
+        shrink-0
+
+        items-end
+
+        gap-2 lg:gap-3
+        sm:gap-2.5
+
+        self-end
+    "
+        >
             <AttachmentButton
                 disabled={disabled}
                 onFiles={onFilesSelected}
             />
 
             <SendButton
-
                 disabled={disabled || !canSend}
+                hasValue={canSend}
                 onClick={onSend}
             />
         </div>
     );
 }
 
-export default memo(ComposerActions);
+export default memo(
+    ComposerActions,
+    (prev, next) =>
+        prev.disabled === next.disabled &&
+        prev.canSend === next.canSend
+);

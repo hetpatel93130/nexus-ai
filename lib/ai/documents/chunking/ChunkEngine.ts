@@ -1,6 +1,6 @@
 import type { Document } from "../types/Document";
 import type { DocumentChunk } from "../types/DocumentChunk";
-
+import { generateId } from "@/lib/utils/generateId";
 export interface ChunkOptions {
     maxCharacters?: number;
 
@@ -67,7 +67,7 @@ export class ChunkEngine {
             }
 
             chunks.push({
-                id: crypto.randomUUID(),
+                id: generateId(),
 
                 documentId: document.id,
 

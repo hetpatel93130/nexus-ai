@@ -25,12 +25,13 @@ export default function ThinkingBubble() {
     const CurrentIcon = stages[stage].icon;
 
     return (
-        <div className="relative overflow-hidden rounded-3xl border border-cyan-400/15 bg-gradient-to-br from-cyan-500/10 via-white/5 to-violet-500/10 p-5 backdrop-blur-2xl shadow-[0_0_40px_rgba(34,211,238,0.06)]">
+        <div className="relative overflow-hidden rounded-[22px] sm:rounded-3xl border border-cyan-400/15 bg-gradient-to-br from-cyan-500/10 via-white/5 to-violet-500/10 p-4 sm:p-5 backdrop-blur-2xl shadow-[0_0_40px_rgba(34,211,238,0.06)]">
 
             {/* Glow background pulse */}
             <div className="pointer-events-none absolute inset-0 opacity-40 bg-[radial-gradient(circle_at_top,rgba(34,211,238,0.15),transparent_60%)]" />
 
-            <div className="relative flex items-center gap-4">
+            <div className="relative flex items-center gap-3
+sm:gap-4">
 
                 {/* Rotating Icon */}
                 <motion.div
@@ -40,9 +41,11 @@ export default function ThinkingBubble() {
                         duration: 12,
                         ease: "linear",
                     }}
-                    className="flex h-12 w-12 items-center justify-center rounded-2xl bg-cyan-500/15 text-cyan-300 backdrop-blur-xl border border-cyan-400/20"
+                    className="flex h-10 w-10
+sm:h-12 sm:w-12 items-center justify-center rounded-2xl bg-cyan-500/15 text-cyan-300 backdrop-blur-xl border border-cyan-400/20"
                 >
-                    <CurrentIcon className="h-5 w-5" />
+                    <CurrentIcon className="h-4 w-4
+sm:h-5 sm:w-5" />
                 </motion.div>
 
                 {/* Text */}
@@ -55,7 +58,8 @@ export default function ThinkingBubble() {
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: -8 }}
                             transition={{ duration: 0.25 }}
-                            className="text-sm font-medium text-white"
+                            className="text-[13px]
+sm:text-sm font-medium text-white"
                         >
                             {stages[stage].title}
                         </motion.p>
@@ -66,7 +70,8 @@ export default function ThinkingBubble() {
                         {[0, 1, 2].map((i) => (
                             <motion.div
                                 key={i}
-                                className="h-1.5 w-1.5 rounded-full bg-cyan-300"
+                                className="h-1.5 w-1.5
+sm:h-2 sm:w-2 rounded-full bg-cyan-300"
                                 animate={{
                                     scale: [1, 1.6, 1],
                                     opacity: [0.3, 1, 0.3],
@@ -84,7 +89,8 @@ export default function ThinkingBubble() {
             </div>
 
             {/* Progress Bar */}
-            <div className="relative mt-5 h-[3px] overflow-hidden rounded-full bg-white/10">
+            <div className="relative mt-4
+sm:mt-5 h-[3px] overflow-hidden rounded-full bg-white/10">
 
                 <motion.div
                     className="h-full rounded-full bg-gradient-to-r from-cyan-400 via-sky-400 to-violet-400"

@@ -5,12 +5,8 @@ import { motion } from "framer-motion";
 import {
     Bot,
     User,
-    BrainCircuit,
-    Gauge,
-    Sparkles,
-    TimerReset,
-    ShieldCheck,
 } from "lucide-react";
+import MobileMarkdownRenderer from "./messages/mobile/MobileMarkdownRenderer";
 
 import StreamingCursor from "./messages/StreamingCursor";
 import ThinkingBubble from "../messages/ThinkingBubble";
@@ -23,67 +19,246 @@ import type { Message } from "@/types/chat";
 
 interface MessageBubbleProps {
     message: Message;
+    isMobile: boolean;
 }
-
-function MessageBubble({ message }: MessageBubbleProps) {
+function MessageBubble({
+    message,
+    isMobile,
+}: MessageBubbleProps) {
     const isUser = message.sender === "user";
+
     const routing = message.routing;
+
     const [routingOpen, setRoutingOpen] =
         useState(false);
-
     return (
         <motion.div
-            initial={{ opacity: 0, y: 16, filter: "blur(6px)" }}
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className={`flex w-full ${isUser ? "justify-end" : "justify-start"}`}
-        >
-            <div className={`flex w-full max-w-[92%] gap-4 ${isUser ? "flex-row-reverse" : ""}`}>
+            initial={{
+                opacity: 0,
+                y: 12,
+            }}
 
+            animate={{
+                opacity: 1,
+                y: 0,
+            }}
+            transition={{
+                duration: 0.24,
+                ease: [0.16, 1, 0.3, 1],
+            }}
+            className={`flex w-full ${isUser
+                ? "justify-end"
+                : "justify-start"
+                }`}
+        >
+            <div
+                className={`
+                    flex
+                    w-full
+
+max-w-[97%]
+
+sm:max-w-[92%]
+
+lg:max-w-[88%]
+
+                    gap-2
+                    sm:gap-4
+
+                    ${isUser
+                        ? "flex-row-reverse"
+                        : ""
+                    }
+                `}
+            >
                 {/* Avatar */}
+
                 <div
-                    className={`mt-1 flex h-10 w-10 items-center justify-center rounded-2xl border backdrop-blur-xl ${isUser
-                        ? "border-cyan-300/25 bg-cyan-500/10 text-cyan-300"
-                        : "border-violet-400/20 bg-violet-500/10 text-violet-300"
-                        }`}
+                    className={`
+                        mt-1
+
+                        flex
+
+ h-9
+w-9
+
+sm:h-10
+sm:w-10
+                        items-center
+                        justify-center
+
+                       rounded-2xl
+                        sm:rounded-2xl
+
+                        border
+
+                        backdrop-blur-xl
+
+                        ${isUser
+                            ? "border-cyan-300/25 bg-cyan-500/10 text-cyan-300"
+                            : "border-violet-400/20 bg-violet-500/10 text-violet-300"
+                        }
+                    `}
                 >
-                    {isUser ? <User className="h-5 w-5" /> : <Bot className="h-5 w-5" />}
+                    {isUser ? (
+                        <User
+                            className="
+                               h-3.5 w-3.5
+
+                                sm:h-5
+                                sm:w-5
+                            "
+                        />
+                    ) : (
+                        <Bot
+                            className="
+                                h-4
+                                w-4
+
+                                sm:h-5
+                                sm:w-5
+                            "
+                        />
+                    )}
                 </div>
 
                 {/* Content */}
-                <div className={`group flex flex-1 flex-col ${isUser ? "items-end" : "items-start"}`}>
 
-                    {/* AI Header */}
+                <div
+                    className={`
+                        group
+
+                        flex
+                        flex-1
+                        flex-col
+
+                        ${isUser
+                            ? "items-end"
+                            : "items-start"
+                        }
+                    `}
+                >
                     {!isUser && (
-                        <div className="mb-2 flex items-center gap-2 px-2">
-                            <span className="text-sm font-semibold text-white">
+                        <div
+                            className="
+                               mb-1.5
+                                sm:mb-2
+
+                                flex
+                                items-center
+                                gap-2.5
+
+                                px-1
+sm:px-2
+                            "
+                        >
+                            <span
+                                className="
+                                    text-[12px]
+sm:text-sm
+
+                                    font-semibold
+
+                                    text-white
+                                "
+                            >
                                 Nexus
                             </span>
-                            <span className="rounded-full border border-cyan-500/20 bg-cyan-500/10 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-cyan-300">
+
+                            <span
+                                className="
+                                    rounded-full
+
+                                    border
+                                    border-cyan-500/20
+
+                                    bg-cyan-500/10
+
+                                    px-2
+                                    py-0.5
+
+                                    text-[10px]
+sm:text-[11px]
+font-medium
+
+                                    
+
+                                    uppercase
+
+                                    tracking-wide
+
+                                    text-cyan-300
+                                "
+                            >
                                 Alpha 2.0
                             </span>
                         </div>
                     )}
 
                     {/* Message Card */}
+
                     <div
-                        className={`w-full overflow-hidden rounded-3xl border backdrop-blur-2xl shadow-[0_10px_40px_rgba(0,0,0,0.25)] transition-all duration-300 hover:-translate-y-[1px] ${isUser
-                            ? "border-cyan-300/25 bg-gradient-to-br from-cyan-500/10 to-cyan-500/5"
-                            : "border-white/10 bg-gradient-to-b from-white/5 to-white/[0.02]"
-                            }`}
+                        className={`
+                            w-full
+
+                            overflow-hidden
+
+       rounded-[22px]
+
+sm:rounded-3xl
+
+                            border
+
+                            backdrop-blur-2xl
+shadow-[0_10px_26px_rgba(0,0,0,0.20)]
+
+sm:shadow-[0_12px_42px_rgba(0,0,0,0.26)]
+                            transition-all
+                            duration-300
+
+                            sm:hover:-translate-y-[1px]
+
+                            ${isUser
+                                ? "border-cyan-300/25 bg-gradient-to-br from-cyan-500/10 to-cyan-500/5"
+                                : "border-white/10 bg-gradient-to-b from-white/5 to-white/[0.02]"
+                            }
+                        `}
                     >
-                        <div className="px-6 py-5">
+                        <div
+                            className="
+                             px-4
+py-3.5
+
+sm:px-6
+sm:py-5
+                            "
+                        >
 
                             {/* USER */}
+
                             {isUser ? (
-                                <p className="whitespace-pre-wrap break-words text-[15px] leading-7 text-white">
+                                <p
+                                    className="
+                whitespace-pre-wrap
+                break-words
+
+                text-[16px]
+
+leading-[1.7]
+sm:leading-7
+
+sm:text-[15px]
+                
+
+                text-white
+            "
+                                >
                                     {message.message}
                                 </p>
                             ) : message.status === "thinking" ? (
                                 <ThinkingBubble />
                             ) : (
-                                <div>
-
+                                <div className="space-y-3">
                                     {message.image && (
                                         <img
                                             src={
@@ -91,52 +266,81 @@ function MessageBubble({ message }: MessageBubbleProps) {
                                                 `data:image/png;base64,${message.image.base64}`
                                             }
                                             alt="Generated by Nexus AI"
-                                            className="mb-4 w-full rounded-2xl border border-white/10"
+                                            className="
+                        mb-3
+                        sm:mb-4
+
+                        w-full
+
+                        rounded-2xl
+                        sm:rounded-2xl
+
+                        border
+                        border-white/10
+                    "
                                         />
                                     )}
 
-                                    <MarkdownRenderer
-                                        content={message.message}
-                                    />
-
-                                    {/* streaming cursor */}
+                                    {isMobile ? (
+                                        <MobileMarkdownRenderer
+                                            content={message.message}
+                                        />
+                                    ) : (
+                                        <MarkdownRenderer
+                                            content={message.message}
+                                        />
+                                    )}
                                     {message.status !== "complete" &&
                                         message.status !== "error" && (
                                             <StreamingCursor />
                                         )}
 
-                                    {/* ROUTING PANEL (FIXED & SAFE) */}
-                                    {routing && message.status === "complete" && (
-                                        <>
-                                            <RoutingPill
-                                                model={routing.model}
-                                                expanded={routingOpen}
-                                                onToggle={() =>
-                                                    setRoutingOpen((value) => !value)
-                                                }
-                                            />
-
+                                    {routing &&
+                                        message.status === "complete" && (
                                             <>
-
+                                                <RoutingPill
+                                                    model={routing.model}
+                                                    expanded={routingOpen}
+                                                    onToggle={() =>
+                                                        setRoutingOpen(
+                                                            (value) => !value
+                                                        )
+                                                    }
+                                                />
 
                                                 <RoutingDetails
                                                     open={routingOpen}
                                                     routing={routing}
                                                 />
                                             </>
-                                        </>
-                                    )}
+                                        )}
                                 </div>
                             )}
                         </div>
                     </div>
-
                     {/* COPY */}
-                    {!isUser && message.status === "complete" && (
-                        <div className="mt-2 opacity-0 group-hover:opacity-100 transition">
-                            <CopyButton text={message.message} label="Copy Response" />
-                        </div>
-                    )}
+
+                    {!isUser &&
+                        message.status === "complete" && (
+                            <div
+                                className="
+                                    mt-2.5
+                                    sm:mt-2
+
+                                    opacity-100
+                                    sm:opacity-0
+                                    sm:group-hover:opacity-100
+
+                                    transition-opacity
+                                    duration-200
+                                "
+                            >
+                                <CopyButton
+                                    text={message.message}
+                                    label="Copy"
+                                />
+                            </div>
+                        )}
                 </div>
             </div>
         </motion.div>

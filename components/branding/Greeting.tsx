@@ -28,17 +28,26 @@ export default function Greeting({
             animate={{
                 opacity: 1,
                 y: 0,
-                fontSize: compact ? "2rem" : "3.6rem",
             }}
             transition={{
                 duration: 0.45,
             }}
+            style={{
+                fontSize: compact ? "2rem" : undefined,
+            }}
             className="
-                mt-6
+                mt-4
+                sm:mt-5
+                lg:mt-6
+
                 text-center
                 font-bold
                 tracking-tight
                 text-white
+
+                text-3xl
+                sm:text-4xl
+                lg:text-[3.6rem]
             "
         >
             {greeting}

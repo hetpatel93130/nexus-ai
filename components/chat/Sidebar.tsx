@@ -46,12 +46,23 @@ export default function Sidebar({
         <>
             <aside
                 className="
-                    relative
-                    h-screen
-                    w-[310px]
-                    shrink-0
-                    overflow-visible
-                "
+        fixed
+        inset-y-0
+        left-0
+
+        z-[120]
+
+        h-dvh
+        w-[88vw]
+        max-w-[330px]
+
+        shrink-0
+        overflow-visible
+
+        lg:relative
+        lg:h-screen
+        lg:w-[310px]
+    "
             >
                 <motion.div
                     initial={false}
@@ -81,9 +92,17 @@ export default function Sidebar({
                     <SidebarHeader
                         collapsed={false}
                         onToggle={onClose}
-                        onNewChat={createSession}
-                        onOpenSearch={onOpenSearch}
+                        onNewChat={() => {
+                            createSession();
+                            onClose();
+                        }}
+                        onOpenSearch={() => {
+                            onOpenSearch?.();
+                            onClose();
+                        }}
                     />
+
+
 
                     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
                         <ConversationList
@@ -92,7 +111,10 @@ export default function Sidebar({
                                 currentSessionId
                             }
                             collapsed={false}
-                            onSelect={selectSession}
+                            onSelect={(id) => {
+                                selectSession(id);
+                                onClose();
+                            }}
                             onRename={renameSession}
                             onDelete={deleteSession}
                         />

@@ -84,6 +84,5 @@ export const GroqLlama31_8B = createModel({
 });
 
 export default [
-    GroqLlama33_70B,
-    GroqLlama31_8B,
+    
 ];

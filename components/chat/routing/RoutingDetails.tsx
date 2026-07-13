@@ -10,12 +10,9 @@ import {
 interface RoutingData {
     model?: string;
     provider?: string;
-
     latency?: number;
     score?: number;
-
     fallback?: boolean;
-
     reasoning?: number;
     coding?: number;
     vision?: number;
@@ -41,25 +38,19 @@ function ScoreRow({
 
     return (
         <div className="space-y-2">
-
-            <div className="flex items-center justify-between">
-
-                <span className="text-sm text-zinc-300">
+            <div className="flex items-center justify-between gap-3">
+                <span className="text-[13px] sm:text-sm text-zinc-300">
                     {label}
                 </span>
 
-                <span className="text-sm font-semibold text-cyan-300">
+                <span className="text-[13px] sm:text-sm font-semibold text-cyan-300">
                     {value ?? "--"}
                 </span>
-
             </div>
 
             <div className="h-2 overflow-hidden rounded-full bg-white/10">
-
                 <motion.div
-                    initial={{
-                        width: 0,
-                    }}
+                    initial={{ width: 0 }}
                     animate={{
                         width: `${score}%`,
                     }}
@@ -77,9 +68,7 @@ function ScoreRow({
                         shadow-[0_0_20px_rgba(34,211,238,.45)]
                     "
                 />
-
             </div>
-
         </div>
     );
 }
@@ -118,36 +107,50 @@ export default function RoutingDetails({
                     className="
                         relative
                         mt-3
+
                         overflow-hidden
-                        rounded-3xl
+
+                        rounded-[24px]
+                        sm:rounded-3xl
+
                         border
                         border-cyan-400/20
+
                         bg-gradient-to-br
                         from-cyan-500/[0.08]
                         via-[#08111E]
                         to-[#060B15]
+
                         backdrop-blur-3xl
+
                         shadow-[0_0_45px_rgba(34,211,238,.12)]
                     "
                 >
                     <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400/70 to-transparent" />
 
-                    <div className="space-y-7 p-6">
+                    <div
+                        className="
+                            space-y-5
+                            sm:space-y-7
 
-                        {/* Selected Model */}
-
-                        {/* Selected Model */}
+                            p-4
+                            sm:p-6
+                        "
+                    >
                         <div
                             className="
                                 rounded-2xl
+
                                 border
                                 border-cyan-400/15
+
                                 bg-gradient-to-br
                                 from-cyan-500/[0.08]
                                 via-white/[0.04]
                                 to-white/[0.02]
-                                p-5
-                                shadow-[0_0_30px_rgba(34,211,238,.10)]
+
+                                p-4
+                                sm:p-5
                             "
                         >
                             <div className="mb-3 flex items-center gap-2">
@@ -156,33 +159,31 @@ export default function RoutingDetails({
                                     className="text-cyan-300"
                                 />
 
-                                <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-cyan-300/80">
+                                <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.18em] text-cyan-300/80">
                                     Selected Model
                                 </p>
                             </div>
 
-                            <div className="flex items-center justify-between">
-                                <p className="text-lg font-semibold text-white">
+                            <div className="flex items-center justify-between gap-3">
+                                <p className="truncate text-[15px] sm:text-lg font-semibold text-white">
                                     {routing.model ?? "--"}
                                 </p>
 
                                 {routing.fallback && (
-                                    <span className="rounded-full border border-amber-400/20 bg-amber-400/10 px-3 py-1 text-xs font-medium text-amber-300">
+                                    <span className="shrink-0 rounded-full border border-amber-400/20 bg-amber-400/10 px-3 py-1 text-[11px] font-medium text-amber-300">
                                         Fallback
                                     </span>
                                 )}
                             </div>
                         </div>
 
-                        {/* Scores */}
-                        <div className="space-y-6">
-
+                        <div className="space-y-5">
                             <div className="flex items-center justify-between">
-                                <span className="text-sm text-zinc-400">
+                                <span className="text-[13px] sm:text-sm text-zinc-400">
                                     Nexus Score
                                 </span>
 
-                                <span className="rounded-full bg-cyan-400/10 px-3 py-1 text-sm font-semibold text-cyan-300">
+                                <span className="rounded-full bg-cyan-400/10 px-3 py-1 text-[13px] sm:text-sm font-semibold text-cyan-300">
                                     {routing.score
                                         ? `${Math.round(routing.score * 100)}%`
                                         : "--"}
@@ -208,25 +209,22 @@ export default function RoutingDetails({
                                 label="Reliability"
                                 value={routing.reliability}
                             />
-
                         </div>
 
-                        {/* Provider + Latency */}
-                        <div className="grid gap-5 md:grid-cols-2">
-
+                        <div className="grid gap-3 sm:gap-5 md:grid-cols-2">
                             <div
                                 className="
                                     rounded-2xl
+
                                     border
                                     border-cyan-400/10
+
                                     bg-gradient-to-br
                                     from-white/[0.05]
                                     to-cyan-500/[0.03]
-                                    p-5
-                                    transition-all
-                                    duration-300
-                                    hover:border-cyan-400/25
-                                    hover:shadow-[0_0_30px_rgba(34,211,238,.12)]
+
+                                    p-4
+                                    sm:p-5
                                 "
                             >
                                 <div className="mb-3 flex items-center gap-2">
@@ -235,12 +233,12 @@ export default function RoutingDetails({
                                         className="text-cyan-300"
                                     />
 
-                                    <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-cyan-300/80">
+                                    <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.18em] text-cyan-300/80">
                                         Provider
                                     </p>
                                 </div>
 
-                                <p className="text-base font-medium text-white">
+                                <p className="break-all text-[15px] sm:text-base font-medium text-white">
                                     {routing.provider ?? "--"}
                                 </p>
                             </div>
@@ -248,16 +246,16 @@ export default function RoutingDetails({
                             <div
                                 className="
                                     rounded-2xl
+
                                     border
                                     border-cyan-400/10
+
                                     bg-gradient-to-br
                                     from-white/[0.05]
                                     to-cyan-500/[0.03]
-                                    p-5
-                                    transition-all
-                                    duration-300
-                                    hover:border-cyan-400/25
-                                    hover:shadow-[0_0_30px_rgba(34,211,238,.12)]
+
+                                    p-4
+                                    sm:p-5
                                 "
                             >
                                 <div className="mb-3 flex items-center gap-2">
@@ -266,20 +264,18 @@ export default function RoutingDetails({
                                         className="text-cyan-300"
                                     />
 
-                                    <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-cyan-300/80">
+                                    <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.18em] text-cyan-300/80">
                                         Latency
                                     </p>
                                 </div>
 
-                                <p className="text-base font-medium text-white">
+                                <p className="text-[15px] sm:text-base font-medium text-white">
                                     {routing.latency
                                         ? `${Math.round(routing.latency)} ms`
                                         : "--"}
                                 </p>
                             </div>
-
                         </div>
-
                     </div>
                 </motion.div>
             )}

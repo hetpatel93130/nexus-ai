@@ -25,11 +25,17 @@ export default function SidebarHeader({
     return (
         <div
             className={`
-                relative
-                border-b
-                border-white/10
-                ${collapsed ? "px-3 py-4" : "px-4 py-5"}
-            `}
+        relative
+
+        border-b
+        border-white/10
+
+        pt-[max(1rem,env(safe-area-inset-top))]
+
+        ${collapsed
+                    ? "px-3 pb-4"
+                    : "px-4 pb-5"}
+    `}
         >
             <AnimatePresence mode="wait">
                 {collapsed ? (
@@ -166,14 +172,31 @@ export default function SidebarHeader({
                                 type="button"
                                 onClick={onToggle}
                                 className="
-                                    rounded-xl
-                                    p-2
-                                    text-neutral-400
-                                    transition-all
-                                    duration-300
-                                    hover:bg-white/5
-                                    hover:text-white
-                                "
+flex
+h-11
+w-11
+
+items-center
+justify-center
+
+rounded-2xl
+
+border
+border-white/10
+
+bg-white/[0.04]
+
+text-neutral-400
+
+transition-all
+duration-300
+
+hover:border-cyan-400/25
+hover:bg-white/[0.07]
+hover:text-white
+
+active:scale-95
+"
                             >
                                 <ChevronLeft size={18} />
                             </button>
@@ -185,21 +208,22 @@ export default function SidebarHeader({
                             type="button"
                             onClick={onNewChat}
                             className="
-                                mt-6
+                               mt-5
                                 flex
                                 w-full
                                 items-center
                                 gap-3
-                                rounded-2xl
+                                rounded-3xl
                                 border
                                 border-cyan-500/20
                                 bg-cyan-500/10
                                 px-4
-                                py-3
+                                py-3.5
                                 transition-all
                                 duration-300
                                 hover:border-cyan-400/40
-                                hover:bg-cyan-500/15
+                               hover:bg-cyan-500/18
+active:scale-[0.985]
                             "
                         >
                             <MessageSquarePlus
@@ -223,15 +247,16 @@ export default function SidebarHeader({
                                 w-full
                                 items-center
                                 gap-3
-                                rounded-xl
+                                rounded-2xl
                                 border
                                 border-white/5
                                 bg-white/[0.03]
                                 px-4
-                                py-3
+                               py-3.5
                                 transition-all
                                 duration-300
-                                hover:bg-white/[0.06]
+                                hover:bg-white/[0.07]
+active:scale-[0.985]
                             "
                         >
                             <Search
@@ -243,8 +268,8 @@ export default function SidebarHeader({
                                 Search
                             </span>
 
-                            <span className="rounded-md border border-white/10 px-2 py-0.5 text-[10px] text-neutral-500">
-                                ⌘K
+                            <span className="text-xs text-neutral-500">
+                                Search chats
                             </span>
                         </button>
                     </motion.div>

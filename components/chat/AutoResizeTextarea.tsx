@@ -90,7 +90,15 @@ const AutoResizeTextarea = forwardRef<
                 onFocus={onFocus}
                 onBlur={onBlur}
                 onKeyDown={handleKeyDown}
-                onChange={(e) => onChange(e.target.value)}
+                onChange={(e) => {
+                    console.log(
+                        "[TEXTAREA]",
+                        JSON.stringify(e.target.value),
+                        e.target.value.length
+                    );
+
+                    onChange(e.target.value);
+                }}
                 className={`
         w-full
         min-h-[40px]

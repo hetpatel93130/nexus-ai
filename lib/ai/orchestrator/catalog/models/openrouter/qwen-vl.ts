@@ -5,7 +5,7 @@ export const OpenRouterQwenVL72B = createOpenRouterModel({
 
     name: "Qwen 2.5 VL 72B",
 
-    apiModel: "qwen/qwen2.5-vl-72b-instruct",
+    apiModel: "qwen/qwen-2.5-vl-7b-instruct",
 
     priority: 98,
 
@@ -33,7 +33,7 @@ export const OpenRouterQwenVL7B = createOpenRouterModel({
 
     name: "Qwen 2.5 VL 7B",
 
-    apiModel: "qwen/qwen2.5-vl-7b-instruct",
+    apiModel: "qwen/qwen-2.5-vl-7b-instruct",
 
     priority: 92,
 

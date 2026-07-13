@@ -39,10 +39,13 @@ export default function FloatingSidebarTrigger({
                     }}
                     className="
                         fixed
-                        left-7
-                        top-1/2
+                        left-[max(0.75rem,env(safe-area-inset-left))]
+top-[max(1rem,env(safe-area-inset-top))]
+sm:left-7
+sm:top-1/2
+sm:-translate-y-1/2
                         z-[99999]
-                        -translate-y-1/2
+                        
                         pointer-events-auto
                     "
                 >
@@ -70,11 +73,16 @@ export default function FloatingSidebarTrigger({
 
                             flex
                             items-center
-gap-4
-px-6
-py-3.5
+gap-2
+px-3.5
+py-2.5
 
-                            rounded-[26px]
+sm:gap-4
+sm:px-6
+sm:py-3.5
+
+                            rounded-2xl
+sm:rounded-[26px]
 
                             border
                            border-cyan-300/20
@@ -101,7 +109,8 @@ py-3.5
                             className="
                                 absolute
                                 inset-0
-                                rounded-[24px]
+                                rounded-[15px]
+sm:rounded-[24px]
 
                                 bg-gradient-to-b
                                 from-white/20
@@ -115,7 +124,8 @@ py-3.5
                             className="
                                 absolute
                                 inset-[1px]
-                                rounded-[23px]
+                                rounded-[14px]
+sm:rounded-[23px]
 
                                 border
                                 border-white/10
@@ -212,12 +222,16 @@ py-3.5
     relative
 
     flex
-    h-12
-    w-12
+    h-10
+w-10
+
+sm:h-12
+sm:w-12
     items-center
     justify-center
 
-    rounded-2xl
+    rounded-xl
+sm:rounded-2xl
 
     border
     border-cyan-300/15
@@ -235,7 +249,7 @@ py-3.5
 "
                         >
                             <ChevronRight
-                                size={18}
+                                size={16}
                                 strokeWidth={2.6}
                                 className="
         transition-all
@@ -248,10 +262,11 @@ py-3.5
                         </motion.div>
 
                         {/* Text */}
-                        <div className="relative flex items-center">
+                        <div className="relative hidden items-center sm:flex">
                             <span
                                 className="
-            text-[18px]
+            text-[15px]
+sm:text-[18px]
             font-semibold
 
             tracking-[-0.035em]

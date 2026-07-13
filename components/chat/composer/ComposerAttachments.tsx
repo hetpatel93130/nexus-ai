@@ -20,11 +20,34 @@ function ComposerAttachments({
     }
 
     return (
-        <AttachmentPreview
-            files={files}
-            onRemove={onRemove}
-        />
+        <div
+            role="list"
+            aria-label="Attached files"
+            className="
+        relative
+
+        mb-3
+        sm:mb-4
+
+        w-full
+
+        overflow-hidden
+
+        rounded-2xl
+
+        touch-pan-x
+    "
+        >
+            <AttachmentPreview
+                files={files}
+                onRemove={onRemove}
+            />
+        </div>
     );
 }
 
-export default memo(ComposerAttachments);
+export default memo(
+    ComposerAttachments,
+    (prev, next) =>
+        prev.files === next.files
+);
