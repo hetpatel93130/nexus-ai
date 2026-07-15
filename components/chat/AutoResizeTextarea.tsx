@@ -98,25 +98,26 @@ const AutoResizeTextarea = forwardRef<
                 }}
                 className={`
         w-full
-       min-h-[44px]
-        max-h-[240px]
+     min-h-[42px]
+max-h-[240px]
 
-        resize-none
-        overflow-y-auto
-        overscroll-contain
+resize-none
+overflow-y-auto
+overscroll-contain
 
-        bg-transparent
+bg-transparent
 
-        px-0
-        py-1
+px-0
+pt-0.5
+pb-1.5
 
-      text-[18px]
+text-[18px]
 sm:text-[20px]
 lg:text-[22px]
 
-        font-medium
-        leading-[1.7]
-        tracking-[-0.01em]
+font-medium
+leading-[1.55]
+tracking-[-0.01em]
 
         text-white
         caret-cyan-300

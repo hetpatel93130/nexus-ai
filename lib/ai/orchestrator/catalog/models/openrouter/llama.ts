@@ -1,61 +1,5 @@
 import { createOpenRouterModel } from "../../../factory/OpenRouterModelFactory";
 
-export const OpenRouterLlama4Maverick = createOpenRouterModel({
-    id: "openrouter-llama4-maverick",
-
-    name: "Llama 4 Maverick",
-
-    apiModel: "meta-llama/llama-4-maverick",
-
-    priority: 98,
-
-    vision: true,
-
-    scores: {
-        reasoning: 98,
-        coding: 97,
-        mathematics: 96,
-        creativity: 99,
-        vision: 98,
-        speed: 93,
-        reliability: 98,
-        instructionFollowing: 99,
-    },
-
-    limits: {
-        contextWindow: 1000000,
-        maxOutputTokens: 32768,
-    },
-});
-
-export const OpenRouterLlama31405B = createOpenRouterModel({
-    id: "openrouter-llama31-405b",
-
-    name: "Llama 3.1 405B",
-
-    apiModel: "meta-llama/llama-3.1-405b-instruct",
-
-    priority: 97,
-
-    vision: false,
-
-    scores: {
-        reasoning: 98,
-        coding: 98,
-        mathematics: 97,
-        creativity: 97,
-        vision: 0,
-        speed: 89,
-        reliability: 99,
-        instructionFollowing: 99,
-    },
-
-    limits: {
-        contextWindow: 131072,
-        maxOutputTokens: 32768,
-    },
-});
-
 export const OpenRouterLlama3370B = createOpenRouterModel({
     id: "openrouter-llama33-70b",
 
@@ -63,19 +7,19 @@ export const OpenRouterLlama3370B = createOpenRouterModel({
 
     apiModel: "meta-llama/llama-3.3-70b-instruct",
 
-    priority: 96,
+    priority: 86,
 
     vision: false,
 
     scores: {
-        reasoning: 96,
-        coding: 97,
-        mathematics: 95,
-        creativity: 97,
+        reasoning: 94,
+        coding: 94,
+        mathematics: 93,
+        creativity: 96,
         vision: 0,
-        speed: 95,
-        reliability: 98,
-        instructionFollowing: 98,
+        speed: 97,
+        reliability: 99,
+        instructionFollowing: 99,
     },
 
     limits: {
@@ -91,18 +35,18 @@ export const OpenRouterLlama318B = createOpenRouterModel({
 
     apiModel: "meta-llama/llama-3.1-8b-instruct",
 
-    priority: 90,
+    priority: 68,
 
     vision: false,
 
     scores: {
-        reasoning: 90,
-        coding: 91,
-        mathematics: 89,
-        creativity: 92,
+        reasoning: 85,
+        coding: 87,
+        mathematics: 85,
+        creativity: 90,
         vision: 0,
         speed: 100,
-        reliability: 97,
+        reliability: 96,
         instructionFollowing: 96,
     },
 
@@ -113,8 +57,6 @@ export const OpenRouterLlama318B = createOpenRouterModel({
 });
 
 export default [
-    OpenRouterLlama4Maverick,
-    OpenRouterLlama31405B,
     OpenRouterLlama3370B,
     OpenRouterLlama318B,
 ];

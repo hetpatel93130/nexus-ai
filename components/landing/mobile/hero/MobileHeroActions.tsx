@@ -5,24 +5,9 @@ import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 
 import MobilePrimaryButton from "../components/MobilePrimaryButton";
-import MobileSecondaryButton from "../components/MobileSecondaryButton";
+import PremiumCloudScrollCue from "./PremiumCloudScrollCue";
 
 function MobileHeroActions() {
-    const scrollToFeatures = () => {
-        const element = document.getElementById("features");
-
-        if (!element) return;
-
-        const y =
-            element.getBoundingClientRect().top +
-            window.scrollY -
-            90;
-
-        window.scrollTo({
-            top: y,
-            behavior: "smooth",
-        });
-    };
     return (
         <motion.div
             initial={{
@@ -45,7 +30,7 @@ function MobileHeroActions() {
                 w-full
                 flex-col
 
-                gap-3
+                gap-5
             "
         >
             <MobilePrimaryButton href="/chat">
@@ -59,9 +44,7 @@ function MobileHeroActions() {
                 </span>
             </MobilePrimaryButton>
 
-            <MobileSecondaryButton href="#features">
-                Discover Features
-            </MobileSecondaryButton>
+            <PremiumCloudScrollCue />
         </motion.div>
     );
 }

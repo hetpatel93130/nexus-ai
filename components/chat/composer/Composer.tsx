@@ -292,31 +292,36 @@ focus-within:shadow-[0_0_70px_rgba(34,211,238,0.16)]
 relative
 z-10
 
-mt-5
-
-flex
-
-flex-col
-
-gap-2
-
-items-start
+mt-4
 
 border-t
 border-white/5
 
-pt-5
-
-sm:flex-row
-sm:items-center
-sm:justify-between
+pt-4
 "
             >
-                <p className="text-xs text-zinc-500">
+                <p className="text-center text-[11px] leading-5 text-zinc-500">
                     Nexus AI may produce inaccurate information. Verify important responses.
                 </p>
 
-                <div className="flex items-center gap-2 text-[11px] text-zinc-500">
+                <div
+                    className="
+hidden
+
+md:flex
+
+mt-3
+
+items-center
+justify-end
+
+gap-2
+
+text-[11px]
+
+text-zinc-500
+"
+                >
                     <span>Enter ↵ Send</span>
 
                     <span>•</span>

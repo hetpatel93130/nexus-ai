@@ -7,17 +7,17 @@ export const OpenRouterDeepSeekR1 = createOpenRouterModel({
 
     apiModel: "deepseek/deepseek-r1",
 
-    priority: 99,
+    priority: 96,
 
     vision: false,
 
     scores: {
-        reasoning: 100,
-        coding: 99,
-        mathematics: 100,
-        creativity: 92,
+        reasoning: 98,
+        coding: 100,
+        mathematics: 99,
+        creativity: 87,
         vision: 0,
-        speed: 89,
+        speed: 86,
         reliability: 98,
         instructionFollowing: 99,
     },
@@ -35,17 +35,17 @@ export const OpenRouterDeepSeekV3 = createOpenRouterModel({
 
     apiModel: "deepseek/deepseek-chat",
 
-    priority: 97,
+    priority: 94,
 
     vision: false,
 
     scores: {
-        reasoning: 97,
-        coding: 98,
-        mathematics: 97,
-        creativity: 95,
+        reasoning: 95,
+        coding: 99,
+        mathematics: 95,
+        creativity: 93,
         vision: 0,
-        speed: 96,
+        speed: 99,
         reliability: 98,
         instructionFollowing: 98,
     },

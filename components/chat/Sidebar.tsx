@@ -3,11 +3,25 @@
 import { useState } from "react";
 
 import { motion } from "framer-motion";
+import HelpSection from "@/components/help/HelpSection";
+import HelpCategoryCard from "@/components/help/HelpCategoryCard";
+import SupportButton from "@/components/help/SupportButton";
+import type { HelpTopic } from "@/components/help/helpContent";
 
+import {
+    CircleHelp,
+    Mail,
+    Bug,
+    Lightbulb,
+    Shield,
+    FileText,
+    Rocket,
+} from "lucide-react";
 import SidebarHeader from "./SidebarHeader";
 import ConversationList from "./ConversationList";
 import SidebarFooter from "./SidebarFooter";
-
+import HelpCenterSheet from "@/components/help/HelpCenterSheet";
+import HelpInfoSheet from "@/components/help/HelpInfoSheet";
 import {
     AccountModal,
     AboutModal,
@@ -41,6 +55,11 @@ export default function Sidebar({
 
     const [aboutOpen, setAboutOpen] =
         useState(false);
+    const [helpOpen, setHelpOpen] =
+        useState(false);
+
+    const [selectedHelp, setSelectedHelp] =
+        useState<HelpTopic | null>(null);
 
     return (
         <>
@@ -107,13 +126,10 @@ export default function Sidebar({
                     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
                         <ConversationList
                             conversations={sessions}
-                            activeConversationId={
-                                currentSessionId
-                            }
+                            activeConversationId={currentSessionId}
                             collapsed={false}
                             onSelect={(id) => {
                                 selectSession(id);
-                                onClose();
                             }}
                             onRename={renameSession}
                             onDelete={deleteSession}
@@ -125,9 +141,9 @@ export default function Sidebar({
                         onSettings={() =>
                             setSettingsOpen(true)
                         }
-                        onHelp={() => {
-                            // Help Modal (next step)
-                        }}
+                        onHelp={() =>
+                            setHelpOpen(true)
+                        }
                     />
                 </motion.div>
             </aside>
@@ -169,6 +185,95 @@ export default function Sidebar({
                 onPrivacy={() => { }}
                 onTerms={() => { }}
                 onLicenses={() => { }}
+            />
+            <HelpCenterSheet
+                open={helpOpen}
+                onClose={() =>
+                    setHelpOpen(false)
+                }
+            >
+                <HelpSection title="FAQ">
+                    <HelpCategoryCard
+                        icon={<CircleHelp size={20} />}
+                        title="Frequently Asked Questions"
+                        description="Learn how Nexus AI works."
+                        onClick={() =>
+                            setSelectedHelp("faq")
+                        }
+                    />
+                </HelpSection>
+
+                <HelpSection title="Support">
+                    <HelpCategoryCard
+                        icon={<Mail size={20} />}
+                        title="Contact Support"
+                        description="Need help? Reach out to us."
+                        onClick={() =>
+                            setSelectedHelp("support")
+                        }
+                    />
+
+                    <HelpCategoryCard
+                        icon={<Bug size={20} />}
+                        title="Report a Bug"
+                        description="Found an issue? Let us know."
+                        onClick={() =>
+                            setSelectedHelp("bug")
+                        }
+                    />
+
+                    <HelpCategoryCard
+                        icon={<Lightbulb size={20} />}
+                        title="Request a Feature"
+                        description="Suggest improvements."
+                        onClick={() =>
+                            setSelectedHelp("feature")
+                        }
+                    />
+                </HelpSection>
+
+                <HelpSection title="Legal">
+                    <HelpCategoryCard
+                        icon={<Shield size={20} />}
+                        title="Privacy Policy"
+                        onClick={() =>
+                            setSelectedHelp("privacy")
+                        }
+                    />
+
+                    <HelpCategoryCard
+                        icon={<FileText size={20} />}
+                        title="Terms of Service"
+                        onClick={() =>
+                            setSelectedHelp("terms")
+                        }
+                    />
+                </HelpSection>
+
+                <HelpSection title="About">
+                    <HelpCategoryCard
+                        icon={<Rocket size={20} />}
+                        title="Release Notes"
+                        description="See what's new in Nexus AI."
+                        onClick={() =>
+                            setSelectedHelp("release")
+                        }
+                    />
+                </HelpSection>
+
+                <SupportButton
+                    onClick={() =>
+                        setSelectedHelp("support")
+                    }
+                />
+            </HelpCenterSheet>
+
+            <HelpInfoSheet
+                topic={selectedHelp}
+                open={selectedHelp !== null}
+                onClose={() =>
+                    setSelectedHelp(null)
+                }
             />
         </>
     );

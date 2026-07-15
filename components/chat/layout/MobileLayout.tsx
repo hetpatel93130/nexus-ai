@@ -11,6 +11,8 @@ import type {
 import { Menu, Plus } from "lucide-react";
 
 import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { useChatScroll } from "@/hooks/useChatScroll";
 
 import MobileSidebar from "../sidebar/mobile/MobileSidebar";
 
@@ -55,7 +57,18 @@ export default function MobileLayout({
         createSession,
         sessions,
         selectSession,
+        currentSession,
     } = useChatSessionContext();
+    const {
+        scrollRef,
+        contentRef,
+        isAtBottom,
+        scrollToBottom,
+    } = useChatScroll({
+        messageCount: messages.length,
+        conversationId: currentSession?.id ?? null,
+        enabled: hasMessages,
+    });
 
     return (
         <main
@@ -274,6 +287,7 @@ hover:text-cyan-300
     "
             >
                 <div
+                    ref={scrollRef}
                     className="
         h-full
 
@@ -291,14 +305,66 @@ hover:text-cyan-300
         [backface-visibility:hidden]
     "
                 >
-                    <WorkspaceHome hasMessages={hasMessages}>
-                        <MessageList messages={messages} />
+                    <div ref={contentRef}>
+                        <WorkspaceHome hasMessages={hasMessages}>
+                            <MessageList messages={messages} />
 
-                        <div className="h-28 sm:h-24" />
-                    </WorkspaceHome>
+                            <div className="h-28 sm:h-24" />
+                        </WorkspaceHome>
+                    </div>
                 </div>
             </div>
+            <AnimatePresence>
+                {!isAtBottom && (
+                    <motion.button
+                        initial={{ opacity: 0, y: 20, scale: 0.96 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 20, scale: 0.96 }}
+                        transition={{ duration: 0.22 }}
+                        onClick={() => scrollToBottom()}
+                        className="
+    absolute
 
+    left-1/2
+    -translate-x-1/2
+
+    bottom-[28%]
+
+    z-30
+
+    rounded-full
+
+    border
+    border-cyan-400/20
+
+    bg-[#07131d]/90
+
+    px-4
+    py-2.5
+
+    text-sm
+    font-medium
+
+    text-cyan-200
+
+    backdrop-blur-xl
+
+    shadow-[0_0_30px_rgba(34,211,238,0.15)]
+
+    transition-all
+    duration-300
+
+    active:scale-95
+
+    hover:border-cyan-300/40
+    hover:bg-[#0b1726]
+    hover:shadow-[0_0_45px_rgba(34,211,238,0.30)]
+"
+                    >
+                        ↓ Jump to latest
+                    </motion.button>
+                )}
+            </AnimatePresence>
             {/* Composer */}
             <footer
                 className="

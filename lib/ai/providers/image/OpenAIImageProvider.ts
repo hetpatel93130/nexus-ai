@@ -1,6 +1,5 @@
 import OpenAI from "openai";
 
-
 import { BaseImageProvider } from "./BaseImageProvider";
 
 import type {
@@ -8,25 +7,32 @@ import type {
     ImageResult,
 } from "../../image/types";
 
-const client = new OpenAI({
-    apiKey: process.env.OPENAI_API_KEY!,
-});
-
 export class OpenAIImageProvider extends BaseImageProvider {
     readonly name = "openai-image";
 
     async generate(
         options: GenerateImageOptions
     ): Promise<ImageResult> {
-        const response =
-            await client.images.generate({
-                model: "gpt-image-1",
-                prompt: options.prompt,
-                size: options.size ?? "1024x1024",
-                quality: options.quality ?? "high",
-                background:
-                    options.background ?? "opaque",
-            });
+        const apiKey = process.env.OPENAI_API_KEY;
+
+        if (!apiKey) {
+            throw new Error(
+                "OPENAI_API_KEY is required for image generation."
+            );
+        }
+
+        const client = new OpenAI({
+            apiKey,
+        });
+
+        const response = await client.images.generate({
+            model: "gpt-image-1",
+            prompt: options.prompt,
+            size: options.size ?? "1024x1024",
+            quality: options.quality ?? "high",
+            background:
+                options.background ?? "opaque",
+        });
 
         return {
             url: response.data?.[0]?.url,

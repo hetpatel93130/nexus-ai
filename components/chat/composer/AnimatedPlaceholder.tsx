@@ -46,9 +46,7 @@ export default function AnimatedPlaceholder({
             }, 5000);
 
         return () =>
-            window.clearInterval(
-                interval
-            );
+            window.clearInterval(interval);
     }, [active, text]);
 
     const placeholder =
@@ -57,9 +55,7 @@ export default function AnimatedPlaceholder({
                 return text;
             }
 
-            return rotatingPlaceholders[
-                index
-            ];
+            return rotatingPlaceholders[index];
         }, [index, text]);
 
     return (
@@ -84,17 +80,22 @@ export default function AnimatedPlaceholder({
                 }}
                 className="
                     pointer-events-none
+
                     absolute
+
                     left-0
-                    top-1
+                    -top-px
 
                     text-xl
                     font-normal
+                    leading-normal
+
                     text-zinc-500
 
                     transition-colors
                     duration-300
 
+                    md:top-1
                     md:text-2xl
                 "
             >

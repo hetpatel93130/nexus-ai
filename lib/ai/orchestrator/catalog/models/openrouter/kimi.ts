@@ -7,18 +7,18 @@ export const OpenRouterKimiK2 = createOpenRouterModel({
 
     apiModel: "moonshotai/kimi-k2",
 
-    priority: 96,
+    priority: 93,
 
     vision: false,
 
     scores: {
-        reasoning: 98,
-        coding: 96,
-        mathematics: 97,
-        creativity: 99,
+        reasoning: 96,
+        coding: 88,
+        mathematics: 94,
+        creativity: 100,
         vision: 0,
-        speed: 93,
-        reliability: 98,
+        speed: 95,
+        reliability: 99,
         instructionFollowing: 99,
     },
 
@@ -35,19 +35,19 @@ export const OpenRouterKimiDev72B = createOpenRouterModel({
 
     apiModel: "moonshotai/kimi-dev-72b",
 
-    priority: 92,
+    priority: 87,
 
     vision: false,
 
     scores: {
-        reasoning: 95,
-        coding: 97,
-        mathematics: 94,
-        creativity: 95,
+        reasoning: 94,
+        coding: 96,
+        mathematics: 93,
+        creativity: 91,
         vision: 0,
-        speed: 96,
-        reliability: 97,
-        instructionFollowing: 97,
+        speed: 98,
+        reliability: 98,
+        instructionFollowing: 98,
     },
 
     limits: {
