@@ -8,11 +8,13 @@ import NexusLogo from "@/components/icons/NexusLogo";
 interface AccountCardProps {
     onClick?: () => void;
     className?: string;
+    compact?: boolean;
 }
 
 export default function AccountCard({
     onClick,
     className,
+    compact = false,
 }: AccountCardProps) {
     const { data: session, status } =
         useSession();
@@ -37,7 +39,7 @@ export default function AccountCard({
 
     bg-white/[0.03]
 
-    p-4
+   ${compact ? "p-3" : "p-4"}
 
     text-left
 
@@ -58,17 +60,16 @@ export default function AccountCard({
                         <img
                             src={user?.image ?? ""}
                             alt={user?.name ?? "User"}
-                            className="
-                                h-12
-                                w-12
+                            className={`
+    ${compact ? "h-10 w-10" : "h-12 w-12"}
 
-                                rounded-full
+    rounded-full
 
-                                border
-                                border-cyan-400/25
+    border
+    border-cyan-400/25
 
-                                object-cover
-                            "
+    object-cover
+`}
                         />
 
                         <div className="min-w-0 flex-1">
@@ -91,13 +92,17 @@ export default function AccountCard({
                             </span>
                         </div>
 
-                        <p className="mt-3 text-xs text-neutral-500">
-                            Version
-                        </p>
+                        {!compact && (
+                            <>
+                                <p className="mt-3 text-xs text-neutral-500">
+                                    Version
+                                </p>
 
-                        <p className="mt-1 text-sm font-medium tracking-wide text-cyan-300">
-                            v2.0 Alpha
-                        </p>
+                                <p className="mt-1 text-sm font-medium tracking-wide text-cyan-300">
+                                    v2.0 Alpha
+                                </p>
+                            </>
+                        )}
                     </div>
                 </>
             ) : (

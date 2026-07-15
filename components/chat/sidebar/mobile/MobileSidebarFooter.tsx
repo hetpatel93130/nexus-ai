@@ -33,6 +33,7 @@ pb-[max(1rem,env(safe-area-inset-bottom))]
 "
         >
             <AccountCard
+                compact
                 onClick={onAccount}
             />
 
