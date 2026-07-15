@@ -183,12 +183,9 @@ export default function MobileSidebar({
                                 </div>
 
                                 <MobileSidebarFooter
-                                    onSettings={() =>
-                                        setSettingsOpen(true)
-                                    }
-                                    onHelp={() =>
-                                        setHelpOpen(true)
-                                    }
+                                    onAccount={() => setAccountOpen(true)}
+                                    onSettings={() => setSettingsOpen(true)}
+                                    onHelp={() => setHelpOpen(true)}
                                 />
                             </div>
                         </motion.aside>
