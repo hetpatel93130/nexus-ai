@@ -7,10 +7,12 @@ import NexusLogo from "@/components/icons/NexusLogo";
 
 interface AccountCardProps {
     onClick?: () => void;
+    className?: string;
 }
 
 export default function AccountCard({
     onClick,
+    className,
 }: AccountCardProps) {
     const { data: session, status } =
         useSession();
@@ -25,29 +27,30 @@ export default function AccountCard({
             layout
             type="button"
             onClick={onClick}
-            className="
-                mt-5
-                w-full
+            className={`
+    w-full
 
-                rounded-2xl
+    rounded-2xl
 
-                border
-                border-white/10
+    border
+    border-white/10
 
-                bg-white/[0.03]
+    bg-white/[0.03]
 
-                p-4
+    p-4
 
-                text-left
+    text-left
 
-                transition-all
-                duration-300
+    transition-all
+    duration-300
 
-                hover:border-cyan-400/20
-                hover:bg-white/[0.05]
+    hover:border-cyan-400/20
+    hover:bg-white/[0.05]
 
-                active:scale-[0.985]
-            "
+    active:scale-[0.985]
+
+    ${className ?? ""}
+`}
         >
             {isAuthenticated ? (
                 <>

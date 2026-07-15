@@ -18,14 +18,19 @@ export default function MobileSidebarFooter({
     return (
         <div
             className="
-                border-t
-                border-white/10
+shrink-0
 
-                px-4
-                py-4
+border-t
+border-white/10
 
-                pb-[max(1rem,env(safe-area-inset-bottom))]
-            "
+bg-[#05070F]/95
+backdrop-blur-xl
+
+px-4
+py-4
+
+pb-[max(1rem,env(safe-area-inset-bottom))]
+"
         >
             <AccountCard
                 onClick={onAccount}

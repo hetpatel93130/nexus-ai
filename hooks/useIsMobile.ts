@@ -5,13 +5,7 @@ import { useEffect, useState } from "react";
 const MOBILE_BREAKPOINT = 768;
 
 export function useIsMobile() {
-    const [isMobile, setIsMobile] = useState(() => {
-        if (typeof window === "undefined") {
-            return false;
-        }
-
-        return window.innerWidth < MOBILE_BREAKPOINT;
-    });
+    const [isMobile, setIsMobile] = useState<boolean | null>(null);
 
     useEffect(() => {
         const media = window.matchMedia(
@@ -27,10 +21,7 @@ export function useIsMobile() {
         media.addEventListener("change", update);
 
         return () =>
-            media.removeEventListener(
-                "change",
-                update
-            );
+            media.removeEventListener("change", update);
     }, []);
 
     return isMobile;

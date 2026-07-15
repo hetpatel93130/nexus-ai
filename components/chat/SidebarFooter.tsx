@@ -110,7 +110,7 @@ export default function SidebarFooter({
             </button>
 
             {!collapsed && (
-                <AccountCard />
+                <AccountCard className="mt-5" />
             )}
         </div>
     );
