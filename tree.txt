@@ -1,0 +1,222 @@
+app
+├── api
+│   ├── auth
+│   │   └── [...nextauth]
+│   │       └── route.ts
+│   ├── chat
+│   │   └── route.ts
+│   ├── conversations
+│   │   └── route.ts
+│   └── image
+│       └── route.ts
+├── chat
+│   └── page.tsx
+├── favicon.ico
+├── globals.css
+├── layout.tsx
+└── page.tsx
+components
+├── branding
+│   ├── Greeting.tsx
+│   ├── LogoFormation.tsx
+│   ├── VersionBadge.tsx
+│   └── index.ts
+├── chat
+│   ├── AttachmentButton.tsx
+│   ├── AttachmentPreview.tsx
+│   ├── AutoResizeTextarea.tsx
+│   ├── ChatBackground.tsx
+│   ├── ChatComposer.tsx
+│   ├── ChatContainer.tsx
+│   ├── ChatEmptyState.tsx
+│   ├── ChatHeader.tsx
+│   ├── ChatInput.tsx
+│   ├── CodeBlock.tsx
+│   ├── ConversationItem.tsx
+│   ├── ConversationList.tsx
+│   ├── ConversationMenu.tsx
+│   ├── CopyButton.tsx
+│   ├── DragDropOverlay.tsx
+│   ├── MarkdownRenderer.tsx
+│   ├── MessageBubble.tsx
+│   ├── SendButton.tsx
+│   ├── Sidebar.tsx
+│   ├── SidebarFooter.tsx
+│   ├── SidebarHeader.tsx
+│   ├── VoiceButton.tsx
+│   ├── composer
+│   │   ├── AnimatedPlaceholder.tsx
+│   │   ├── Composer.tsx
+│   │   ├── ComposerActions.tsx
+│   │   ├── ComposerAttachments.tsx
+│   │   ├── ComposerDropZone.tsx
+│   │   ├── ComposerInput.tsx
+│   │   ├── index.ts
+│   │   └── mobile
+│   │       ├── MobileComposer.tsx
+│   │       ├── MobileComposerActions.tsx
+│   │       ├── MobileComposerInput.tsx
+│   │       └── MobileComposerShell.tsx
+│   ├── layout
+│   │   ├── DesktopLayout.tsx
+│   │   ├── Layout.tsx
+│   │   └── MobileLayout.tsx
+│   ├── message
+│   │   ├── PremiumMessageActions.tsx
+│   │   ├── PremiumMessageToolbar.tsx
+│   │   └── index.ts
+│   ├── messages
+│   │   ├── MessageList.tsx
+│   │   ├── StreamingCursor.tsx
+│   │   └── mobile
+│   │       ├── MobileBlockquote.tsx
+│   │       ├── MobileCodeBlock.tsx
+│   │       ├── MobileInlineCode.tsx
+│   │       ├── MobileMarkdownComponents.tsx
+│   │       ├── MobileMarkdownRenderer.tsx
+│   │       └── MobileTable.tsx
+│   ├── mobile
+│   ├── routing
+│   │   ├── RoutingDetails.tsx
+│   │   └── RoutingPill.tsx
+│   ├── search
+│   │   ├── SearchPalette.tsx
+│   │   └── mobile
+│   │       ├── MobileSearchEmpty.tsx
+│   │       ├── MobileSearchInput.tsx
+│   │       ├── MobileSearchResults.tsx
+│   │       ├── MobileSearchSheet.tsx
+│   │       └── index.ts
+│   ├── sidebar
+│   │   ├── FloatingSidebarTrigger.tsx
+│   │   └── mobile
+│   │       ├── MobileConversationActions.tsx
+│   │       ├── MobileConversationCard.tsx
+│   │       ├── MobileConversationContent.tsx
+│   │       ├── MobileConversationItem.tsx
+│   │       ├── MobileConversationList.tsx
+│   │       ├── MobileConversationMenu.tsx
+│   │       ├── MobileConversationMenuController.tsx
+│   │       ├── MobileConversationSection.tsx
+│   │       ├── MobileDeleteSheet.tsx
+│   │       ├── MobileSidebar.tsx
+│   │       ├── MobileSidebarFooter.tsx
+│   │       ├── MobileSidebarHeader.tsx
+│   │       └── MobileSidebarSearch.tsx
+│   └── workspace
+│       ├── ActionCard.tsx
+│       ├── ContinueCard.tsx
+│       ├── DesktopWorkspace.tsx
+│       ├── EmptyWorkspace.tsx
+│       ├── Greeting.tsx
+│       ├── MobileWorkspace.tsx
+│       ├── WorkflowGrid.tsx
+│       ├── WorkspaceHero.tsx
+│       └── WorkspaceHome.tsx
+├── help
+│   ├── HelpCategoryCard.tsx
+│   ├── HelpCenterSheet.tsx
+│   ├── HelpInfoSheet.tsx
+│   ├── HelpSection.tsx
+│   ├── SupportButton.tsx
+│   ├── helpContent.ts
+│   └── index.ts
+├── icons
+│   ├── NexusLogo.tsx
+│   └── index.ts
+├── landing
+│   ├── AiOrb.tsx
+│   ├── BackgroundEffects.tsx
+│   ├── CapabilityShowcase.tsx
+│   ├── ExperiencePreview.tsx
+│   ├── ExperienceShowcase.tsx
+│   ├── ExperienceTabs.tsx
+│   ├── FeatureCard.tsx
+│   ├── FeatureGrid.tsx
+│   ├── Footer.tsx
+│   ├── Founder.tsx
+│   ├── Hero.tsx
+│   ├── Navbar.tsx
+│   ├── Stats.tsx
+│   ├── experience
+│   │   ├── BuildPreview.tsx
+│   │   ├── ConnectPreview.tsx
+│   │   ├── CreatePreview.tsx
+│   │   ├── DiscoverPreview.tsx
+│   │   ├── ThinkPreview.tsx
+│   │   └── index.ts
+│   └── index.ts
+├── messages
+│   └── ThinkingBubble.tsx
+├── providers
+│   ├── AppProviders.tsx
+│   └── ChatSessionProvider.tsx
+├── settings
+│   ├── AboutModal.tsx
+│   ├── AccountModal.tsx
+│   ├── SettingsCard.tsx
+│   ├── SettingsModal.tsx
+│   └── index.ts
+├── shared
+│   ├── BrandBackground.tsx
+│   ├── EmptyState.tsx
+│   ├── LoadingLogo.tsx
+│   ├── ThinkingAnimation.tsx
+│   └── index.ts
+├── sidebar
+│   └── premium
+│       ├── PremiumConversationActions.tsx
+│       ├── PremiumConversationCard.tsx
+│       ├── PremiumConversationContent.tsx
+│       ├── PremiumConversationItem.tsx
+│       ├── PremiumConversationList.tsx
+│       ├── PremiumConversationMenu.tsx
+│       ├── PremiumConversationMenuController.tsx
+│       ├── PremiumDeleteDialog.tsx
+│       ├── PremiumEmptyState.tsx
+│       ├── PremiumSidebarSection.tsx
+│       └── index.ts
+├── ui
+│   ├── AmbientGlow.tsx
+│   ├── AnimatedSection.tsx
+│   ├── Badge.tsx
+│   ├── BrowserWindow.tsx
+│   ├── Button.tsx
+│   ├── Card.tsx
+│   ├── Container.tsx
+│   ├── Divider.tsx
+│   ├── Glass.tsx
+│   ├── GlassPanel.tsx
+│   ├── GlowBorder.tsx
+│   ├── Heading.tsx
+│   ├── PremiumButton.tsx
+│   ├── PremiumCard.tsx
+│   ├── PremiumInput.tsx
+│   ├── PromptBubble.tsx
+│   ├── ResponseBubble.tsx
+│   ├── Section.tsx
+│   ├── SectionTitle.tsx
+│   ├── StreamingText.tsx
+│   ├── Surface.tsx
+│   └── index.ts
+└── workspace
+    ├── background
+    │   ├── AmbientLights.tsx
+    │   └── AuroraBackground.tsx
+    ├── canvas
+    │   └── WorkspaceCanvas.tsx
+    ├── composer
+    │   └── ComposerDock.tsx
+    ├── header
+    │   ├── WorkspaceHeader.tsx
+    │   └── WorkspaceIdentity.tsx
+    ├── hooks
+    ├── layers
+    │   ├── ConversationLayer.tsx
+    │   └── SuggestionsLayer.tsx
+    ├── types
+    │   └── workspace.ts
+    └── utils
+        └── workspace.ts
+
+44 directories, 176 files

@@ -16,7 +16,9 @@ export default function WorkspaceHome(
     const isMobile = useIsMobile();
 
     if (isMobile === null) {
-        return null;
+        return (
+            <div className="h-dvh w-full bg-[#02050B]" />
+        );
     }
 
     return isMobile

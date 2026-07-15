@@ -73,13 +73,13 @@ function PremiumConversationItem({
 
     return (
         <div
+            style={{
+                willChange: "transform",
+            }}
+
             className={className}
-            onMouseEnter={() =>
-                setHovered(true)
-            }
-            onMouseLeave={() =>
-                setHovered(false)
-            }
+            onMouseEnter={() => setHovered(true)}
+            onMouseLeave={() => setHovered(false)}
         >
             <PremiumConversationCard
                 active={active}
@@ -89,7 +89,16 @@ function PremiumConversationItem({
                     onContextMenu
                 }
             >
-                <div className="flex w-full items-center gap-2">
+                <div
+                    className="
+        flex
+        w-full
+        items-center
+        gap-2.5
+
+        [transform:translateZ(0)]
+    "
+                >
                     <PremiumConversationContent
                         title={title}
                         preview={preview}

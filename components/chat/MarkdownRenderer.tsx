@@ -17,25 +17,29 @@ interface MarkdownRendererProps {
 
 const components: Components = {
     h1: ({ children }) => (
-        <h1 className="mb-5 mt-8 text-4xl font-bold tracking-tight text-white">
+        <h1 className="mb-5 mt-8 text-3xl
+sm:text-4xl font-bold tracking-tight text-white">
             {children}
         </h1>
     ),
 
     h2: ({ children }) => (
-        <h2 className="mb-4 mt-8 text-3xl font-semibold text-white">
+        <h2 className="mb-4 mt-8 text-2xl
+sm:text-3xl font-semibold text-white">
             {children}
         </h2>
     ),
 
     h3: ({ children }) => (
-        <h3 className="mb-3 mt-6 text-2xl font-semibold text-white">
+        <h3 className="mb-3 mt-6 text-xl
+sm:text-2xl font-semibold text-white">
             {children}
         </h3>
     ),
 
     h4: ({ children }) => (
-        <h4 className="mb-3 mt-5 text-xl font-semibold text-white">
+        <h4 className="mb-3 mt-5 text-lg
+sm:text-xl font-semibold text-white">
             {children}
         </h4>
     ),
@@ -48,10 +52,13 @@ const components: Components = {
             whitespace-pre-wrap
 
             break-words
+text-[15px]
 
-            text-[16px]
+sm:text-[16px]
 
-            leading-8
+leading-7
+
+sm:leading-8
 
             text-zinc-200
 
@@ -75,13 +82,13 @@ const components: Components = {
     ),
 
     ul: ({ children }) => (
-        <ul className="mb-5 list-disc space-y-2 pl-6">
+        <ul className="mb-5 list-disc space-y-3 pl-6">
             {children}
         </ul>
     ),
 
     ol: ({ children }) => (
-        <ol className="mb-5 list-decimal space-y-2 pl-6">
+        <ol className="mb-5 list-decimal space-y-3 pl-6">
             {children}
         </ol>
     ),
@@ -97,7 +104,7 @@ const components: Components = {
     ),
 
     blockquote: ({ children }) => (
-        <blockquote className="my-6 rounded-r-xl border-l-4 border-cyan-400 bg-cyan-500/5 px-5 py-3 italic text-zinc-300">
+        <blockquote className="my-6 rounded-[22px] border-l-[3px] border-cyan-400 bg-cyan-500/5 px-5 py-4 italic text-zinc-300">
             {children}
         </blockquote>
     ),
@@ -107,7 +114,8 @@ const components: Components = {
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-medium text-cyan-400 underline underline-offset-4 transition hover:text-cyan-300"
+            className="font-medium text-cyan-400 underline underline-offset-4 transition-colors
+duration-200 hover:text-cyan-300"
         >
             {children}
         </a>
@@ -121,9 +129,10 @@ const components: Components = {
             className="
             my-6
             w-full
-            max-h-[700px]
+            max-h-[720px]
             rounded-2xl
             border
+            shadow-[0_8px_30px_rgba(0,0,0,0.18)]
             border-white/10
             object-contain
         "
@@ -131,7 +140,7 @@ const components: Components = {
     ),
 
     table: ({ children }) => (
-        <div className="my-6 overflow-x-auto rounded-xl border border-white/10">
+        <div className="my-6 overflow-x-auto rounded-2xl backdrop-blur-xl border border-white/10">
             <table className="min-w-full border-collapse">
                 {children}
             </table>
@@ -177,7 +186,7 @@ const components: Components = {
             return (
                 <code
                     {...props}
-                    className="rounded-md border border-white/10 bg-white/10 px-1.5 py-0.5 font-mono text-[0.92em] text-cyan-200"
+                    className="rounded-lg border border-white/10 bg-cyan-500/10 px-1.5 py-0.5 font-mono text-[0.92em] text-cyan-300"
                 >
                     {children}
                 </code>
@@ -214,10 +223,15 @@ function MarkdownRenderer({
         overflow-x-hidden
 
         break-words
-        break-all
+        
 
-        text-[16px]
-        leading-8
+        text-[15px]
+
+sm:text-[16px]
+
+leading-7
+
+sm:leading-8
 
         text-zinc-200
 
@@ -226,6 +240,7 @@ function MarkdownRenderer({
         >
 
             <ReactMarkdown
+                skipHtml
                 remarkPlugins={[
                     remarkGfm,
                     remarkMath,

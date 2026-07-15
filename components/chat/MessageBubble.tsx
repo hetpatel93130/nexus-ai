@@ -43,8 +43,9 @@ function MessageBubble({
                 y: 0,
             }}
             transition={{
-                duration: 0.24,
-                ease: [0.16, 1, 0.3, 1],
+                type: "spring",
+                stiffness: 260,
+                damping: 24,
             }}
             className={`flex w-full ${isUser
                 ? "justify-end"
@@ -56,7 +57,7 @@ function MessageBubble({
                     flex
                     w-full
 
-max-w-[97%]
+max-w-full
 
 sm:max-w-[92%]
 
@@ -79,9 +80,8 @@ lg:max-w-[88%]
 
                         flex
 
- h-9
-w-9
-
+h-10
+w-10
 sm:h-10
 sm:w-10
                         items-center
@@ -92,7 +92,7 @@ sm:w-10
 
                         border
 
-                        backdrop-blur-xl
+                        backdrop-blur-2xl
 
                         ${isUser
                             ? "border-cyan-300/25 bg-cyan-500/10 text-cyan-300"
@@ -198,25 +198,29 @@ font-medium
                     {/* Message Card */}
 
                     <div
+
                         className={`
                             w-full
+                            [transform:translateZ(0)]
+
+[backface-visibility:hidden]
 
                             overflow-hidden
 
-       rounded-[22px]
+       rounded-[26px]
 
-sm:rounded-3xl
+sm:rounded-[30px]
 
                             border
 
                             backdrop-blur-2xl
-shadow-[0_10px_26px_rgba(0,0,0,0.20)]
+shadow-[0_8px_26px_rgba(0,0,0,0.18)]
 
-sm:shadow-[0_12px_42px_rgba(0,0,0,0.26)]
-                            transition-all
+sm:shadow-[0_12px_40px_rgba(0,0,0,0.22)]
+                            transition-[border-color,box-shadow,transform]
                             duration-300
 
-                            sm:hover:-translate-y-[1px]
+                           sm:hover:-translate-y-0.5
 
                             ${isUser
                                 ? "border-cyan-300/25 bg-gradient-to-br from-cyan-500/10 to-cyan-500/5"
@@ -226,8 +230,8 @@ sm:shadow-[0_12px_42px_rgba(0,0,0,0.26)]
                     >
                         <div
                             className="
-                             px-4
-py-3.5
+    px-4
+py-4
 
 sm:px-6
 sm:py-5
@@ -272,8 +276,7 @@ sm:text-[15px]
 
                         w-full
 
-                        rounded-2xl
-                        sm:rounded-2xl
+                        rounded-[22px]
 
                         border
                         border-white/10
@@ -326,13 +329,17 @@ sm:text-[15px]
                                 className="
                                     mt-2.5
                                     sm:mt-2
+opacity-100
 
-                                    opacity-100
-                                    sm:opacity-0
-                                    sm:group-hover:opacity-100
+sm:opacity-0
 
-                                    transition-opacity
-                                    duration-200
+sm:group-hover:opacity-100
+
+transition-opacity
+
+duration-200
+
+                                   
                                 "
                             >
                                 <CopyButton
@@ -347,4 +354,9 @@ sm:text-[15px]
     );
 }
 
-export default memo(MessageBubble);
+export default memo(
+    MessageBubble,
+    (prev, next) =>
+        prev.isMobile === next.isMobile &&
+        prev.message === next.message
+);

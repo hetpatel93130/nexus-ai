@@ -18,4 +18,8 @@ function ComposerDropZone({
     );
 }
 
-export default memo(ComposerDropZone);
+export default memo(
+    ComposerDropZone,
+    (prev, next) =>
+        prev.visible === next.visible
+);

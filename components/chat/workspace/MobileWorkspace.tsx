@@ -54,21 +54,25 @@ export default function MobileWorkspace({
     hasMessages,
     children,
 }: MobileWorkspaceProps) {
-    const showContinue = false;
+
 
     if (hasMessages) {
         return (
             <div className="relative flex min-h-full flex-col overflow-x-hidden">
                 <div
                     className="
-                        flex-1
+        flex-1
 
-                        pt-[max(0.25rem,env(safe-area-inset-top))]
-                        pb-[max(0.35rem,env(safe-area-inset-bottom))]
+        overflow-hidden
 
-                        pl-[max(0.5rem,env(safe-area-inset-left))]
-                        pr-[max(0.5rem,env(safe-area-inset-right))]
-                    "
+        pt-[max(0.25rem,env(safe-area-inset-top))]
+        pb-[max(0.35rem,env(safe-area-inset-bottom))]
+
+        pl-[max(0.5rem,env(safe-area-inset-left))]
+        pr-[max(0.5rem,env(safe-area-inset-right))]
+
+        [backface-visibility:hidden]
+    "
                 >
                     {children}
                 </div>
@@ -77,7 +81,19 @@ export default function MobileWorkspace({
     }
 
     return (
-        <div className="relative flex min-h-full flex-col overflow-hidden">
+        <div
+            className="
+        relative
+        flex
+        min-h-full
+        flex-col
+        overflow-hidden
+
+        isolate
+
+        [contain:layout_paint]
+    "
+        >
             {/* Background */}
 
             <div className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -166,30 +182,18 @@ export default function MobileWorkspace({
                         ...FADE.transition,
                         delay: 0.08,
                     }}
-                    className="mt-3"
+                    className="mt-5"
                 >
                     <WorkflowGrid />
                 </motion.div>
 
                 {/* Continue */}
 
-                {showContinue && (
-                    <motion.div
-                        initial={FADE.initial}
-                        animate={FADE.animate}
-                        transition={{
-                            ...FADE.transition,
-                            delay: 0.14,
-                        }}
-                        className="mt-3"
-                    >
-                        <ContinueCard />
-                    </motion.div>
-                )}
+
 
                 {/* Bottom breathing space */}
 
-                <div className="h-5" />
+                <div className="h-8" />
             </div>
         </div>
     );

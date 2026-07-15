@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
+import { createPortal } from "react-dom";
 import {
     User2,
     Info,
@@ -22,7 +23,11 @@ export default function SettingsModal({
     onAccount,
     onAbout,
 }: SettingsModalProps) {
-    return (
+    if (typeof document === "undefined") {
+        return null;
+    }
+
+    return createPortal(
         <AnimatePresence>
             {open && (
                 <>
@@ -197,6 +202,7 @@ export default function SettingsModal({
                     </motion.div>
                 </>
             )}
-        </AnimatePresence>
+        </AnimatePresence>,
+        document.body
     );
 }

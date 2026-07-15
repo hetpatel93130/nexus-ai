@@ -22,18 +22,24 @@ function ComposerActions({
         <div
             role="group"
             aria-label="Composer actions"
+            aria-disabled={disabled}
             className="
-        flex
+    flex
 
-        shrink-0
+    shrink-0
 
-        items-end
+    items-center
 
-        gap-2 lg:gap-3
-        sm:gap-2.5
+    self-end
 
-        self-end
-    "
+    gap-2.5
+
+    sm:gap-3
+
+    lg:gap-3.5
+
+    [transform:translateZ(0)]
+"
         >
             <AttachmentButton
                 disabled={disabled}
@@ -53,5 +59,7 @@ export default memo(
     ComposerActions,
     (prev, next) =>
         prev.disabled === next.disabled &&
-        prev.canSend === next.canSend
+        prev.canSend === next.canSend &&
+        prev.onSend === next.onSend &&
+        prev.onFilesSelected === next.onFilesSelected
 );

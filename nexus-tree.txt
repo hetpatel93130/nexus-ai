@@ -1,472 +1,477 @@
 .
-./.DS_Store
-./.env
-./.env.local
-./.git
-./.gitignore
-./.next
-./AGENTS.md
-./CLAUDE.md
-./README.md
-./app
-./app/api
-./app/api/auth
-./app/api/auth/[...nextauth]
-./app/api/auth/[...nextauth]/route.ts
-./app/api/chat
-./app/api/chat/route.ts
-./app/api/conversations
-./app/api/conversations/route.ts
-./app/api/image
-./app/api/image/route.ts
-./app/chat
-./app/chat/page.tsx
-./app/favicon.ico
-./app/globals.css
-./app/layout.tsx
-./app/page.tsx
-./components
-./components/branding
-./components/branding/Greeting.tsx
-./components/branding/LogoFormation.tsx
-./components/branding/VersionBadge.tsx
-./components/branding/index.ts
-./components/chat
-./components/chat/AttachmentButton.tsx
-./components/chat/AttachmentPreview.tsx
-./components/chat/AutoResizeTextarea.tsx
-./components/chat/ChatBackground.tsx
-./components/chat/ChatComposer.tsx
-./components/chat/ChatContainer.tsx
-./components/chat/ChatEmptyState.tsx
-./components/chat/ChatHeader.tsx
-./components/chat/ChatInput.tsx
-./components/chat/CodeBlock.tsx
-./components/chat/ConversationItem.tsx
-./components/chat/ConversationList.tsx
-./components/chat/ConversationMenu.tsx
-./components/chat/CopyButton.tsx
-./components/chat/DragDropOverlay.tsx
-./components/chat/MarkdownRenderer.tsx
-./components/chat/MessageBubble.tsx
-./components/chat/SendButton.tsx
-./components/chat/Sidebar.tsx
-./components/chat/SidebarFooter.tsx
-./components/chat/SidebarHeader.tsx
-./components/chat/VoiceButton.tsx
-./components/chat/composer
-./components/chat/composer/AnimatedPlaceholder.tsx
-./components/chat/composer/Composer.tsx
-./components/chat/composer/ComposerActions.tsx
-./components/chat/composer/ComposerAttachments.tsx
-./components/chat/composer/ComposerDropZone.tsx
-./components/chat/composer/ComposerInput.tsx
-./components/chat/composer/index.ts
-./components/chat/composer/mobile
-./components/chat/composer/mobile/MobileComposer.tsx
-./components/chat/composer/mobile/MobileComposerActions.tsx
-./components/chat/composer/mobile/MobileComposerInput.tsx
-./components/chat/composer/mobile/MobileComposerShell.tsx
-./components/chat/layout
-./components/chat/layout/DesktopLayout.tsx
-./components/chat/layout/Layout.tsx
-./components/chat/layout/MobileLayout.tsx
-./components/chat/message
-./components/chat/message/PremiumMessageActions.tsx
-./components/chat/message/PremiumMessageToolbar.tsx
-./components/chat/message/index.ts
-./components/chat/messages
-./components/chat/messages/MessageList.tsx
-./components/chat/messages/StreamingCursor.tsx
-./components/chat/mobile
-./components/chat/mobile/MobileSidebar.tsx
-./components/chat/routing
-./components/chat/routing/RoutingDetails.tsx
-./components/chat/routing/RoutingPill.tsx
-./components/chat/search
-./components/chat/search/SearchPalette.tsx
-./components/chat/sidebar
-./components/chat/sidebar/FloatingSidebarTrigger.tsx
-./components/chat/sidebar/mobile
-./components/chat/sidebar/mobile/MobileConversationActions.tsx
-./components/chat/sidebar/mobile/MobileConversationCard.tsx
-./components/chat/sidebar/mobile/MobileConversationContent.tsx
-./components/chat/sidebar/mobile/MobileConversationItem.tsx
-./components/chat/workspace
-./components/chat/workspace/ActionCard.tsx
-./components/chat/workspace/ContinueCard.tsx
-./components/chat/workspace/DesktopWorkspace.tsx
-./components/chat/workspace/EmptyWorkspace.tsx
-./components/chat/workspace/Greeting.tsx
-./components/chat/workspace/MobileWorkspace.tsx
-./components/chat/workspace/WorkflowGrid.tsx
-./components/chat/workspace/WorkspaceHero.tsx
-./components/chat/workspace/WorkspaceHome.tsx
-./components/icons
-./components/icons/NexusLogo.tsx
-./components/icons/index.ts
-./components/landing
-./components/landing/AiOrb.tsx
-./components/landing/BackgroundEffects.tsx
-./components/landing/CapabilityShowcase.tsx
-./components/landing/ExperiencePreview.tsx
-./components/landing/ExperienceShowcase.tsx
-./components/landing/ExperienceTabs.tsx
-./components/landing/FeatureCard.tsx
-./components/landing/FeatureGrid.tsx
-./components/landing/Footer.tsx
-./components/landing/Founder.tsx
-./components/landing/Hero.tsx
-./components/landing/Navbar.tsx
-./components/landing/Stats.tsx
-./components/landing/experience
-./components/landing/experience/BuildPreview.tsx
-./components/landing/experience/ConnectPreview.tsx
-./components/landing/experience/CreatePreview.tsx
-./components/landing/experience/DiscoverPreview.tsx
-./components/landing/experience/ThinkPreview.tsx
-./components/landing/experience/index.ts
-./components/landing/index.ts
-./components/messages
-./components/messages/ThinkingBubble.tsx
-./components/providers
-./components/providers/AppProviders.tsx
-./components/providers/ChatSessionProvider.tsx
-./components/settings
-./components/settings/AboutModal.tsx
-./components/settings/AccountModal.tsx
-./components/settings/SettingsCard.tsx
-./components/settings/SettingsModal.tsx
-./components/settings/index.ts
-./components/shared
-./components/shared/BrandBackground.tsx
-./components/shared/EmptyState.tsx
-./components/shared/LoadingLogo.tsx
-./components/shared/ThinkingAnimation.tsx
-./components/shared/index.ts
-./components/sidebar
-./components/sidebar/premium
-./components/sidebar/premium/PremiumConversationActions.tsx
-./components/sidebar/premium/PremiumConversationCard.tsx
-./components/sidebar/premium/PremiumConversationContent.tsx
-./components/sidebar/premium/PremiumConversationItem.tsx
-./components/sidebar/premium/PremiumConversationList.tsx
-./components/sidebar/premium/PremiumConversationMenu.tsx
-./components/sidebar/premium/PremiumConversationMenuController.tsx
-./components/sidebar/premium/PremiumDeleteDialog.tsx
-./components/sidebar/premium/PremiumEmptyState.tsx
-./components/sidebar/premium/PremiumSidebarSection.tsx
-./components/sidebar/premium/index.ts
-./components/ui
-./components/ui/AmbientGlow.tsx
-./components/ui/AnimatedSection.tsx
-./components/ui/Badge.tsx
-./components/ui/BrowserWindow.tsx
-./components/ui/Button.tsx
-./components/ui/Card.tsx
-./components/ui/Container.tsx
-./components/ui/Divider.tsx
-./components/ui/Glass.tsx
-./components/ui/GlassPanel.tsx
-./components/ui/GlowBorder.tsx
-./components/ui/Heading.tsx
-./components/ui/PremiumButton.tsx
-./components/ui/PremiumCard.tsx
-./components/ui/PremiumInput.tsx
-./components/ui/PromptBubble.tsx
-./components/ui/ResponseBubble.tsx
-./components/ui/Section.tsx
-./components/ui/SectionTitle.tsx
-./components/ui/StreamingText.tsx
-./components/ui/Surface.tsx
-./components/ui/index.ts
-./components/workspace
-./components/workspace/background
-./components/workspace/background/AmbientLights.tsx
-./components/workspace/background/AuroraBackground.tsx
-./components/workspace/canvas
-./components/workspace/canvas/WorkspaceCanvas.tsx
-./components/workspace/composer
-./components/workspace/composer/ComposerDock.tsx
-./components/workspace/header
-./components/workspace/header/WorkspaceHeader.tsx
-./components/workspace/header/WorkspaceIdentity.tsx
-./components/workspace/hooks
-./components/workspace/layers
-./components/workspace/layers/ConversationLayer.tsx
-./components/workspace/layers/SuggestionsLayer.tsx
-./components/workspace/types
-./components/workspace/types/workspace.ts
-./components/workspace/utils
-./components/workspace/utils/workspace.ts
-./docs
-./docs/ARCHITECTURE.md
-./docs/CHANGELOG.md
-./docs/DESIGN_SYSTEM.md
-./docs/DEVELOPMENT.md
-./docs/PRODUCT.md
-./docs/ROADMAP.md
-./eslint.config.mjs
-./hooks
-./hooks/GlobalDropOverlay.tsx
-./hooks/useChat.ts
-./hooks/useChatScroll.ts
-./hooks/useChatSessionContext.ts
-./hooks/useChatSessions.ts
-./hooks/useClipboardFiles.ts
-./hooks/useComposerFocus.tsx
-./hooks/useFileDrop.old
-./hooks/useFloatingMenu.ts
-./hooks/useGlobalFileDrop.ts
-./hooks/useIsMobile.ts
-./hooks/useWorkspaceActions.ts
-./lib
-./lib/ai
-./lib/ai/attachments
-./lib/ai/attachments/AttachmentMapper.ts
-./lib/ai/bootstrap.ts
-./lib/ai/capabilities
-./lib/ai/capabilities/CapabilityExecutor.ts
-./lib/ai/capabilities/CapabilityRouter.ts
-./lib/ai/capabilities/executors
-./lib/ai/capabilities/executors/DocumentAnalysisExecutor.ts
-./lib/ai/capabilities/executors/DocumentGenerationExecutor.ts
-./lib/ai/capabilities/executors/ImageGenerationExecutor.ts
-./lib/ai/capabilities/executors/TextExecutor.ts
-./lib/ai/capabilities/executors/VisionExecutor.ts
-./lib/ai/capabilities/types
-./lib/ai/capabilities/types/CapabilityTask.ts
-./lib/ai/conversation
-./lib/ai/conversation.ts
-./lib/ai/conversation/ResponseStyle.ts
-./lib/ai/conversation/ResponseStyleResolver.ts
-./lib/ai/documents
-./lib/ai/documents/DocumentParser.ts
-./lib/ai/documents/DocumentPromptBuilder.ts
-./lib/ai/documents/chunking
-./lib/ai/documents/chunking/ChunkEngine.ts
-./lib/ai/documents/index.ts
-./lib/ai/documents/parsers
-./lib/ai/documents/parsers/BaseParser.ts
-./lib/ai/documents/parsers/CsvParser.ts
-./lib/ai/documents/parsers/DocxParser.ts
-./lib/ai/documents/parsers/MarkdownParser.ts
-./lib/ai/documents/parsers/PdfParser.ts
-./lib/ai/documents/parsers/TextParser.ts
-./lib/ai/documents/parsers/XlsxParser.ts
-./lib/ai/documents/types
-./lib/ai/documents/types/Document.ts
-./lib/ai/documents/types/DocumentChunk.ts
-./lib/ai/documents/types/DocumentInput.ts
-./lib/ai/documents/types/DocumentType.ts
-./lib/ai/image
-./lib/ai/image 2
-./lib/ai/image/ImageManager.ts
-./lib/ai/image/types.ts
-./lib/ai/index.ts
-./lib/ai/manager.ts
-./lib/ai/models
-./lib/ai/models/gemini.ts
-./lib/ai/models/groq.ts
-./lib/ai/orchestrator
-./lib/ai/orchestrator/AIOrchestrator.ts
-./lib/ai/orchestrator/catalog
-./lib/ai/orchestrator/catalog/ModelCatalog.ts
-./lib/ai/orchestrator/catalog/models
-./lib/ai/orchestrator/catalog/models/anthropic.ts
-./lib/ai/orchestrator/catalog/models/gemini.ts
-./lib/ai/orchestrator/catalog/models/groq.ts
-./lib/ai/orchestrator/catalog/models/ollama.ts
-./lib/ai/orchestrator/catalog/models/openai.ts
-./lib/ai/orchestrator/catalog/models/openrouter
-./lib/ai/orchestrator/catalog/models/openrouter/chat.ts
-./lib/ai/orchestrator/catalog/models/openrouter/claude.ts
-./lib/ai/orchestrator/catalog/models/openrouter/deepseek.ts
-./lib/ai/orchestrator/catalog/models/openrouter/gemini.ts
-./lib/ai/orchestrator/catalog/models/openrouter/gemma.ts
-./lib/ai/orchestrator/catalog/models/openrouter/glm.ts
-./lib/ai/orchestrator/catalog/models/openrouter/groq.ts
-./lib/ai/orchestrator/catalog/models/openrouter/index.ts
-./lib/ai/orchestrator/catalog/models/openrouter/kimi.ts
-./lib/ai/orchestrator/catalog/models/openrouter/llama.ts
-./lib/ai/orchestrator/catalog/models/openrouter/mistral.ts
-./lib/ai/orchestrator/catalog/models/openrouter/openai.ts
-./lib/ai/orchestrator/catalog/models/openrouter/phi.ts
-./lib/ai/orchestrator/catalog/models/openrouter/qwen-vl.ts
-./lib/ai/orchestrator/catalog/models/openrouter/qwen.ts
-./lib/ai/orchestrator/catalog/providers
-./lib/ai/orchestrator/catalog/providers/anthropic.ts
-./lib/ai/orchestrator/catalog/providers/google.ts
-./lib/ai/orchestrator/catalog/providers/groq.ts
-./lib/ai/orchestrator/catalog/providers/index.ts
-./lib/ai/orchestrator/catalog/providers/ollama.ts
-./lib/ai/orchestrator/catalog/providers/openai.ts
-./lib/ai/orchestrator/catalog/providers/openrouter.ts
-./lib/ai/orchestrator/decision
-./lib/ai/orchestrator/decision/DecisionEngine.ts
-./lib/ai/orchestrator/decision/DecisionResult.ts
-./lib/ai/orchestrator/decision/DecisionTrace.ts
-./lib/ai/orchestrator/engines
-./lib/ai/orchestrator/engines/BenchmarkEngine.ts
-./lib/ai/orchestrator/engines/CircuitBreaker.ts
-./lib/ai/orchestrator/engines/ContextFilter.ts
-./lib/ai/orchestrator/engines/HealthEngine.ts
-./lib/ai/orchestrator/engines/HealthMonitor.ts
-./lib/ai/orchestrator/engines/MetricsEngine.ts
-./lib/ai/orchestrator/engines/RetryEngine.ts
-./lib/ai/orchestrator/engines/RetryManager.ts
-./lib/ai/orchestrator/engines/RuntimeStatisticsEngine.ts
-./lib/ai/orchestrator/engines/SelectionEngine.ts
-./lib/ai/orchestrator/engines/StreamingEngine.ts
-./lib/ai/orchestrator/engines/TaskAnalyzer.ts
-./lib/ai/orchestrator/factory
-./lib/ai/orchestrator/factory/ModelFactory.ts
-./lib/ai/orchestrator/factory/OpenRouterModelFactory.ts
-./lib/ai/orchestrator/memory
-./lib/ai/orchestrator/memory/ProviderState.ts
-./lib/ai/orchestrator/policy
-./lib/ai/orchestrator/policy/PolicyEngine.ts
-./lib/ai/orchestrator/policy/RoutingPolicy.ts
-./lib/ai/orchestrator/registry
-./lib/ai/orchestrator/registry/CapabilityRegistry.ts
-./lib/ai/orchestrator/registry/ModelRegistry.ts
-./lib/ai/orchestrator/registry/ProviderRegistry.ts
-./lib/ai/orchestrator/routing
-./lib/ai/orchestrator/routing/AIRouter.ts
-./lib/ai/orchestrator/runtime
-./lib/ai/orchestrator/runtime/ErrorClassifier.ts
-./lib/ai/orchestrator/runtime/ProviderResolver.ts
-./lib/ai/orchestrator/runtime/SwitchModelError.ts
-./lib/ai/orchestrator/runtime/errors
-./lib/ai/orchestrator/runtime/errors/ModelUnavailableError.ts
-./lib/ai/orchestrator/scheduler
-./lib/ai/orchestrator/scheduler/ProviderScheduler.ts
-./lib/ai/orchestrator/scoring
-./lib/ai/orchestrator/scoring/BaseScorePlugin.ts
-./lib/ai/orchestrator/scoring/ScoreBreakdown.ts
-./lib/ai/orchestrator/scoring/ScoreEngine.ts
-./lib/ai/orchestrator/scoring/ScorePlugin.ts
-./lib/ai/orchestrator/scoring/ScoreResult.ts
-./lib/ai/orchestrator/scoring/ScoreWeights.ts
-./lib/ai/orchestrator/scoring/ScoringContext.ts
-./lib/ai/orchestrator/scoring/ScoringContextFactory.ts
-./lib/ai/orchestrator/scoring/calculators
-./lib/ai/orchestrator/scoring/calculators/CapabilityScore.ts
-./lib/ai/orchestrator/scoring/calculators/CostScore.ts
-./lib/ai/orchestrator/scoring/calculators/HealthScore.ts
-./lib/ai/orchestrator/scoring/calculators/LatencyScore.ts
-./lib/ai/orchestrator/scoring/calculators/PreferenceScore.ts
-./lib/ai/orchestrator/scoring/calculators/QualityScore.ts
-./lib/ai/orchestrator/types
-./lib/ai/orchestrator/types/Capability.ts
-./lib/ai/orchestrator/types/ModelNode.ts
-./lib/ai/orchestrator/types/Provider.ts
-./lib/ai/orchestrator/types/ProviderHealth.ts
-./lib/ai/orchestrator/types/ProviderMetadata.ts
-./lib/ai/orchestrator/types/ProviderNode.ts
-./lib/ai/orchestrator/types/RequestMetrics.ts
-./lib/ai/orchestrator/types/Task.ts
-./lib/ai/prompts
-./lib/ai/prompts/capabilities.ts
-./lib/ai/prompts/coding.ts
-./lib/ai/prompts/conversation.ts
-./lib/ai/prompts/creativity.ts
-./lib/ai/prompts/formatting.ts
-./lib/ai/prompts/identity.ts
-./lib/ai/prompts/planner.ts
-./lib/ai/prompts/reasoning.ts
-./lib/ai/prompts/safety.ts
-./lib/ai/prompts/system.ts
-./lib/ai/provider.ts
-./lib/ai/providers
-./lib/ai/providers/anthropic.ts
-./lib/ai/providers/base
-./lib/ai/providers/base/BaseOpenAICompatibleProvider.ts
-./lib/ai/providers/base/MessageBuilder.ts
-./lib/ai/providers/gemini.ts
-./lib/ai/providers/groq.ts
-./lib/ai/providers/image
-./lib/ai/providers/image/BaseImageProvider.ts
-./lib/ai/providers/image/OpenAIImageProvider.ts
-./lib/ai/providers/openai.ts
-./lib/ai/providers/openrouter.ts
-./lib/ai/providers/together.ts
-./lib/ai/runtime
-./lib/ai/runtime/RoutingInspector.ts
-./lib/ai/stream.ts
-./lib/ai/types
-./lib/ai/types.ts
-./lib/ai/types/TaskType.ts
-./lib/auth
-./lib/auth/options.ts
-./lib/chat
-./lib/chat.ts
-./lib/chat/ConversationTitle.ts
-./lib/chat/response
-./lib/chat/response/MarkdownNormalizer.ts
-./lib/chat/response/MathNormalizer.ts
-./lib/chat/response/ResponseNormalizer.ts
-./lib/chat/response/TypographyNormalizer.ts
-./lib/chat/service.ts
-./lib/chat/session
-./lib/chat/session/DatabaseSessionRepository.ts
-./lib/chat/session/LocalSessionRepository.ts
-./lib/chat/session/SessionRepository.ts
-./lib/chatStorage.ts
-./lib/cn.ts
-./lib/design
-./lib/design/colors.ts
-./lib/design/glass.ts
-./lib/design/gradients.ts
-./lib/design/index.ts
-./lib/design/mobile
-./lib/design/mobile/tokens.ts
-./lib/design/motion.ts
-./lib/design/radius.ts
-./lib/design/shadows.ts
-./lib/design/typography.ts
-./lib/memory
-./lib/memory/MemoryEngine.ts
-./lib/prisma.ts
-./lib/server
-./lib/server/auth.ts
-./lib/storage.ts
-./next-env.d.ts
-./next.config.ts
-./nexus-ai.tar
-./nexus-ai@0.1.0
-./nexus-files.txt
-./nexus-structure.txt
-./nexus-tree.txt
-./node_modules
-./package-lock.json
-./package.json
-./postcss.config.js
-./prisma
-./prisma.config.ts
-./prisma/migrations
-./prisma/migrations/20260710164125_init
-./prisma/migrations/20260710164125_init/migration.sql
-./prisma/migrations/20260710165958_conversation_json
-./prisma/migrations/20260710165958_conversation_json/migration.sql
-./prisma/migrations/migration_lock.toml
-./prisma/schema.prisma
-./public
-./public/.DS_Store
-./public/file.svg
-./public/globe.svg
-./public/next.svg
-./public/nexus-logo.png
-./public/nexus-mark-light.png
-./public/nexus-mark.png
-./public/vercel.svg
-./public/window.svg
-./styles
-./styles/design-system.ts
-./tailwind.config.js
-./tsconfig.json
-./tsconfig.tsbuildinfo
-./types
-./types/chat.ts
-./types/chatMode.ts
-./types/chatSession.ts
+├── .env
+├── .env.local
+├── .gitignore
+├── AGENTS.md
+├── CLAUDE.md
+├── README.md
+├── app
+│   ├── api
+│   │   ├── auth
+│   │   │   └── [...nextauth]
+│   │   │       └── route.ts
+│   │   ├── chat
+│   │   │   └── route.ts
+│   │   ├── conversations
+│   │   │   └── route.ts
+│   │   └── image
+│   │       └── route.ts
+│   ├── chat
+│   │   └── page.tsx
+│   ├── favicon.ico
+│   ├── globals.css
+│   ├── layout.tsx
+│   └── page.tsx
+├── components
+│   ├── branding
+│   │   ├── Greeting.tsx
+│   │   ├── LogoFormation.tsx
+│   │   ├── VersionBadge.tsx
+│   │   └── index.ts
+│   ├── chat
+│   │   ├── AttachmentButton.tsx
+│   │   ├── AttachmentPreview.tsx
+│   │   ├── AutoResizeTextarea.tsx
+│   │   ├── ChatBackground.tsx
+│   │   ├── ChatComposer.tsx
+│   │   ├── ChatContainer.tsx
+│   │   ├── ChatEmptyState.tsx
+│   │   ├── ChatHeader.tsx
+│   │   ├── ChatInput.tsx
+│   │   ├── CodeBlock.tsx
+│   │   ├── ConversationItem.tsx
+│   │   ├── ConversationList.tsx
+│   │   ├── ConversationMenu.tsx
+│   │   ├── CopyButton.tsx
+│   │   ├── DragDropOverlay.tsx
+│   │   ├── MarkdownRenderer.tsx
+│   │   ├── MessageBubble.tsx
+│   │   ├── SendButton.tsx
+│   │   ├── Sidebar.tsx
+│   │   ├── SidebarFooter.tsx
+│   │   ├── SidebarHeader.tsx
+│   │   ├── VoiceButton.tsx
+│   │   ├── composer
+│   │   │   ├── AnimatedPlaceholder.tsx
+│   │   │   ├── Composer.tsx
+│   │   │   ├── ComposerActions.tsx
+│   │   │   ├── ComposerAttachments.tsx
+│   │   │   ├── ComposerDropZone.tsx
+│   │   │   ├── ComposerInput.tsx
+│   │   │   ├── index.ts
+│   │   │   └── mobile
+│   │   │       ├── MobileComposer.tsx
+│   │   │       ├── MobileComposerActions.tsx
+│   │   │       ├── MobileComposerInput.tsx
+│   │   │       └── MobileComposerShell.tsx
+│   │   ├── layout
+│   │   │   ├── DesktopLayout.tsx
+│   │   │   ├── Layout.tsx
+│   │   │   └── MobileLayout.tsx
+│   │   ├── message
+│   │   │   ├── PremiumMessageActions.tsx
+│   │   │   ├── PremiumMessageToolbar.tsx
+│   │   │   └── index.ts
+│   │   ├── messages
+│   │   │   ├── MessageList.tsx
+│   │   │   ├── StreamingCursor.tsx
+│   │   │   └── mobile
+│   │   │       ├── MobileBlockquote.tsx
+│   │   │       ├── MobileCodeBlock.tsx
+│   │   │       ├── MobileInlineCode.tsx
+│   │   │       ├── MobileMarkdownComponents.tsx
+│   │   │       ├── MobileMarkdownRenderer.tsx
+│   │   │       └── MobileTable.tsx
+│   │   ├── mobile
+│   │   │   └── MobileSidebar.tsx
+│   │   ├── routing
+│   │   │   ├── RoutingDetails.tsx
+│   │   │   └── RoutingPill.tsx
+│   │   ├── search
+│   │   │   └── SearchPalette.tsx
+│   │   ├── sidebar
+│   │   │   ├── FloatingSidebarTrigger.tsx
+│   │   │   └── mobile
+│   │   │       ├── MobileConversationActions.tsx
+│   │   │       ├── MobileConversationCard.tsx
+│   │   │       ├── MobileConversationContent.tsx
+│   │   │       └── MobileConversationItem.tsx
+│   │   └── workspace
+│   │       ├── ActionCard.tsx
+│   │       ├── ContinueCard.tsx
+│   │       ├── DesktopWorkspace.tsx
+│   │       ├── EmptyWorkspace.tsx
+│   │       ├── Greeting.tsx
+│   │       ├── MobileWorkspace.tsx
+│   │       ├── WorkflowGrid.tsx
+│   │       ├── WorkspaceHero.tsx
+│   │       └── WorkspaceHome.tsx
+│   ├── icons
+│   │   ├── NexusLogo.tsx
+│   │   └── index.ts
+│   ├── landing
+│   │   ├── AiOrb.tsx
+│   │   ├── BackgroundEffects.tsx
+│   │   ├── CapabilityShowcase.tsx
+│   │   ├── ExperiencePreview.tsx
+│   │   ├── ExperienceShowcase.tsx
+│   │   ├── ExperienceTabs.tsx
+│   │   ├── FeatureCard.tsx
+│   │   ├── FeatureGrid.tsx
+│   │   ├── Footer.tsx
+│   │   ├── Founder.tsx
+│   │   ├── Hero.tsx
+│   │   ├── Navbar.tsx
+│   │   ├── Stats.tsx
+│   │   ├── experience
+│   │   │   ├── BuildPreview.tsx
+│   │   │   ├── ConnectPreview.tsx
+│   │   │   ├── CreatePreview.tsx
+│   │   │   ├── DiscoverPreview.tsx
+│   │   │   ├── ThinkPreview.tsx
+│   │   │   └── index.ts
+│   │   └── index.ts
+│   ├── messages
+│   │   └── ThinkingBubble.tsx
+│   ├── providers
+│   │   ├── AppProviders.tsx
+│   │   └── ChatSessionProvider.tsx
+│   ├── settings
+│   │   ├── AboutModal.tsx
+│   │   ├── AccountModal.tsx
+│   │   ├── SettingsCard.tsx
+│   │   ├── SettingsModal.tsx
+│   │   └── index.ts
+│   ├── shared
+│   │   ├── BrandBackground.tsx
+│   │   ├── EmptyState.tsx
+│   │   ├── LoadingLogo.tsx
+│   │   ├── ThinkingAnimation.tsx
+│   │   └── index.ts
+│   ├── sidebar
+│   │   └── premium
+│   │       ├── PremiumConversationActions.tsx
+│   │       ├── PremiumConversationCard.tsx
+│   │       ├── PremiumConversationContent.tsx
+│   │       ├── PremiumConversationItem.tsx
+│   │       ├── PremiumConversationList.tsx
+│   │       ├── PremiumConversationMenu.tsx
+│   │       ├── PremiumConversationMenuController.tsx
+│   │       ├── PremiumDeleteDialog.tsx
+│   │       ├── PremiumEmptyState.tsx
+│   │       ├── PremiumSidebarSection.tsx
+│   │       └── index.ts
+│   ├── ui
+│   │   ├── AmbientGlow.tsx
+│   │   ├── AnimatedSection.tsx
+│   │   ├── Badge.tsx
+│   │   ├── BrowserWindow.tsx
+│   │   ├── Button.tsx
+│   │   ├── Card.tsx
+│   │   ├── Container.tsx
+│   │   ├── Divider.tsx
+│   │   ├── Glass.tsx
+│   │   ├── GlassPanel.tsx
+│   │   ├── GlowBorder.tsx
+│   │   ├── Heading.tsx
+│   │   ├── PremiumButton.tsx
+│   │   ├── PremiumCard.tsx
+│   │   ├── PremiumInput.tsx
+│   │   ├── PromptBubble.tsx
+│   │   ├── ResponseBubble.tsx
+│   │   ├── Section.tsx
+│   │   ├── SectionTitle.tsx
+│   │   ├── StreamingText.tsx
+│   │   ├── Surface.tsx
+│   │   └── index.ts
+│   └── workspace
+│       ├── background
+│       │   ├── AmbientLights.tsx
+│       │   └── AuroraBackground.tsx
+│       ├── canvas
+│       │   └── WorkspaceCanvas.tsx
+│       ├── composer
+│       │   └── ComposerDock.tsx
+│       ├── header
+│       │   ├── WorkspaceHeader.tsx
+│       │   └── WorkspaceIdentity.tsx
+│       ├── hooks
+│       ├── layers
+│       │   ├── ConversationLayer.tsx
+│       │   └── SuggestionsLayer.tsx
+│       ├── types
+│       │   └── workspace.ts
+│       └── utils
+│           └── workspace.ts
+├── docs
+│   ├── ARCHITECTURE.md
+│   ├── CHANGELOG.md
+│   ├── DESIGN_SYSTEM.md
+│   ├── DEVELOPMENT.md
+│   ├── PRODUCT.md
+│   └── ROADMAP.md
+├── eslint.config.mjs
+├── hooks
+│   ├── GlobalDropOverlay.tsx
+│   ├── useChat.ts
+│   ├── useChatScroll.ts
+│   ├── useChatSessionContext.ts
+│   ├── useChatSessions.ts
+│   ├── useClipboardFiles.ts
+│   ├── useComposerFocus.tsx
+│   ├── useFileDrop.old
+│   ├── useFloatingMenu.ts
+│   ├── useGlobalFileDrop.ts
+│   ├── useIsMobile.ts
+│   └── useWorkspaceActions.ts
+├── lib
+│   ├── ai
+│   │   ├── attachments
+│   │   │   └── AttachmentMapper.ts
+│   │   ├── bootstrap.ts
+│   │   ├── capabilities
+│   │   │   ├── CapabilityExecutor.ts
+│   │   │   ├── CapabilityRouter.ts
+│   │   │   ├── executors
+│   │   │   │   ├── DocumentAnalysisExecutor.ts
+│   │   │   │   ├── DocumentGenerationExecutor.ts
+│   │   │   │   ├── ImageGenerationExecutor.ts
+│   │   │   │   ├── TextExecutor.ts
+│   │   │   │   └── VisionExecutor.ts
+│   │   │   └── types
+│   │   │       └── CapabilityTask.ts
+│   │   ├── conversation
+│   │   │   ├── ResponseStyle.ts
+│   │   │   └── ResponseStyleResolver.ts
+│   │   ├── conversation.ts
+│   │   ├── documents
+│   │   │   ├── DocumentParser.ts
+│   │   │   ├── DocumentPromptBuilder.ts
+│   │   │   ├── chunking
+│   │   │   │   └── ChunkEngine.ts
+│   │   │   ├── index.ts
+│   │   │   ├── parsers
+│   │   │   │   ├── BaseParser.ts
+│   │   │   │   ├── CsvParser.ts
+│   │   │   │   ├── DocxParser.ts
+│   │   │   │   ├── MarkdownParser.ts
+│   │   │   │   ├── PdfParser.ts
+│   │   │   │   ├── TextParser.ts
+│   │   │   │   └── XlsxParser.ts
+│   │   │   └── types
+│   │   │       ├── Document.ts
+│   │   │       ├── DocumentChunk.ts
+│   │   │       ├── DocumentInput.ts
+│   │   │       └── DocumentType.ts
+│   │   ├── image
+│   │   │   ├── ImageManager.ts
+│   │   │   └── types.ts
+│   │   ├── image 2
+│   │   ├── index.ts
+│   │   ├── manager.ts
+│   │   ├── models
+│   │   │   ├── gemini.ts
+│   │   │   └── groq.ts
+│   │   ├── orchestrator
+│   │   │   ├── AIOrchestrator.ts
+│   │   │   ├── catalog
+│   │   │   │   ├── ModelCatalog.ts
+│   │   │   │   ├── models
+│   │   │   │   │   ├── anthropic.ts
+│   │   │   │   │   ├── gemini.ts
+│   │   │   │   │   ├── groq.ts
+│   │   │   │   │   ├── ollama.ts
+│   │   │   │   │   ├── openai.ts
+│   │   │   │   │   └── openrouter
+│   │   │   │   │       ├── chat.ts
+│   │   │   │   │       ├── claude.ts
+│   │   │   │   │       ├── deepseek.ts
+│   │   │   │   │       ├── gemini.ts
+│   │   │   │   │       ├── gemma.ts
+│   │   │   │   │       ├── glm.ts
+│   │   │   │   │       ├── groq.ts
+│   │   │   │   │       ├── index.ts
+│   │   │   │   │       ├── kimi.ts
+│   │   │   │   │       ├── llama.ts
+│   │   │   │   │       ├── mistral.ts
+│   │   │   │   │       ├── openai.ts
+│   │   │   │   │       ├── phi.ts
+│   │   │   │   │       ├── qwen-vl.ts
+│   │   │   │   │       └── qwen.ts
+│   │   │   │   └── providers
+│   │   │   │       ├── anthropic.ts
+│   │   │   │       ├── google.ts
+│   │   │   │       ├── groq.ts
+│   │   │   │       ├── index.ts
+│   │   │   │       ├── ollama.ts
+│   │   │   │       ├── openai.ts
+│   │   │   │       └── openrouter.ts
+│   │   │   ├── decision
+│   │   │   │   ├── DecisionEngine.ts
+│   │   │   │   ├── DecisionResult.ts
+│   │   │   │   └── DecisionTrace.ts
+│   │   │   ├── engines
+│   │   │   │   ├── BenchmarkEngine.ts
+│   │   │   │   ├── CircuitBreaker.ts
+│   │   │   │   ├── ContextFilter.ts
+│   │   │   │   ├── HealthEngine.ts
+│   │   │   │   ├── HealthMonitor.ts
+│   │   │   │   ├── MetricsEngine.ts
+│   │   │   │   ├── RetryEngine.ts
+│   │   │   │   ├── RetryManager.ts
+│   │   │   │   ├── RuntimeStatisticsEngine.ts
+│   │   │   │   ├── SelectionEngine.ts
+│   │   │   │   ├── StreamingEngine.ts
+│   │   │   │   └── TaskAnalyzer.ts
+│   │   │   ├── factory
+│   │   │   │   ├── ModelFactory.ts
+│   │   │   │   └── OpenRouterModelFactory.ts
+│   │   │   ├── memory
+│   │   │   │   └── ProviderState.ts
+│   │   │   ├── policy
+│   │   │   │   ├── PolicyEngine.ts
+│   │   │   │   └── RoutingPolicy.ts
+│   │   │   ├── registry
+│   │   │   │   ├── CapabilityRegistry.ts
+│   │   │   │   ├── ModelRegistry.ts
+│   │   │   │   └── ProviderRegistry.ts
+│   │   │   ├── routing
+│   │   │   │   └── AIRouter.ts
+│   │   │   ├── runtime
+│   │   │   │   ├── ErrorClassifier.ts
+│   │   │   │   ├── ProviderResolver.ts
+│   │   │   │   ├── SwitchModelError.ts
+│   │   │   │   └── errors
+│   │   │   │       └── ModelUnavailableError.ts
+│   │   │   ├── scheduler
+│   │   │   │   └── ProviderScheduler.ts
+│   │   │   ├── scoring
+│   │   │   │   ├── BaseScorePlugin.ts
+│   │   │   │   ├── ScoreBreakdown.ts
+│   │   │   │   ├── ScoreEngine.ts
+│   │   │   │   ├── ScorePlugin.ts
+│   │   │   │   ├── ScoreResult.ts
+│   │   │   │   ├── ScoreWeights.ts
+│   │   │   │   ├── ScoringContext.ts
+│   │   │   │   ├── ScoringContextFactory.ts
+│   │   │   │   └── calculators
+│   │   │   │       ├── CapabilityScore.ts
+│   │   │   │       ├── CostScore.ts
+│   │   │   │       ├── HealthScore.ts
+│   │   │   │       ├── LatencyScore.ts
+│   │   │   │       ├── PreferenceScore.ts
+│   │   │   │       └── QualityScore.ts
+│   │   │   └── types
+│   │   │       ├── Capability.ts
+│   │   │       ├── ModelNode.ts
+│   │   │       ├── Provider.ts
+│   │   │       ├── ProviderHealth.ts
+│   │   │       ├── ProviderMetadata.ts
+│   │   │       ├── ProviderNode.ts
+│   │   │       ├── RequestMetrics.ts
+│   │   │       └── Task.ts
+│   │   ├── prompts
+│   │   │   ├── capabilities.ts
+│   │   │   ├── coding.ts
+│   │   │   ├── conversation.ts
+│   │   │   ├── creativity.ts
+│   │   │   ├── formatting.ts
+│   │   │   ├── identity.ts
+│   │   │   ├── planner.ts
+│   │   │   ├── reasoning.ts
+│   │   │   ├── safety.ts
+│   │   │   └── system.ts
+│   │   ├── provider.ts
+│   │   ├── providers
+│   │   │   ├── anthropic.ts
+│   │   │   ├── base
+│   │   │   │   ├── BaseOpenAICompatibleProvider.ts
+│   │   │   │   └── MessageBuilder.ts
+│   │   │   ├── gemini.ts
+│   │   │   ├── groq.ts
+│   │   │   ├── image
+│   │   │   │   ├── BaseImageProvider.ts
+│   │   │   │   └── OpenAIImageProvider.ts
+│   │   │   ├── openai.ts
+│   │   │   ├── openrouter.ts
+│   │   │   └── together.ts
+│   │   ├── runtime
+│   │   │   └── RoutingInspector.ts
+│   │   ├── stream.ts
+│   │   ├── types
+│   │   │   └── TaskType.ts
+│   │   └── types.ts
+│   ├── auth
+│   │   └── options.ts
+│   ├── chat
+│   │   ├── ConversationTitle.ts
+│   │   ├── response
+│   │   │   ├── MarkdownNormalizer.ts
+│   │   │   ├── MathNormalizer.ts
+│   │   │   ├── ResponseNormalizer.ts
+│   │   │   └── TypographyNormalizer.ts
+│   │   ├── service.ts
+│   │   └── session
+│   │       ├── DatabaseSessionRepository.ts
+│   │       ├── LocalSessionRepository.ts
+│   │       └── SessionRepository.ts
+│   ├── chat.ts
+│   ├── chatStorage.ts
+│   ├── cn.ts
+│   ├── config
+│   │   └── limits.ts
+│   ├── design
+│   │   ├── colors.ts
+│   │   ├── glass.ts
+│   │   ├── gradients.ts
+│   │   ├── index.ts
+│   │   ├── mobile
+│   │   │   └── tokens.ts
+│   │   ├── motion.ts
+│   │   ├── radius.ts
+│   │   ├── shadows.ts
+│   │   └── typography.ts
+│   ├── memory
+│   │   └── MemoryEngine.ts
+│   ├── prisma.ts
+│   ├── server
+│   │   ├── auth.ts
+│   │   └── usage
+│   │       └── UsageService.ts
+│   ├── storage.ts
+│   └── utils
+│       └── generateId.ts
+├── next-env.d.ts
+├── next.config.ts
+├── nexus-ai.tar
+├── nexus-ai@0.1.0
+├── nexus-files.txt
+├── nexus-structure.txt
+├── nexus-tree.txt
+├── package-lock.json
+├── package.json
+├── postcss.config.js
+├── prisma
+│   └── schema.prisma
+├── prisma.config.ts
+├── public
+│   ├── file.svg
+│   ├── globe.svg
+│   ├── next.svg
+│   ├── nexus-logo.png
+│   ├── nexus-mark-light.png
+│   ├── nexus-mark.png
+│   ├── vercel.svg
+│   └── window.svg
+├── styles
+│   └── design-system.ts
+├── tailwind.config.js
+├── tsconfig.json
+├── tsconfig.tsbuildinfo
+└── types
+    ├── chat.ts
+    ├── chatMode.ts
+    ├── chatSession.ts
+    └── usage.ts
+
+98 directories, 377 files

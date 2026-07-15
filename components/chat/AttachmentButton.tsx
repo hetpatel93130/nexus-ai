@@ -44,8 +44,8 @@ function AttachmentButton({
                 accept="
 image/*,
 application/pdf,
-.text/plain,
-.text/markdown,
+text/plain,
+text/markdown,
 application/msword,
 application/vnd.openxmlformats-officedocument.wordprocessingml.document,
 text/csv,
@@ -64,15 +64,15 @@ application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
                     disabled
                         ? undefined
                         : {
-                            scale: 1.02,
-                            y: -0.5,
+                            scale: 1.015,
+                            y: -1,
                         }
                 }
                 whileTap={
                     disabled
                         ? undefined
                         : {
-                            scale: 0.92,
+                            scale: 0.96,
                         }
                 }
                 transition={{
@@ -88,21 +88,22 @@ justify-center
 h-12
 w-12
 
-sm:h-[46px]
-sm:w-[46px]
+sm:h-[48px]
+sm:w-[48px]
 
-rounded-[18px]
-sm:rounded-2xl
+rounded-2xl
 
 border
-backdrop-blur-xl
+backdrop-blur-2xl
 
 transition-[background-color,border-color,color,box-shadow]
 duration-200
 
 focus-visible:outline-none
 focus-visible:ring-2
-focus-visible:ring-cyan-400/25
+focus-visible:ring-cyan-400/30
+focus-visible:ring-offset-2
+focus-visible:ring-offset-[#050914]
 
 ${disabled
                         ? `
@@ -117,7 +118,7 @@ text-zinc-500
 `
                         : `
 border-white/10
-bg-white/[0.045]
+bg-white/[0.04]
 text-zinc-300
 
 hover:border-cyan-400/25
@@ -140,5 +141,6 @@ hover:shadow-[0_0_22px_rgba(34,211,238,0.10)]
 export default memo(
     AttachmentButton,
     (prev, next) =>
-        prev.disabled === next.disabled
+        prev.disabled === next.disabled &&
+        prev.onFiles === next.onFiles
 );

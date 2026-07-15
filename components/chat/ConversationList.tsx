@@ -87,10 +87,10 @@ export default function ConversationList({
                                         y: 0,
                                     }}
                                     transition={{
-                                        delay:
-                                            Math.min(index, 8) *
-                                            0.02,
-                                        duration: 0.2,
+                                        type: "spring",
+                                        stiffness: 280,
+                                        damping: 24,
+                                        delay: Math.min(index, 8) * 0.02,
                                     }}
                                     onClick={() =>
                                         onSelect(conversation.id)
@@ -100,16 +100,16 @@ export default function ConversationList({
                                         group
                                         relative
                                         flex
-                                        h-12
-                                        w-12
+                                        h-[50px]
+w-[50px]
                                         items-center
                                         justify-center
                                         overflow-hidden
                                         rounded-2xl
                                         border
                                         backdrop-blur-xl
-                                        transition-all
-                                        duration-300
+                                        transition-[background-color,border-color,box-shadow,transform]
+duration-200
                                         active:scale-[0.96]
 
                                         ${active
@@ -208,20 +208,30 @@ pt-4
 sm:pt-5
 "
                 >
-                    <div className="
+                    <div
+                        style={{
+                            willChange: "scroll-position",
+                        }}
+                        className="
 flex-1
 min-h-0
 
 overflow-y-auto
 overflow-x-hidden
 
-pb-6
+pb-8
 pr-1
 
 [-webkit-overflow-scrolling:touch]
+
 overscroll-contain
-">
-                        <div className="space-y-2.5 sm:space-y-2">
+
+scroll-smooth
+
+[transform:translateZ(0)]
+"
+                    >
+                        <div className="space-y-3 sm:space-y-2.5">
                             {conversations.length === 0 ? (
                                 <div className="py-8">
                                     <PremiumEmptyState />

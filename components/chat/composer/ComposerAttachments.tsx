@@ -23,19 +23,28 @@ function ComposerAttachments({
         <div
             role="list"
             aria-label="Attached files"
+            aria-live="polite"
             className="
-        relative
+    relative
 
-        mb-3
-        sm:mb-4
+    [transform:translateZ(0)]
+
+    [backface-visibility:hidden]
+
+    mb-4
+sm:mb-5
 
         w-full
 
         overflow-hidden
 
-        rounded-2xl
+        rounded-[26px]
 
         touch-pan-x
+
+overscroll-contain
+
+[-webkit-overflow-scrolling:touch]
     "
         >
             <AttachmentPreview
@@ -49,5 +58,6 @@ function ComposerAttachments({
 export default memo(
     ComposerAttachments,
     (prev, next) =>
-        prev.files === next.files
+        prev.files === next.files &&
+        prev.onRemove === next.onRemove
 );

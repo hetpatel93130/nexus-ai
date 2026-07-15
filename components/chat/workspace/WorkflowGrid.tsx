@@ -84,40 +84,54 @@ export default function WorkflowGrid() {
     return (
         <section
             className="
-    space-y-3
-    sm:space-y-5
-    lg:space-y-6
-"
+        space-y-5
+
+        sm:space-y-6
+
+        lg:space-y-7
+    "
         >
             <div className="text-center sm:text-left">
                 <h2
                     className="
-                        text-[17px]
-                        font-semibold
-                        text-white
+        text-[18px]
 
-                        sm:text-xl
+        font-semibold
 
-                        lg:text-2xl
-                    "
+        tracking-[-0.02em]
+
+        text-white
+
+        sm:text-[22px]
+
+        lg:text-[26px]
+    "
                 >
                     Start something new
                 </h2>
 
                 <p
                     className="
-                        mx-auto
-                        mt-2
-                        max-w-xl
+        mx-auto
 
-                        text-xs
-                        leading-6
-                        text-zinc-400
+        mt-3
 
-                        sm:mx-0
-                        sm:text-sm
-                        sm:leading-7
-                    "
+        max-w-[34rem]
+
+        text-[13px]
+
+        leading-[1.7]
+
+        tracking-[-0.01em]
+
+        text-zinc-400
+
+        sm:mx-0
+
+        sm:text-[15px]
+
+        sm:leading-[1.75]
+    "
                 >
                     Choose a workflow to begin.
                     Nexus automatically adapts
@@ -129,15 +143,15 @@ export default function WorkflowGrid() {
                 className="
                     grid
 
-                    grid-cols-2
+                   grid-cols-2
 
-                   gap-2.5
+gap-3
 
                     sm:grid-cols-2
-                    sm:gap-4
+                   sm:gap-5
 
                     lg:grid-cols-3
-                    lg:gap-5
+                    lg:gap-6
                 "
             >
                 {workflows.map((workflow) => (
@@ -151,9 +165,7 @@ export default function WorkflowGrid() {
                             startWorkflow(workflow.id);
 
                             requestAnimationFrame(() => {
-                                requestAnimationFrame(() => {
-                                    focusComposer();
-                                });
+                                focusComposer();
                             });
                         }}
                     />

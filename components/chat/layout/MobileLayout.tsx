@@ -10,6 +10,19 @@ import type {
 } from "@/types/chat";
 import { Menu, Plus } from "lucide-react";
 
+import { useState } from "react";
+
+import MobileSidebar from "../sidebar/mobile/MobileSidebar";
+
+import { useChatSessionContext } from "@/hooks/useChatSessionContext";
+
+import {
+    MobileSearchSheet,
+    MobileSearchInput,
+    MobileSearchResults,
+    MobileSearchEmpty,
+} from "../search/mobile";
+
 interface MobileLayoutProps {
     messages: Message[];
     input: string;
@@ -30,7 +43,19 @@ export default function MobileLayout({
     onSend,
 }: MobileLayoutProps) {
     const hasMessages = messages.length > 0;
-    const showHeader = hasMessages;
+    const [sidebarOpen, setSidebarOpen] =
+        useState(false);
+    const [searchOpen, setSearchOpen] =
+        useState(false);
+
+    const [searchQuery, setSearchQuery] =
+        useState("");
+
+    const {
+        createSession,
+        sessions,
+        selectSession,
+    } = useChatSessionContext();
 
     return (
         <main
@@ -51,81 +76,191 @@ to-[#020307]
         >
             {/* Mobile Header */}
 
-            {showHeader && (
-                <header
+            <header
+                className="
+        sticky
+        top-0
+        z-40
+
+        shrink-0
+
+        border-b
+        border-white/5
+
+        bg-[#050914]/85
+        supports-[backdrop-filter]:bg-[#050914]/70
+
+        backdrop-blur-3xl
+
+        pl-[max(1rem,env(safe-area-inset-left))]
+        pr-[max(1rem,env(safe-area-inset-right))]
+
+        pt-[max(0.6rem,env(safe-area-inset-top))]
+        pb-3
+    "
+            >
+                <div
                     className="
-            shrink-0
-
-            border-b
-            border-white/5
-
-            bg-[#050914]/92
-
-            backdrop-blur-2xl
-
-            px-4
-
-            pt-[max(0.6rem,env(safe-area-inset-top))]
-            pb-3
-        "
-                >
-                    <div
-                        className="
                 flex
                 items-center
                 justify-between
             "
+                >
+                    <button
+                        type="button"
+                        onClick={() =>
+                            setSidebarOpen(true)
+                        }
+                        className="
+group
+
+flex
+
+h-11
+w-11
+
+items-center
+justify-center
+
+rounded-2xl
+
+border
+border-white/10
+
+bg-white/[0.045]
+
+backdrop-blur-xl
+
+transition-all
+duration-200
+
+active:scale-[0.96]
+
+hover:border-cyan-400/25
+hover:bg-white/[0.07]
+hover:text-cyan-300
+"
                     >
-                        <button
-                            className="
-                    flex
-                    h-11
-                    w-11
-                    items-center
-                    justify-center
+                        <Menu size={20} />
+                    </button>
 
-                    rounded-2xl
+                    <div className="text-center">
+                        <h1 className="text-base font-semibold text-white">
+                            Nexus AI
+                        </h1>
 
-                    border
-                    border-white/10
-
-                    bg-white/[0.05]
-                "
-                        >
-                            <Menu size={20} />
-                        </button>
-
-                        <div className="text-center">
-                            <h1 className="text-base font-semibold text-white">
-                                Nexus AI
-                            </h1>
-
-                            <p className="text-xs text-zinc-500">
-                                Current Chat
-                            </p>
-                        </div>
-
-                        <button
-                            className="
-                    flex
-                    h-11
-                    w-11
-                    items-center
-                    justify-center
-
-                    rounded-2xl
-
-                    border
-                    border-white/10
-
-                    bg-white/[0.05]
-                "
-                        >
-                            <Plus size={20} />
-                        </button>
+                        <p className="text-xs text-zinc-500">
+                            {hasMessages
+                                ? "Current Chat"
+                                : "Start a new conversation"}
+                        </p>
                     </div>
-                </header>
-            )}
+
+                    <button
+                        type="button"
+                        onClick={createSession}
+                        className="
+group
+
+flex
+
+h-11
+w-11
+
+items-center
+justify-center
+
+rounded-2xl
+
+border
+border-white/10
+
+bg-white/[0.045]
+
+backdrop-blur-xl
+
+transition-all
+duration-200
+
+active:scale-[0.96]
+
+hover:border-cyan-400/25
+hover:bg-white/[0.07]
+hover:text-cyan-300
+"
+                    >
+                        <Plus size={20} />
+                    </button>
+                </div>
+            </header>
+
+
+            <MobileSidebar
+                open={sidebarOpen}
+                onClose={() => setSidebarOpen(false)}
+                onOpenSearch={() => {
+                    setSidebarOpen(false);
+
+                    requestAnimationFrame(() => {
+                        setSearchOpen(true);
+                    });
+                }}
+            />
+            <MobileSearchSheet
+                open={searchOpen}
+                onClose={() => {
+                    setSearchOpen(false);
+                    setSearchQuery("");
+                }}
+            >
+                <MobileSearchInput
+                    value={searchQuery}
+                    onChange={setSearchQuery}
+                    onClose={() => {
+                        setSearchOpen(false);
+                        setSearchQuery("");
+                    }}
+                />
+
+                {sessions.some((conversation) => {
+                    const q = searchQuery
+                        .trim()
+                        .toLowerCase();
+
+                    if (!q) return true;
+
+                    if (
+                        conversation.title
+                            .toLowerCase()
+                            .includes(q)
+                    ) {
+                        return true;
+                    }
+
+                    return conversation.messages?.some(
+                        (message) =>
+                            message.message
+                                ?.toLowerCase()
+                                .includes(q)
+                    );
+                }) ? (
+                    <MobileSearchResults
+                        conversations={sessions}
+                        query={searchQuery}
+                        onSelect={(id) => {
+                            selectSession(id);
+
+                            setSearchOpen(false);
+
+                            setSearchQuery("");
+                        }}
+                    />
+                ) : (
+                    <MobileSearchEmpty
+                        query={searchQuery}
+                    />
+                )}
+            </MobileSearchSheet>
 
             {/* Scroll Area */}
             <div
@@ -140,16 +275,21 @@ to-[#020307]
             >
                 <div
                     className="
-                        h-full
-                       overflow-y-auto
-overflow-x-hidden
+        h-full
 
-overscroll-contain
+        overflow-y-auto
+        overflow-x-hidden
 
-[-webkit-overflow-scrolling:touch]
+        touch-pan-y
 
-scroll-smooth
-                    "
+        overscroll-contain
+
+        [overscroll-behavior-y:contain]
+
+        [-webkit-overflow-scrolling:touch]
+
+        [backface-visibility:hidden]
+    "
                 >
                     <WorkspaceHome hasMessages={hasMessages}>
                         <MessageList messages={messages} />
@@ -162,27 +302,53 @@ scroll-smooth
             {/* Composer */}
             <footer
                 className="
-                    shrink-0
-                    border-t
-                   border-white/5
-                   bg-[#050914]/92
-                    backdrop-blur-2xl
+        relative
 
-                    pb-[max(0.55rem,env(safe-area-inset-bottom))]
-                "
+        shrink-0
+
+        border-t
+        border-white/5
+
+        bg-[#050914]/92
+
+        backdrop-blur-3xl
+
+        pb-[max(0.55rem,env(safe-area-inset-bottom))]
+    "
             >
                 <div
                     className="
-                        mx-auto
-                        w-full
-                       max-w-[900px]
+        pointer-events-none
 
-                        px-3
-sm:px-4
+        absolute
 
-py-2
-sm:py-3
-                    "
+        inset-x-0
+        -top-10
+
+        h-10
+
+        bg-gradient-to-t
+
+        from-[#050914]
+        to-transparent
+    "
+                />
+                <div
+                    className="
+        mx-auto
+
+        w-full
+
+        max-w-[900px]
+
+        pl-[max(.75rem,env(safe-area-inset-left))]
+        pr-[max(.75rem,env(safe-area-inset-right))]
+
+        py-2
+
+        sm:px-4
+        sm:py-3
+    "
                 >
                     <Composer
                         value={input}

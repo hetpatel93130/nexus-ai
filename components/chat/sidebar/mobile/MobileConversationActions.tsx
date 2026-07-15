@@ -1,10 +1,7 @@
 "use client";
 
 import { memo } from "react";
-import {
-    Pencil,
-    Trash2,
-} from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 
 export interface MobileConversationActionsProps {
     editing?: boolean;
@@ -24,17 +21,18 @@ function MobileConversationActions({
             className="
 flex
 items-center
-
 gap-1.5
-
 ml-2.5
-
 shrink-0
 "
         >
+            {/* Rename */}
+
             <button
+                data-ignore-card-click
                 type="button"
                 onClick={(e) => {
+                    e.preventDefault();
                     e.stopPropagation();
                     onRename?.();
                 }}
@@ -70,9 +68,13 @@ hover:text-white
                 />
             </button>
 
+            {/* Delete */}
+
             <button
+                data-ignore-card-click
                 type="button"
                 onClick={(e) => {
+                    e.preventDefault();
                     e.stopPropagation();
                     onDelete?.();
                 }}

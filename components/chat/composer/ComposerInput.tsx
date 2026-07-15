@@ -3,9 +3,7 @@
 import {
     memo,
     useEffect,
-    useMemo,
     useRef,
-    useState,
 } from "react";
 
 import AutoResizeTextarea from "../AutoResizeTextarea";
@@ -31,45 +29,43 @@ function ComposerInput({
     const textareaRef =
         useRef<HTMLTextAreaElement>(null);
 
-    const {
-        registerComposer,
-    } = useComposerFocus();
-
-    const [focused, setFocused] =
-        useState(false);
+    const { registerComposer } =
+        useComposerFocus();
 
     useEffect(() => {
         registerComposer(textareaRef.current);
 
-        return () => {
-            registerComposer(null);
-        };
+        return () => registerComposer(null);
     }, [registerComposer]);
 
-    const currentPlaceholder =
-        useMemo(() => {
-            if (value.length > 0) {
-                return placeholder;
-            }
-
-            return "Nexus is waiting for your question…";
-        }, [value, placeholder]);
-
     const showAnimatedPlaceholder =
-        !disabled &&
-        value.trim().length === 0;
+        !disabled && value.trim().length === 0;
+
+    const placeholderText =
+        value.length === 0
+            ? "Nexus is waiting for your question…"
+            : placeholder;
 
     return (
-        <div className="relative flex min-w-0 flex-1 items-end">
+        <div
+            className="
+                relative
+
+                flex
+                min-w-0
+                flex-1
+                items-end
+
+                [transform:translateZ(0)]
+            "
+        >
             {showAnimatedPlaceholder && (
                 <AnimatedPlaceholder
-                    key={currentPlaceholder}
+                    key={placeholderText}
                     active
-                    text={currentPlaceholder}
+                    text={placeholderText}
                 />
             )}
-
-
 
             <div className="relative w-full">
                 <AutoResizeTextarea
@@ -79,16 +75,14 @@ function ComposerInput({
                     placeholder=""
                     onChange={onChange}
                     onEnter={onSend}
-                    onFocus={() =>
-                        setFocused(true)
-                    }
-                    onBlur={() =>
-                        setFocused(false)
-                    }
+                    aria-label="Message Nexus AI"
                     className="
                         caret-cyan-300
-                        transition-all
-                        duration-300
+
+                        transition-[color,opacity]
+                        duration-200
+
+                        will-change-[height]
                     "
                 />
             </div>

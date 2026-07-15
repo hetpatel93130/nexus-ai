@@ -58,12 +58,12 @@ export default function ActionCard({
             type="button"
             onClick={onClick}
             whileHover={{
-                y: 0,
-                scale: 1,
+                y: -2,
+                scale: 1.01,
             }}
 
             whileTap={{
-                scale: 0.985,
+                scale: 0.975,
             }}
 
             transition={{
@@ -72,25 +72,30 @@ export default function ActionCard({
                 damping: 22,
             }}
             className={`
-                group
+    group
+
+    focus-visible:outline-none
+    focus-visible:ring-2
+    focus-visible:ring-cyan-400/30
+    focus-visible:ring-offset-2
+    focus-visible:ring-offset-[#02050B]
                 relative
                 overflow-hidden
-
-               rounded-[18px]
-sm:rounded-3xl
+rounded-2xl
+sm:rounded-[28px]
 
                 border
                 border-white/10
 
-                bg-white/[0.04]
+              bg-white/[0.035]
 
-              p-3
+   p-4
 sm:p-5
 lg:p-6
 
                 text-left
 
-                backdrop-blur-2xl
+               backdrop-blur-3xl
 
                 transition-all
                 duration-300
@@ -137,13 +142,12 @@ w-9
                         items-center
                         justify-center
 
-                        rounded-xl
-                        sm:rounded-2xl
+                        rounded-2xl
 
                         border
                         border-white/10
 
-                        bg-white/[0.05]
+                       bg-white/[0.045]
 
                         ${styles.icon}
                     `}
@@ -158,7 +162,7 @@ w-9
                         lg:text-xl
 
                         font-semibold
-                        tracking-tight
+                        tracking-[-0.015em]
                         text-white
                     "
                 >
@@ -171,11 +175,13 @@ w-9
 
                         flex-1
 
-                        text-xs
-                        sm:text-sm
+                       text-[13px]
+sm:text-[14px]
 
-                        leading-5
-sm:leading-6
+leading-[1.65]
+sm:leading-[1.7]
+
+tracking-[-0.01em]
 
                         text-zinc-400
                     "
@@ -185,7 +191,7 @@ sm:leading-6
 
                 <div
                     className="
-                        mt-3
+        mt-5
 sm:mt-6
 lg:mt-8
 
@@ -238,8 +244,8 @@ w-7
                             transition-all
                             duration-300
 
-                            group-hover:translate-x-1
-                            group-hover:-translate-y-1
+                           group-hover:translate-x-0.5
+group-hover:-translate-y-0.5
                         "
                     >
                         <ArrowUpRight

@@ -1,22 +1,26 @@
 "use client";
 
+import { memo } from "react";
 import { motion } from "framer-motion";
 
-export default function StreamingCursor() {
+function StreamingCursor() {
     return (
         <motion.span
             aria-hidden="true"
+            initial={false}
             animate={{
-                opacity: [0.25, 1, 0.25],
-                scale: [0.96, 1.04, 0.96],
+                opacity: [0.35, 1, 0.35],
+                scale: [0.98, 1.03, 0.98],
             }}
             transition={{
-                duration: 1.1,
+                duration: 1.4,
                 repeat: Infinity,
+                repeatType: "loop",
                 ease: "easeInOut",
             }}
             className="
                 ml-0.5
+
                 inline-block
 
                 select-none
@@ -29,9 +33,16 @@ export default function StreamingCursor() {
                 sm:text-[18px]
 
                 leading-none
+
+                will-change-transform
+
+                [transform:translateZ(0)]
+                [backface-visibility:hidden]
             "
         >
             ▍
         </motion.span>
     );
 }
+
+export default memo(StreamingCursor);

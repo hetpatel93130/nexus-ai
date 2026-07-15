@@ -1,5 +1,6 @@
 "use client";
 
+import { memo } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
     Brain,
@@ -55,25 +56,26 @@ function ScoreRow({
                         width: `${score}%`,
                     }}
                     transition={{
-                        duration: 0.8,
-                        ease: "easeOut",
+                        type: "spring",
+                        stiffness: 140,
+                        damping: 20,
                     }}
                     className="
-                        h-full
-                        rounded-full
-                        bg-gradient-to-r
-                        from-cyan-500
-                        via-cyan-300
-                        to-cyan-200
-                        shadow-[0_0_20px_rgba(34,211,238,.45)]
-                    "
+    h-full
+    rounded-full
+    bg-gradient-to-r
+    from-cyan-500
+    via-cyan-300
+    to-cyan-200
+    shadow-[0_0_14px_rgba(34,211,238,.28)]
+"
                 />
             </div>
         </div>
     );
 }
 
-export default function RoutingDetails({
+function RoutingDetails({
     open,
     routing,
 }: RoutingDetailsProps) {
@@ -101,8 +103,8 @@ export default function RoutingDetails({
                     }}
                     transition={{
                         type: "spring",
-                        stiffness: 420,
-                        damping: 32,
+                        stiffness: 280,
+                        damping: 28,
                     }}
                     className="
                         relative
@@ -123,10 +125,15 @@ export default function RoutingDetails({
 
                         backdrop-blur-3xl
 
-                        shadow-[0_0_45px_rgba(34,211,238,.12)]
+                        shadow-[0_14px_40px_rgba(0,0,0,0.20)]
+                        [transform:translateZ(0)]
+[backface-visibility:hidden]
+
+transition-[border-color,box-shadow]
+duration-300
                     "
                 >
-                    <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400/70 to-transparent" />
+                    <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-cyan-400/70 to-transparent" />
 
                     <div
                         className="
@@ -170,7 +177,7 @@ export default function RoutingDetails({
                                 </p>
 
                                 {routing.fallback && (
-                                    <span className="shrink-0 rounded-full border border-amber-400/20 bg-amber-400/10 px-3 py-1 text-[11px] font-medium text-amber-300">
+                                    <span className="shrink-0 rounded-xl border border-amber-400/20 bg-amber-400/10 px-3 py-1.5 text-[11px] font-medium text-amber-300">
                                         Fallback
                                     </span>
                                 )}
@@ -238,7 +245,7 @@ export default function RoutingDetails({
                                     </p>
                                 </div>
 
-                                <p className="break-all text-[15px] sm:text-base font-medium text-white">
+                                <p className="break-words text-[15px] sm:text-base font-medium text-white">
                                     {routing.provider ?? "--"}
                                 </p>
                             </div>
@@ -282,3 +289,9 @@ export default function RoutingDetails({
         </AnimatePresence>
     );
 }
+export default memo(
+    RoutingDetails,
+    (prev, next) =>
+        prev.open === next.open &&
+        prev.routing === next.routing
+);

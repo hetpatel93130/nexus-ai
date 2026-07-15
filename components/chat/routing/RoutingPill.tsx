@@ -20,10 +20,15 @@ function RoutingPill({
             type="button"
             onClick={onToggle}
             whileTap={{
-                scale: 0.97,
+                scale: 0.96,
+            }}
+            whileHover={{
+                y: -1,
             }}
             transition={{
-                duration: 0.16,
+                type: "spring",
+                stiffness: 420,
+                damping: 28,
             }}
             className="
                 group
@@ -39,8 +44,8 @@ function RoutingPill({
                 gap-2.5
                 sm:gap-3
 
-                rounded-2xl
-                sm:rounded-full
+                rounded-[20px]
+sm:rounded-full
 
                 border
                 border-cyan-400/20
@@ -55,14 +60,14 @@ function RoutingPill({
 
                 backdrop-blur-xl
 
-                shadow-[0_0_20px_rgba(34,211,238,.08)]
+                shadow-[0_8px_24px_rgba(0,0,0,0.14)]
 
-                transition-all
-                duration-300
+                transition-[background-color,border-color,box-shadow,transform]
+duration-200
 
                 hover:border-cyan-300/60
                 hover:bg-cyan-400/10
-                hover:shadow-[0_0_45px_rgba(34,211,238,.20)]
+               hover:shadow-[0_12px_34px_rgba(0,0,0,0.20)]
 
                 active:scale-[0.98]
             "
@@ -81,14 +86,14 @@ function RoutingPill({
 
                     rounded-xl
 
-                    bg-cyan-500/10
+                   bg-cyan-500/[0.08]
 
                     border
-                    border-cyan-400/15
+                   border-cyan-400/12
                 "
             >
                 <Brain
-                    size={16}
+                    size={17}
                     className="text-cyan-300"
                 />
             </div>
@@ -134,7 +139,9 @@ function RoutingPill({
                     rotate: expanded ? 180 : 0,
                 }}
                 transition={{
-                    duration: 0.22,
+                    type: "spring",
+                    stiffness: 300,
+                    damping: 22,
                 }}
                 className="shrink-0"
             >
@@ -147,4 +154,9 @@ function RoutingPill({
     );
 }
 
-export default memo(RoutingPill);
+export default memo(
+    RoutingPill,
+    (prev, next) =>
+        prev.model === next.model &&
+        prev.expanded === next.expanded
+);

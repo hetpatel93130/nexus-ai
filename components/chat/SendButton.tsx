@@ -38,19 +38,19 @@ function SendButton({
                 onClick();
             }}
             whileTap={{
-                scale: 0.92,
+                scale: 0.96,
             }}
             whileHover={
                 disabled || isBusy
                     ? undefined
                     : {
-                        scale: 1.02,
-                        y: -0.5,
+                        scale: 1.015,
+                        y: -1,
                     }
             }
             animate={{
                 boxShadow: isActive
-                    ? "0 0 24px rgba(34,211,238,0.22)"
+                    ? "0 8px 28px rgba(34,211,238,0.18)"
                     : "0 0 0 rgba(34,211,238,0)",
             }}
             transition={{
@@ -61,23 +61,25 @@ function SendButton({
             className={`
                 relative
                 flex
- h-12
+h-12
 w-12
 
-sm:h-[46px]
-sm:w-[46px]
+sm:h-12
+sm:w-12
                 shrink-0
                 items-center
                 justify-center
                 overflow-hidden
                 rounded-2xl
                 border
-                backdrop-blur-xl
+                backdrop-blur-2xl
                 transition-[background-color,border-color,color,box-shadow,transform]
 duration-200
                 focus-visible:outline-none
                 focus-visible:ring-2
-               focus-visible:ring-cyan-400/25
+              focus-visible:ring-cyan-400/30
+focus-visible:ring-offset-2
+focus-visible:ring-offset-[#050914]
 
                 ${isBusy
                     ? "border-red-500/20 bg-red-500/15 text-red-300 shadow-[0_8px_24px_rgba(239,68,68,0.12)] hover:bg-red-500/20"
@@ -92,10 +94,10 @@ duration-200
             {/* Premium Glow */}
             <motion.div
                 aria-hidden
-                className="absolute inset-0 rounded-2xl bg-cyan-300/95"
+                className="absolute inset-0 rounded-2xl bg-cyan-300"
                 animate={{
-                    opacity: isActive ? 0.18 : 0,
-                    scale: isActive ? 1 : 0.85,
+                    opacity: isActive ? 0.12 : 0,
+                    scale: isActive ? 1 : 0.92,
                 }}
                 transition={{
                     duration: 0.25,
@@ -149,7 +151,9 @@ duration-200
                                 scale: 0.8,
                             }}
                             transition={{
-                                duration: 0.18,
+                                type: "spring",
+                                stiffness: 380,
+                                damping: 28,
                             }}
                         >
                             <Square
@@ -166,7 +170,7 @@ duration-200
                             }}
                             animate={{
                                 opacity: 1,
-                                y: isActive ? -1 : 0,
+                                y: isActive ? -0.5 : 0,
                             }}
                             exit={{
                                 opacity: 0,
@@ -197,5 +201,7 @@ export default memo(
         prev.disabled === next.disabled &&
         prev.loading === next.loading &&
         prev.streaming === next.streaming &&
-        prev.hasValue === next.hasValue
+        prev.hasValue === next.hasValue &&
+        prev.onClick === next.onClick &&
+        prev.onStop === next.onStop
 );

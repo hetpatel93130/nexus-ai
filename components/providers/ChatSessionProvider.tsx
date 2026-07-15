@@ -11,7 +11,7 @@ import {
     type ReactNode,
 } from "react";
 import { useSession } from "next-auth/react";
-
+import { generateId } from "@/lib/utils/generateId";
 import type { Message } from "@/types/chat";
 import { memoryEngine } from "@/lib/memory/MemoryEngine";
 import { generateConversationTitle } from "@/lib/chat/ConversationTitle";
@@ -19,17 +19,7 @@ import type { SessionRepository } from "@/lib/chat/session/SessionRepository";
 import { LocalSessionRepository } from "@/lib/chat/session/LocalSessionRepository";
 import { DatabaseSessionRepository } from "@/lib/chat/session/DatabaseSessionRepository";
 function createId(): string {
-    if (
-        typeof globalThis !== "undefined" &&
-        globalThis.crypto &&
-        typeof globalThis.crypto.randomUUID === "function"
-    ) {
-        return globalThis.crypto.randomUUID();
-    }
-
-    return `${Date.now()}-${Math.random()
-        .toString(36)
-        .slice(2, 12)}`;
+    return generateId();
 }
 
 export interface ChatSession {

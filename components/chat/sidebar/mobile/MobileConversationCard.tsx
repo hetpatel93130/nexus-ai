@@ -2,123 +2,159 @@
 
 import {
     memo,
-    type MouseEvent,
     type ReactNode,
 } from "react";
 
 import { motion } from "framer-motion";
+
 import { cn } from "@/lib/cn";
 
-export interface MobileConversationCardProps {
+interface MobileConversationCardProps {
     active?: boolean;
-    selected?: boolean;
-    disabled?: boolean;
     children: ReactNode;
     className?: string;
     onClick?: () => void;
-    onContextMenu?: (
-        event: MouseEvent<HTMLDivElement>
-    ) => void;
 }
+
+
+
+const spring = {
+    type: "spring",
+    stiffness: 340,
+    damping: 30,
+    mass: 0.8,
+} as const;
 
 function MobileConversationCard({
     active = false,
-    selected = false,
-    disabled = false,
     children,
     className,
     onClick,
-    onContextMenu,
 }: MobileConversationCardProps) {
     return (
         <motion.div
-            role="button"
-            tabIndex={0}
+
+            layout
+
             whileTap={{
-                scale: 0.982,
-                y: 1,
+                scale: 0.985,
             }}
-            transition={{
-                type: "spring",
-                stiffness: 420,
-                damping: 28,
-            }}
-            onClick={onClick}
-            onContextMenu={onContextMenu}
-            onKeyDown={(event) => {
-                if (disabled) return;
+
+            transition={spring}
+
+            onClick={(event) => {
+                const target =
+                    event.target as HTMLElement;
 
                 if (
-                    event.key === "Enter" ||
-                    event.key === " "
+                    target.closest("button") ||
+                    target.closest("input") ||
+                    target.closest("textarea") ||
+                    target.closest("[data-ignore-card-click]")
                 ) {
-                    event.preventDefault();
-                    onClick?.();
+                    return;
                 }
+
+                onClick?.();
             }}
+
             className={cn(
                 `
+group
+
 relative
+
 w-full
+
 overflow-hidden
 
 rounded-[22px]
 
 border
 
+backdrop-blur-3xl
+
 transition-all
-duration-200
-
-outline-none
-
-active:scale-[0.985]
-
-select-none
-
-touch-manipulation
+duration-300
 `,
                 active
                     ? `
-border-cyan-400/30
-bg-cyan-500/[0.12]
-shadow-[0_0_24px_rgba(34,211,238,0.12)]
+border-cyan-400/20
+
+bg-cyan-500/[0.08]
+
+shadow-[0_10px_28px_rgba(34,211,238,.10)]
 `
                     : `
-border-white/[0.08]
+border-white/[0.06]
+
 bg-white/[0.035]
-hover:bg-white/[0.045]
 `,
-                disabled &&
-                "pointer-events-none opacity-50",
                 className
             )}
         >
-            {active && (
-                <div
-                    className="
+            {/* glow */}
+
+            <motion.div
+                aria-hidden
+                animate={{
+                    opacity: active
+                        ? 1
+                        : 0,
+                }}
+                transition={{
+                    duration: .25,
+                }}
+                className="
+pointer-events-none
+
 absolute
+inset-0
+
+bg-[radial-gradient(circle_at_top,rgba(34,211,238,.10),transparent_70%)]
+"
+            />
+
+            {/* active line */}
+
+            <motion.div
+                animate={{
+                    opacity: active
+                        ? 1
+                        : 0,
+                }}
+                transition={{
+                    duration: .22,
+                }}
+                className="
+absolute
+
 left-0
 top-4
 bottom-4
 
-w-[3px]
+w-[2px]
 
-rounded-full
+rounded-r-full
 
 bg-cyan-300
+
+shadow-[0_0_10px_rgba(34,211,238,.45)]
 "
-                />
-            )}
+            />
 
             <div
                 className="
 relative
+z-10
 
 flex
-min-h-[68px]
+
+min-h-[72px]
+
 items-center
 
-px-3.5
+px-4
 py-3
 "
             >

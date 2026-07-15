@@ -18,10 +18,14 @@ export default function WorkspaceHero({
 }: WorkspaceHeroProps) {
     return (
         <motion.section
+            style={{
+                willChange: "transform, opacity",
+            }}
             layout
             transition={{
                 layout: {
-                    duration: 0.55,
+                    duration: 0.42,
+                    ease: [0.22, 1, 0.36, 1],
                 },
             }}
             className="
@@ -40,8 +44,8 @@ export default function WorkspaceHero({
             <motion.div
                 layout
                 animate={{
-                    scale: compact ? 0.76 : 1,
-                    y: compact ? -10 : 0,
+                    scale: compact ? 0.82 : 1,
+                    y: compact ? -8 : 0,
                 }}
                 transition={{
                     type: "spring",
@@ -54,11 +58,11 @@ export default function WorkspaceHero({
 
                 <motion.div
                     animate={{
-                        scale: [2, 2.08, 2],
-                        opacity: [0.08, 0.13, 0.08],
+                        scale: [2, 2.04, 2],
+                        opacity: [0.06, 0.10, 0.06],
                     }}
                     transition={{
-                        duration: 9,
+                        duration: 12,
                         repeat: Infinity,
                         ease: "easeInOut",
                     }}
@@ -80,8 +84,8 @@ sm:blur-[70px]
 
                 <motion.div
                     whileHover={{
-                        y: -2,
-                        scale: 1.02,
+                        y: -1,
+                        scale: 1.015,
                     }}
                     transition={{
                         type: "spring",
@@ -112,10 +116,10 @@ sm:blur-[70px]
 
                         bg-white/[0.035]
 
-                        backdrop-blur-2xl
+                        backdrop-blur-3xl
 
-                       shadow-[0_8px_24px_rgba(0,0,0,0.22)]
-sm:shadow-[0_12px_40px_rgba(0,0,0,0.30)]
+                      shadow-[0_10px_32px_rgba(0,0,0,0.18)]
+sm:shadow-[0_18px_56px_rgba(0,0,0,0.24)]
                     "
                 >
                     <div
@@ -189,10 +193,9 @@ sm:shadow-[0_12px_40px_rgba(0,0,0,0.30)]
                     delay: 0.06,
                 }}
                 className="
-                    mt-4
-                    sm:mt-6
-                    lg:mt-8
-
+                   mt-5
+sm:mt-7
+lg:mt-8
                     text-[11px]
                     sm:text-[13px]
                     lg:text-[15px]
@@ -200,8 +203,8 @@ sm:shadow-[0_12px_40px_rgba(0,0,0,0.30)]
                     font-semibold
                     uppercase
 
-                    tracking-[0.45em]
-                    sm:tracking-[0.60em]
+                    tracking-[0.52em]
+sm:tracking-[0.66em]
 
                     text-cyan-300
                 "
@@ -209,7 +212,7 @@ sm:shadow-[0_12px_40px_rgba(0,0,0,0.30)]
                 NEXUS AI
             </motion.h2>
 
-            <div className="mt-2 sm:mt-0">
+            <div className="mt-3 sm:mt-1">
                 <VersionBadge />
             </div>
 
@@ -245,15 +248,19 @@ sm:max-w-3xl
 
                     text-center
 
-                    text-[14px]
-sm:text-xl
-lg:text-[23px]
+                    text-[15px]
+sm:text-[21px]
+lg:text-[24px]
+
+font-normal
+
+leading-[1.8]
+sm:leading-[1.75]
                    
 
-                    font-medium
+                    
 
-                    leading-7
-                    sm:leading-relaxed
+                    
 
                     text-zinc-300
                 "

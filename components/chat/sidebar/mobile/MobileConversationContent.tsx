@@ -3,9 +3,17 @@
 import {
     memo,
     useEffect,
+    useMemo,
     useRef,
     useState,
+    type ChangeEvent,
+    type KeyboardEvent,
 } from "react";
+
+import { AnimatePresence, motion } from "framer-motion";
+
+
+import { cn } from "@/lib/cn";
 
 export interface MobileConversationContentProps {
     title: string;
@@ -15,22 +23,21 @@ export interface MobileConversationContentProps {
 
     editing?: boolean;
 
-    onRename?: (
-        value: string
-    ) => void;
+    onRename?: (value: string) => void;
+    onEditingChange?: (editing: boolean) => void;
 
-    onEditingChange?: (
-        editing: boolean
-    ) => void;
+    className?: string;
 }
 
 function MobileConversationContent({
     title,
     preview,
+    timestamp,
     badge,
     editing = false,
     onRename,
     onEditingChange,
+    className,
 }: MobileConversationContentProps) {
     const inputRef =
         useRef<HTMLInputElement>(null);
@@ -43,129 +50,181 @@ function MobileConversationContent({
     }, [title]);
 
     useEffect(() => {
-        if (editing) {
+        if (!editing) return;
+
+        requestAnimationFrame(() => {
             inputRef.current?.focus();
             inputRef.current?.select();
-        }
+        });
     }, [editing]);
 
-    if (editing) {
-        return (
-            <input
-                ref={inputRef}
-                value={value}
-                onChange={(e) =>
-                    setValue(e.target.value)
-                }
-                onBlur={() => {
-                    onRename?.(
-                        value.trim() || title
-                    );
-                    onEditingChange?.(false);
-                }}
-                onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                        onRename?.(
-                            value.trim() || title
-                        );
-                        onEditingChange?.(false);
-                    }
+    const subtitle = useMemo(() => {
+        return preview || "New conversation";
+    }, [preview]);
 
-                    if (e.key === "Escape") {
-                        setValue(title);
-                        onEditingChange?.(false);
-                    }
-                }}
-                className="
+    const commit = () => {
+        const next = value.trim();
+
+        if (next.length) {
+            onRename?.(next);
+        }
+
+        onEditingChange?.(false);
+    };
+
+    const cancel = () => {
+        setValue(title);
+        onEditingChange?.(false);
+    };
+
+    const handleChange = (
+        e: ChangeEvent<HTMLInputElement>
+    ) => {
+        setValue(e.target.value);
+    };
+
+    const handleKeyDown = (
+        e: KeyboardEvent<HTMLInputElement>
+    ) => {
+        if (e.key === "Enter") commit();
+
+        if (e.key === "Escape") cancel();
+    };
+
+    return (
+        <div
+            className={cn(
+                "flex min-w-0 flex-1 items-center gap-3",
+                className
+            )}
+        >
+            <div className="min-w-0 flex-1">
+                <AnimatePresence mode="wait">
+                    {editing ? (
+                        <motion.input
+                            key="input"
+                            ref={inputRef}
+                            value={value}
+                            onChange={handleChange}
+                            onBlur={commit}
+                            onKeyDown={handleKeyDown}
+                            initial={{
+                                opacity: 0,
+                                y: 4,
+                            }}
+                            animate={{
+                                opacity: 1,
+                                y: 0,
+                            }}
+                            exit={{
+                                opacity: 0,
+                                y: -4,
+                            }}
+                            transition={{
+                                duration: .16,
+                            }}
+                            className="
 w-full
 
 bg-transparent
 
 text-[15px]
-sm:text-[16px]
-
 font-semibold
 
-tracking-[-0.015em]
-
 text-white
-
-caret-cyan-300
 
 outline-none
 "
-            />
-        );
-    }
-
-    return (
-        <div className="min-w-0 flex-1">
-            <h3
-                className="
+                        />
+                    ) : (
+                        <motion.div
+                            key="title"
+                            initial={{
+                                opacity: 0,
+                                y: 4,
+                            }}
+                            animate={{
+                                opacity: 1,
+                                y: 0,
+                            }}
+                            exit={{
+                                opacity: 0,
+                                y: -4,
+                            }}
+                            transition={{
+                                duration: .16,
+                            }}
+                        >
+                            <div className="flex items-center gap-2">
+                                <h3
+                                    className="
 truncate
 
 text-[15px]
-sm:text-[16px]
 
 font-semibold
 
-tracking-[-0.015em]
+tracking-[-0.02em]
 
 text-white
 "
-            >
-                {title}
-            </h3>
+                                >
+                                    {title}
+                                </h3>
 
-            {preview && (
+                                {badge && (
+                                    <span
+                                        className="
+rounded-full
+
+bg-white/5
+
+px-2
+py-0.5
+
+text-[10px]
+
+text-white/50
+"
+                                    >
+                                        {badge}
+                                    </span>
+                                )}
+                            </div>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
+
                 <p
                     className="
-mt-1.5
+mt-1
 
 truncate
 
 text-[12px]
-sm:text-[13px]
 
-leading-5
-
-text-zinc-400/90
+text-white/45
 "
                 >
-                    {preview}
+                    {subtitle}
                 </p>
-            )}
+            </div>
 
-            {badge && (
-                <span
-                    className="
-mt-2.5
+            <div className="flex flex-col items-end gap-2">
+                {timestamp && (
+                    <span
+                        className="
+text-[11px]
 
-inline-flex
-items-center
-
-rounded-full
-
-border
-border-cyan-400/15
-
-bg-cyan-500/[0.10]
-
-px-2.5
-py-1
-
-text-[10px]
-
-font-medium
-
-tracking-wide
-
-text-cyan-300
+text-white/35
 "
-                >
-                    {badge}
-                </span>
-            )}
+                    >
+                        {timestamp}
+                    </span>
+                )}
+
+
+            </div>
         </div>
     );
 }

@@ -209,7 +209,9 @@ to-[#020307]
                                 opacity: 0,
                             }}
                             transition={{
-                                duration: 0.18,
+                                type: "spring",
+                                stiffness: 420,
+                                damping: 30
                             }}
                             className="
                     rounded-3xl
@@ -298,14 +300,20 @@ to-[#020307]
                         ref={scrollRef}
                         className="
     h-full
+
     overflow-y-auto
     overflow-x-hidden
 
     overscroll-contain
 
-    scroll-smooth
-"
-                        style={{
+    [overscroll-behavior-y:contain]
+
+    [scrollbar-gutter:stable]
+
+    [backface-visibility:hidden]
+
+    [-webkit-overflow-scrolling:touch]
+"                        style={{
                             overflowAnchor: "none",
                         }}
                     >
@@ -376,6 +384,8 @@ lg:py-3
                 <footer
                     className="
         relative
+        z-20
+
         shrink-0
         border-t
         border-white/5
@@ -390,10 +400,13 @@ lg:py-3
 
                     <div
                         className="
-            mx-auto
-            w-full
-            max-w-5xl
-            px-3
+        mx-auto
+
+        w-full
+
+        max-w-[980px]
+
+        px-3
             sm:px-5
             lg:px-6
             py-2
@@ -411,7 +424,7 @@ lg:py-3
                         />
                     </div>
                 </footer>
-                
+
             </div>
 
         </main >

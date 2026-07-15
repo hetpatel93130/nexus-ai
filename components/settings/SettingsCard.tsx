@@ -81,7 +81,7 @@ export default function SettingsCard({
                 "
             />
 
-            <div className="relative flex items-center gap-4">
+            <div className="relative z-10 flex items-center gap-4">
                 <div
                     className="
                         flex

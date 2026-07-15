@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-
+import { generateId } from "@/lib/utils/generateId";
 import ComposerInput from "./ComposerInput";
 import ComposerActions from "./ComposerActions";
 import ComposerAttachments from "./ComposerAttachments";
@@ -82,7 +82,7 @@ export default function Composer({
                     );
                 })
                 .map((file) => ({
-                    id: crypto.randomUUID(),
+                    id: generateId(),
                     name: file.name,
                     type: file.type,
                     size: file.size,
@@ -182,13 +182,41 @@ export default function Composer({
 
     return (
         <GlassPanel
+            style={{
+                willChange: "transform",
+            }}
             ref={containerRef}
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
             glow
             elevated
-            className="group rounded-[30px] border border-cyan-400/15 bg-white/[0.035] px-6 py-6 shadow-[0_0_40px_rgba(34,211,238,0.08)] transition-all duration-300 focus-within:border-cyan-300/40 focus-within:shadow-[0_0_80px_rgba(34,211,238,0.22)]"
+            className="
+group
+
+rounded-[32px]
+
+border
+border-white/10
+
+bg-white/[0.032]
+
+px-5
+py-5
+
+sm:px-6
+sm:py-6
+
+backdrop-blur-3xl
+
+shadow-[0_10px_45px_rgba(0,0,0,0.22)]
+
+transition-[border-color,box-shadow,transform]
+duration-300
+
+focus-within:border-cyan-300/30
+focus-within:shadow-[0_0_70px_rgba(34,211,238,0.16)]
+"
         ><div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[28px]">
                 <div
                     className="
@@ -198,9 +226,9 @@ export default function Composer({
             h-64
             w-64
             rounded-full
-         bg-cyan-400/[0.08]
+       bg-cyan-400/[0.06]
             blur-3xl
-            opacity-70
+            opacity-55
             transition-opacity
             duration-500
             group-focus-within:opacity-100
@@ -215,9 +243,9 @@ export default function Composer({
             h-56
             w-56
             rounded-full
-           bg-violet-500/[0.06]
+      bg-violet-500/[0.045]
             blur-3xl
-            opacity-50
+            opacity-35
             transition-opacity
             duration-500
             group-focus-within:opacity-100
@@ -242,7 +270,7 @@ export default function Composer({
                 </div>
             )}
 
-            <div className="relative z-10 flex items-end gap-4">
+            <div className="relative z-10 flex items-end gap-3 sm:gap-4">
                 <ComposerInput
                     value={value}
                     disabled={disabled}
@@ -261,22 +289,34 @@ export default function Composer({
 
             <div
                 className="
-        relative
-        z-10
-        mt-4
-        flex
-        items-center
-        justify-between
-        border-t
-        border-white/5
-        pt-4
-    "
+relative
+z-10
+
+mt-5
+
+flex
+
+flex-col
+
+gap-2
+
+items-start
+
+border-t
+border-white/5
+
+pt-5
+
+sm:flex-row
+sm:items-center
+sm:justify-between
+"
             >
                 <p className="text-xs text-zinc-500">
                     Nexus AI may produce inaccurate information. Verify important responses.
                 </p>
 
-                <div className="flex items-center gap-2 text-xs text-zinc-500">
+                <div className="flex items-center gap-2 text-[11px] text-zinc-500">
                     <span>Enter ↵ Send</span>
 
                     <span>•</span>

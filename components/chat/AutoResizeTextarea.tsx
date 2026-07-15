@@ -1,10 +1,9 @@
 "use client";
-
 import {
     forwardRef,
     memo,
-    useEffect,
     useImperativeHandle,
+    useLayoutEffect,
     useRef,
 } from "react";
 
@@ -45,16 +44,19 @@ const AutoResizeTextarea = forwardRef<
     ) => {
         const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-        useImperativeHandle(ref, () => textareaRef.current!, []);
+        useImperativeHandle(
+            ref,
+            () => textareaRef.current as HTMLTextAreaElement
+        );
 
-        useEffect(() => {
+        useLayoutEffect(() => {
             const textarea = textareaRef.current;
             if (!textarea) return;
 
             textarea.style.transition =
-                "height 160ms cubic-bezier(.2,.8,.2,1)";
+                "height 120ms cubic-bezier(0.22,1,0.36,1)";
 
-            textarea.style.height = "0px";
+            textarea.style.height = "auto";
 
             textarea.style.height = `${Math.min(
                 textarea.scrollHeight,
@@ -82,27 +84,22 @@ const AutoResizeTextarea = forwardRef<
                 value={value}
                 disabled={disabled}
                 placeholder={placeholder}
-                spellCheck={false}
+                spellCheck={true}
                 autoComplete="off"
-                autoCorrect="off"
+                autoCorrect="on"
                 autoCapitalize="sentences"
+                enterKeyHint="send"
                 autoFocus={autoFocus}
                 onFocus={onFocus}
                 onBlur={onBlur}
                 onKeyDown={handleKeyDown}
                 onChange={(e) => {
-                    console.log(
-                        "[TEXTAREA]",
-                        JSON.stringify(e.target.value),
-                        e.target.value.length
-                    );
-
                     onChange(e.target.value);
                 }}
                 className={`
         w-full
-        min-h-[40px]
-        max-h-[220px]
+       min-h-[44px]
+        max-h-[240px]
 
         resize-none
         overflow-y-auto
@@ -113,11 +110,12 @@ const AutoResizeTextarea = forwardRef<
         px-0
         py-1
 
-        text-[20px]
-md:text-[22px]
+      text-[18px]
+sm:text-[20px]
+lg:text-[22px]
 
         font-medium
-        leading-[2.15rem]
+        leading-[1.7]
         tracking-[-0.01em]
 
         text-white
@@ -129,10 +127,18 @@ md:text-[22px]
         outline-none
         focus:outline-none
 
-        transition-all
-        duration-300
+        transition-[color,opacity]
+        duration-200
 
         scrollbar-thin
+
+touch-pan-y
+
+[-webkit-overflow-scrolling:touch]
+
+[scrollbar-gutter:stable]
+
+[backface-visibility:hidden]
         scrollbar-thumb-white/10
         scrollbar-track-transparent
 

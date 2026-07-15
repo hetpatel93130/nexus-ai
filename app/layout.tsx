@@ -16,12 +16,12 @@ export default function RootLayout({
     >
       <body
         className="
-                    min-h-[100dvh]
-                    overflow-hidden
-                    bg-[#05070D]
-                    text-white
-                    antialiased
-                "
+      min-h-[100dvh]
+      overflow-x-hidden
+      bg-[#05070D]
+      text-white
+      antialiased
+  "
       >
         {/* Premium Light Layers */}
         <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_top,rgba(34,211,238,0.08),transparent_55%)]" />

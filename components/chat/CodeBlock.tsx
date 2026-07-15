@@ -15,9 +15,44 @@ function CodeBlock({
     children,
 }: CodeBlockProps) {
     return (
-        <div className="my-6 overflow-hidden rounded-2xl border border-white/10 bg-[#0B1220]/95 shadow-xl">
-            <div className="flex items-center justify-between border-b border-white/10 bg-white/5 px-4 py-2">
-                <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+        <div
+            className="
+        my-6
+
+        overflow-hidden
+
+        rounded-[24px]
+
+        border
+        border-white/8
+
+        bg-[#0B1220]/96
+
+        shadow-[0_12px_40px_rgba(0,0,0,0.24)]
+
+        backdrop-blur-xl
+
+        [transform:translateZ(0)]
+
+        [backface-visibility:hidden]
+    "
+        >
+            <div
+                className="
+        flex
+        items-center
+        justify-between
+
+        border-b
+        border-white/8
+
+        bg-white/[0.045]
+
+        px-4
+        py-3
+    "
+            >
+                <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-500">
                     {language}
                 </span>
 
@@ -28,13 +63,25 @@ function CodeBlock({
             </div>
 
             <pre
+                tabIndex={0}
+
                 className="
         overflow-x-auto
+font-mono
+
+
+selection:bg-cyan-500/25
+touch-pan-x
+
+[-webkit-overflow-scrolling:touch]
         overscroll-x-contain
         [scrollbar-gutter:stable]
-        p-5
-        text-[14px]
-        leading-7
+        px-5
+py-4
+        text-[13px]
+
+sm:text-[14px]
+       leading-[1.8]
     "
             >
                 {children}
@@ -43,4 +90,10 @@ function CodeBlock({
     );
 }
 
-export default memo(CodeBlock);
+export default memo(
+    CodeBlock,
+    (prev, next) =>
+        prev.language === next.language &&
+        prev.code === next.code &&
+        prev.children === next.children
+);

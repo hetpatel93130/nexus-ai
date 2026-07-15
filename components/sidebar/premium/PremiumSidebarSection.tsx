@@ -33,6 +33,11 @@ function PremiumSidebarSection({
         >
             <motion.div
                 layout
+                transition={{
+                    type: "spring",
+                    stiffness: 280,
+                    damping: 26,
+                }}
                 className="mb-3 flex shrink-0 items-center justify-between px-2"
             >
                 <div className="flex items-center gap-2">
@@ -51,6 +56,11 @@ function PremiumSidebarSection({
                     {typeof count === "number" && (
                         <motion.span
                             layout
+                            transition={{
+                                type: "spring",
+                                stiffness: 320,
+                                damping: 28,
+                            }}
                             className={cn(
                                 "flex h-5 min-w-5 items-center justify-center rounded-full",
                                 "border border-white/[0.06]",
@@ -90,9 +100,20 @@ function PremiumSidebarSection({
                             height: 0,
                         }}
                         transition={{
-                            duration: 0.22,
+                            type: "spring",
+                            stiffness: 260,
+                            damping: 26,
                         }}
-                        className="flex min-h-0 flex-1 flex-col overflow-hidden"
+                        className="
+flex
+min-h-0
+flex-1
+flex-col
+
+overflow-hidden
+
+[transform:translateZ(0)]
+"
                     >
                         {children}
                     </motion.div>

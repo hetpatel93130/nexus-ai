@@ -22,17 +22,11 @@ export interface MobileConversationItemProps {
 
     active?: boolean;
 
-    selected?: boolean;
-
     editing?: boolean;
 
     className?: string;
 
     onClick?: () => void;
-
-    onContextMenu?: (
-        event: React.MouseEvent<HTMLDivElement>
-    ) => void;
 
     onRename?: (
         value: string
@@ -51,50 +45,32 @@ function MobileConversationItem({
     timestamp,
     badge,
     active = false,
-    selected = false,
     editing = false,
     className,
     onClick,
-    onContextMenu,
     onRename,
     onEditingChange,
     onDelete,
 }: MobileConversationItemProps) {
-    const [actionsVisible, setActionsVisible] =
+    const [menuOpen, setMenuOpen] =
         useState(false);
 
     return (
-        <div
-            className={`
-        transition-transform
-        duration-200
-        active:scale-[0.985]
-
-        ${className ?? ""}
-    `}
-            onClick={() => {
-                setActionsVisible(false);
-                onClick?.();
-            }}
-        >
+        <div className={className}>
             <MobileConversationCard
                 active={active}
-                selected={selected}
                 onClick={onClick}
-                onContextMenu={onContextMenu}
             >
                 <div
                     className="
-        flex
-        w-full
-        items-center
+flex
 
-        gap-3.5
+w-full
 
-        min-h-[68px]
+items-center
 
-        py-0.5
-    "
+gap-3
+"
                 >
                     <MobileConversationContent
                         title={title}
