@@ -16,6 +16,48 @@ export class MessageBuilder {
     ): ChatCompletionMessageParam[] {
 
         const messages: ChatCompletionMessageParam[] = [];
+        const now = new Date();
+
+        const utcTimestamp = now.toISOString();
+
+        const indiaDate = now.toLocaleDateString("en-IN", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+            timeZone: "Asia/Kolkata",
+        });
+
+        const indiaTime = now.toLocaleTimeString("en-IN", {
+            hour: "numeric",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: true,
+            timeZone: "Asia/Kolkata",
+        });
+
+        messages.push({
+            role: "system",
+            content: `You are Nexus AI.
+
+Current UTC timestamp: ${utcTimestamp}
+
+India (IST)
+Date: ${indiaDate}
+Time: ${indiaTime}
+Timezone: Asia/Kolkata (UTC+05:30)
+
+The UTC timestamp above is the authoritative current time.
+
+Rules:
+- For users asking about India, use the IST date and time above.
+- For any other country, convert from the UTC timestamp to that country's official timezone.
+- Always answer using the current timestamp provided here.
+- Never rely on your internal knowledge for the current date or time.
+- If the user asks "What is today's date?" or "What time is it?", always use this information.
+`,
+        });
+
 
         // Inject document context as a system message.
         if (

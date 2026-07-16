@@ -45,25 +45,43 @@ export class AIOrchestrator {
     private buildPrompt(
         options: GenerateOptions
     ): string {
+        const conversation = options.messages
+            .map((m) => m.content)
+            .join("\n");
 
-        const conversation =
-            options.messages
-                .map((m) => m.content)
-                .join("\n");
+        const now = new Date();
 
-        if (
-            !options.documents ||
-            options.documents.length === 0
-        ) {
-            return conversation;
+        const systemContext = [
+            "===== Nexus System Context =====",
+            `Current date: ${now.toLocaleDateString("en-IN", {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+                timeZone: "Asia/Kolkata",
+            })}`,
+            `Current time: ${now.toLocaleTimeString("en-IN", {
+                timeZone: "Asia/Kolkata",
+            })}`,
+            "Timezone: Asia/Kolkata",
+            "Use this information whenever the user asks about today's date, current time, tomorrow, yesterday, or any relative date.",
+            "",
+        ].join("\n");
+
+        if (!options.documents || options.documents.length === 0) {
+            return [
+                systemContext,
+                "===== Conversation =====",
+                conversation,
+            ].join("\n\n");
         }
 
-        const documentContext =
-            documentPromptBuilder.build(
-                options.documents
-            );
+        const documentContext = documentPromptBuilder.build(
+            options.documents
+        );
 
         return [
+            systemContext,
             documentContext,
             "",
             "===== Conversation =====",
