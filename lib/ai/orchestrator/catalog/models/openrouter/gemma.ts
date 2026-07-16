@@ -7,7 +7,7 @@ export const OpenRouterGemma312B = createOpenRouterModel({
 
     apiModel: "google/gemma-3-12b-it",
 
-    priority: 95,
+    priority: 97,
 
     vision: true,
 

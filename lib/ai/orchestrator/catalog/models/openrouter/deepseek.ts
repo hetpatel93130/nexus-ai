@@ -7,7 +7,7 @@ export const OpenRouterDeepSeekR1 = createOpenRouterModel({
 
     apiModel: "deepseek/deepseek-r1",
 
-    priority: 96,
+    priority: 95,
 
     vision: false,
 
