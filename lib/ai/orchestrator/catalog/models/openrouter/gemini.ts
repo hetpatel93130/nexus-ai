@@ -7,15 +7,15 @@ export const OpenRouterGemini25Flash = createOpenRouterModel({
 
     apiModel: "google/gemini-2.5-flash",
 
-    priority: 98,
+    priority: 70,
 
     vision: true,
 
     scores: {
-        reasoning: 99,
-        coding: 86,
-        mathematics: 99,
-        creativity: 95,
+        reasoning: 96,
+        coding: 84,
+        mathematics: 97,
+        creativity: 94,
         vision: 100,
         speed: 100,
         reliability: 99,

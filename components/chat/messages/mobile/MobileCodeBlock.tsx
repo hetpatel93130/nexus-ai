@@ -33,19 +33,22 @@ function MobileCodeBlock({
     return (
         <div
             className="
-                my-5
+        my-5
+        w-full
+        max-w-full
+        min-w-0
 
-                overflow-hidden
+        overflow-hidden
 
-                rounded-2xl
+        rounded-2xl
 
-                border
-                border-white/10
+        border
+        border-white/10
 
-                bg-[#0B0F17]
+        bg-[#0B0F17]
 
-                shadow-[0_8px_24px_rgba(0,0,0,.28)]
-            "
+        shadow-[0_8px_24px_rgba(0,0,0,.28)]
+    "
         >
             {/* Header */}
 
@@ -124,31 +127,37 @@ function MobileCodeBlock({
 
             <div
                 className="
-                    overflow-x-auto
+        w-full
+        max-w-full
+        min-w-0
 
-                    overscroll-x-contain
+        overflow-x-auto
+        overflow-y-hidden
 
-                    [-webkit-overflow-scrolling:touch]
-                "
+        overscroll-x-contain
+
+        [-webkit-overflow-scrolling:touch]
+    "
             >
                 <pre
                     className="
-                        min-w-max
+    w-full
+    min-w-max
 
-                        p-4
+    p-4
 
-                        text-[13px]
+    text-[13px]
+    leading-6
 
-                        leading-6
-
-                        text-zinc-200
-                    "
+    text-zinc-200
+"
                 >
                     <code
                         className="
-                            whitespace-pre
-                            font-mono
-                        "
+    block
+    whitespace-pre
+    font-mono
+"
                     >
                         {code}
                     </code>

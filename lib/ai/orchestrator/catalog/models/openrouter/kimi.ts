@@ -12,14 +12,14 @@ export const OpenRouterKimiK2 = createOpenRouterModel({
     vision: false,
 
     scores: {
-        reasoning: 96,
+        reasoning: 94,
         coding: 88,
         mathematics: 94,
-        creativity: 100,
+        creativity: 95,
         vision: 0,
         speed: 95,
-        reliability: 99,
-        instructionFollowing: 99,
+        reliability: 98,
+        instructionFollowing: 98,
     },
 
     limits: {
@@ -41,11 +41,11 @@ export const OpenRouterKimiDev72B = createOpenRouterModel({
 
     scores: {
         reasoning: 94,
-        coding: 96,
-        mathematics: 93,
-        creativity: 91,
+        coding: 88,
+        mathematics: 94,
+        creativity: 95,
         vision: 0,
-        speed: 98,
+        speed: 95,
         reliability: 98,
         instructionFollowing: 98,
     },

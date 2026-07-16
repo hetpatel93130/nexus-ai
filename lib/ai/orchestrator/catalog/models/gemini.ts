@@ -95,6 +95,5 @@ export const Gemini25Pro = createModel({
 });
 
 export default [
-    Gemini25Flash,
-    Gemini25Pro,
+   
 ];

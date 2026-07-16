@@ -9,6 +9,17 @@ export class PolicyEngine {
     ): RoutingPolicy {
 
         switch (task.type) {
+            case TaskType.CHAT:
+
+                return {
+                    capabilityWeight: 0.20,
+                    qualityWeight: 0.15,
+                    healthWeight: 0.20,
+                    latencyWeight: 0.10,
+                    costWeight: 0.30,
+                    contextWeight: 0.05,
+                    preferenceWeight: 0,
+                };
 
             case TaskType.CODE:
 

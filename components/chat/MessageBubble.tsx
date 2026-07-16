@@ -2,15 +2,13 @@
 
 import { memo, useState } from "react";
 import { motion } from "framer-motion";
-import {
-    Bot,
-    User,
-} from "lucide-react";
-import MobileMarkdownRenderer from "./messages/mobile/MobileMarkdownRenderer";
+import { User } from "lucide-react";
+import NexusLogo from "@/components/icons/NexusLogo";
+
 
 import StreamingCursor from "./messages/StreamingCursor";
 import ThinkingBubble from "../messages/ThinkingBubble";
-import MarkdownRenderer from "./MarkdownRenderer";
+import MarkdownRenderer from "./messages/markdown/MarkdownRenderer";
 import CopyButton from "./CopyButton";
 import RoutingPill from "./routing/RoutingPill";
 import RoutingDetails from "./routing/RoutingDetails";
@@ -53,105 +51,47 @@ function MessageBubble({
                 }`}
         >
             <div
-                className={`
-                    flex
-                    w-full
-
-max-w-full
-
-sm:max-w-[92%]
-
-lg:max-w-[88%]
-
-                    gap-2
-                    sm:gap-4
-
-                    ${isUser
-                        ? "flex-row-reverse"
-                        : ""
-                    }
-                `}
+                className="w-full"
             >
                 {/* Avatar */}
 
-                <div
-                    className={`
-                        mt-1
 
-                        flex
-
-h-10
-w-10
-sm:h-10
-sm:w-10
-                        items-center
-                        justify-center
-
-                       rounded-2xl
-                        sm:rounded-2xl
-
-                        border
-
-                        backdrop-blur-2xl
-
-                        ${isUser
-                            ? "border-cyan-300/25 bg-cyan-500/10 text-cyan-300"
-                            : "border-violet-400/20 bg-violet-500/10 text-violet-300"
-                        }
-                    `}
-                >
-                    {isUser ? (
-                        <User
-                            className="
-                               h-3.5 w-3.5
-
-                                sm:h-5
-                                sm:w-5
-                            "
-                        />
-                    ) : (
-                        <Bot
-                            className="
-                                h-4
-                                w-4
-
-                                sm:h-5
-                                sm:w-5
-                            "
-                        />
-                    )}
-                </div>
 
                 {/* Content */}
 
                 <div
-                    className={`
-                        group
-
-                        flex
-                        flex-1
-                        flex-col
-
-                        ${isUser
-                            ? "items-end"
-                            : "items-start"
-                        }
-                    `}
+                    className="
+    group
+    w-full
+"
                 >
                     {!isUser && (
                         <div
                             className="
-                               mb-1.5
-                                sm:mb-2
+        mb-2
 
-                                flex
-                                items-center
-                                gap-2.5
+        flex
+        items-center
+        gap-2
 
-                                px-1
-sm:px-2
-                            "
+        w-full
+    "
                         >
+                            <div
+                                className="
+            flex
+            h-8
+            w-8
+            items-center
+            justify-center
+            rounded-xl
+            border
+            border-violet-400/20
+            bg-violet-500/10
+        "
+                            >
+                                <NexusLogo className="h-5 w-5" />
+                            </div>
                             <span
                                 className="
                                     text-[12px]
@@ -198,40 +138,45 @@ font-medium
                     {/* Message Card */}
 
                     <div
-
                         className={`
-                            w-full
-                            [transform:translateZ(0)]
+        self-stretch
 
-[backface-visibility:hidden]
+        w-full
+        flex-1
+        min-w-0
+        max-w-none
 
-                            overflow-hidden
+        [transform:translateZ(0)]
+        [backface-visibility:hidden]
 
-       rounded-[26px]
+        overflow-hidden
 
-sm:rounded-[30px]
+        rounded-[26px]
+        sm:rounded-[30px]
 
-                            border
+        border
 
-                            backdrop-blur-2xl
-shadow-[0_8px_26px_rgba(0,0,0,0.18)]
+        backdrop-blur-2xl
 
-sm:shadow-[0_12px_40px_rgba(0,0,0,0.22)]
-                            transition-[border-color,box-shadow,transform]
-                            duration-300
+        shadow-[0_8px_26px_rgba(0,0,0,0.18)]
+        sm:shadow-[0_12px_40px_rgba(0,0,0,0.22)]
 
-                           sm:hover:-translate-y-0.5
+        transition-[border-color,box-shadow,transform]
+        duration-300
 
-                            ${isUser
+        sm:hover:-translate-y-0.5
+
+        ${isUser
                                 ? "border-cyan-300/25 bg-gradient-to-br from-cyan-500/10 to-cyan-500/5"
                                 : "border-white/10 bg-gradient-to-b from-white/5 to-white/[0.02]"
                             }
-                        `}
+    `}
                     >
                         <div
                             className="
-    px-4
-py-4
+        min-w-0
+        px-3
+py-3
 
 sm:px-6
 sm:py-5
@@ -284,15 +229,9 @@ sm:text-[15px]
                                         />
                                     )}
 
-                                    {isMobile ? (
-                                        <MobileMarkdownRenderer
-                                            content={message.message}
-                                        />
-                                    ) : (
-                                        <MarkdownRenderer
-                                            content={message.message}
-                                        />
-                                    )}
+                                    <MarkdownRenderer
+                                        content={message.message}
+                                    />
                                     {message.status !== "complete" &&
                                         message.status !== "error" && (
                                             <StreamingCursor />

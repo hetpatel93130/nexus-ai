@@ -153,11 +153,15 @@ export abstract class BaseOpenAICompatibleProvider extends BaseAIProvider {
                 });
 
             for await (const chunk of stream) {
-                const text =
-                    chunk.choices[0]?.delta?.content;
+                console.log(
+                    "STREAM CHUNK:",
+                    JSON.stringify(chunk, null, 2)
+                );
 
-                if (text) {
-                    yield text;
+                const delta = chunk.choices?.[0]?.delta;
+
+                if (delta?.content) {
+                    yield delta.content;
                 }
             }
         } catch (error) {

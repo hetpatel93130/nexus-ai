@@ -29,5 +29,5 @@ export const OpenRouterQwenVL7B = createOpenRouterModel({
 });
 
 export default [
-    OpenRouterQwenVL7B,
+
 ];

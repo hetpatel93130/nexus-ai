@@ -240,15 +240,23 @@ export class AIOrchestrator {
     ): AsyncGenerator<string | StreamEvent> {
 
 
-        const prompt =
-            this.buildPrompt(options);
-        console.log("MARKER B");
+        const latestUserMessage =
+            [...options.messages]
+                .reverse()
+                .find((message) => message.role === "user")
+                ?.content ?? "";
 
         const task =
             this.analyzer.analyze(
-                prompt,
+                latestUserMessage,
                 options.images?.length ?? 0
             );
+
+        const prompt =
+            this.buildPrompt(options);
+
+        console.log("TASK:");
+        console.log(JSON.stringify(task, null, 2));
         const capabilityResponse =
             await capabilityExecutor.execute(
                 options,

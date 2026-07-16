@@ -105,7 +105,5 @@ export const ClaudeHaiku = createModel({
 });
 
 export default [
-    ClaudeOpus,
-    ClaudeSonnet,
-    ClaudeHaiku,
+    
 ];

@@ -35,17 +35,17 @@ export const OpenRouterQwen25_72B = createOpenRouterModel({
 
     apiModel: "qwen/qwen-2.5-72b-instruct",
 
-    priority: 92,
+    priority: 99,
 
     vision: false,
 
     scores: {
-        reasoning: 96,
-        coding: 94,
-        mathematics: 95,
-        creativity: 99,
+        reasoning: 97,
+        coding: 95,
+        mathematics: 96,
+        creativity: 100,
         vision: 0,
-        speed: 96,
+        speed: 97,
         reliability: 99,
         instructionFollowing: 99,
     },
@@ -56,36 +56,7 @@ export const OpenRouterQwen25_72B = createOpenRouterModel({
     },
 });
 
-export const OpenRouterQwen32B = createOpenRouterModel({
-    id: "openrouter-qwen3-32b",
-
-    name: "Qwen 3 32B",
-
-    apiModel: "qwen/qwen3-32b",
-
-    priority: 84,
-
-    vision: false,
-
-    scores: {
-        reasoning: 92,
-        coding: 94,
-        mathematics: 92,
-        creativity: 95,
-        vision: 0,
-        speed: 99,
-        reliability: 97,
-        instructionFollowing: 97,
-    },
-
-    limits: {
-        contextWindow: 128000,
-        maxOutputTokens: 32768,
-    },
-});
-
 export default [
-    OpenRouterQwenCoder,
-    OpenRouterQwen25_72B,
-    OpenRouterQwen32B,
+   
+    
 ];

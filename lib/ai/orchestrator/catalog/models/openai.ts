@@ -200,12 +200,5 @@ export const GPTImage1 = createModel({
 });
 
 export default [
-    GPT5,
-    GPT5Mini,
-    GPT5Nano,
-    GPT41,
-    GPT41Mini,
-    GPT4o,
-    GPT4oMini,
-    GPTImage1,
+
 ];

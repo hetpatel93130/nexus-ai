@@ -1,13 +1,33 @@
 import { createOpenRouterModel } from "../../../factory/OpenRouterModelFactory";
 
-/*
- * Disabled for Beta v1.
- *
- * Gemini 2.5 Flash already covers Google's ecosystem
- * with significantly better reasoning and quality.
- *
- * Keeping this file allows Gemma to be re-enabled
- * in a future release without architectural changes.
- */
+export const OpenRouterGemma312B = createOpenRouterModel({
+    id: "openrouter-gemma-3-12b",
 
-export default [];
+    name: "Gemma 3 12B",
+
+    apiModel: "google/gemma-3-12b-it",
+
+    priority: 95,
+
+    vision: true,
+
+    scores: {
+        reasoning: 96,
+        coding: 90,
+        mathematics: 90,
+        creativity: 99,
+        vision: 90,
+        speed: 98,
+        reliability: 99,
+        instructionFollowing: 100,
+    },
+
+    limits: {
+        contextWindow: 128000,
+        maxOutputTokens: 8192,
+    },
+});
+
+export default [
+    OpenRouterGemma312B,
+];
