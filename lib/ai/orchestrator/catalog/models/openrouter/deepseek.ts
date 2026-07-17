@@ -1,62 +1,33 @@
 import { createOpenRouterModel } from "../../../factory/OpenRouterModelFactory";
 
-export const OpenRouterDeepSeekR1 = createOpenRouterModel({
-    id: "openrouter-deepseek-r1",
+export const OpenRouterDeepSeekV4Pro = createOpenRouterModel({
+    id: "openrouter-deepseek-v4-pro",
 
-    name: "DeepSeek R1",
+    name: "DeepSeek V4 Pro",
 
-    apiModel: "deepseek/deepseek-r1",
+    apiModel: "deepseek/deepseek-v4-pro",
 
-    priority: 95,
+    priority: 100,
 
-    vision: false,
+    vision: true,
 
     scores: {
-        reasoning: 98,
-        coding: 100,
-        mathematics: 99,
-        creativity: 87,
-        vision: 0,
-        speed: 86,
-        reliability: 98,
+        reasoning: 99,
+        coding: 99,
+        mathematics: 98,
+        creativity: 97,
+        vision: 99,
+        speed: 95,
+        reliability: 99,
         instructionFollowing: 99,
     },
 
     limits: {
-        contextWindow: 128000,
-        maxOutputTokens: 32768,
-    },
-});
-
-export const OpenRouterDeepSeekV3 = createOpenRouterModel({
-    id: "openrouter-deepseek-v3",
-
-    name: "DeepSeek V3",
-
-    apiModel: "deepseek/deepseek-chat",
-
-    priority: 94,
-
-    vision: false,
-
-    scores: {
-        reasoning: 95,
-        coding: 99,
-        mathematics: 95,
-        creativity: 93,
-        vision: 0,
-        speed: 99,
-        reliability: 98,
-        instructionFollowing: 98,
-    },
-
-    limits: {
-        contextWindow: 128000,
-        maxOutputTokens: 32768,
+        contextWindow: 1000000,
+        maxOutputTokens: 64000,
     },
 });
 
 export default [
-    OpenRouterDeepSeekR1,
-    OpenRouterDeepSeekV3,
+    OpenRouterDeepSeekV4Pro,
 ];

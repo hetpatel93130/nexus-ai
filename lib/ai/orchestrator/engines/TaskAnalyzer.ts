@@ -25,7 +25,7 @@ export class TaskAnalyzer {
         // --------------------
 
         if (
-            /(code|coding|program|typescript|javascript|python|java|c#|c\+\+|rust|go|react|next\.?js|node|api|bug|debug|fix|refactor|implementation|architecture|terminal|git|sql|database|regex|docker|kubernetes)/i.test(
+            /(code|coding|program|typescript|javascript|python|java|kotlin|swift|c#|c\+\+|rust|go|react|next\.?js|node|api|bug|debug|fix|refactor|implementation|architecture|terminal|git|sql|database|regex|docker|kubernetes|algorithm|leetcode|competitive programming|dsa|data structure)/i.test(
                 text
             )
         ) {
@@ -40,7 +40,7 @@ export class TaskAnalyzer {
         // --------------------
 
         if (
-            /(math|equation|integral|derivative|probability|statistics|calculate|proof|matrix|algebra|geometry|physics)/i.test(
+            /(math|mathematics|equation|integral|derivative|differentiate|integration|limit|calculus|probability|statistics|calculate|solve|proof|theorem|matrix|linear algebra|algebra|geometry|trigonometry|physics|chemistry|algorithm|complexity|dynamic programming|graph theory|recursion|optimization|logic|reasoning)/i.test(
                 text
             )
         ) {

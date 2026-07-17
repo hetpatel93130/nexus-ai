@@ -13,13 +13,13 @@ export const OpenRouterGemini25Flash = createOpenRouterModel({
 
     scores: {
         reasoning: 96,
-        coding: 84,
+        coding: 91,
         mathematics: 97,
         creativity: 94,
         vision: 100,
         speed: 100,
         reliability: 99,
-        instructionFollowing: 99,
+        instructionFollowing: 100,
     },
 
     limits: {
