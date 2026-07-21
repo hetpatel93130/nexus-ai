@@ -41,6 +41,8 @@ interface LayoutProps {
     ) => void;
 
     onSend: () => void;
+
+    onStop: () => void;
 }
 
 export default function Layout({
@@ -51,6 +53,7 @@ export default function Layout({
     onInputChange,
     onFilesChange,
     onSend,
+    onStop,
 }: LayoutProps) {
     const hasMessages = messages.length > 0;
 
@@ -421,6 +424,7 @@ lg:py-3
                             onChange={onInputChange}
                             onFilesChange={onFilesChange}
                             onSend={onSend}
+                            onStop={onStop}
                         />
                     </div>
                 </footer>

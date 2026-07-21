@@ -5,12 +5,14 @@ import { motion } from "framer-motion";
 import { Brain, ChevronDown } from "lucide-react";
 
 interface RoutingPillProps {
+    provider?: string;
     model: string;
     expanded: boolean;
     onToggle: () => void;
 }
 
 function RoutingPill({
+    provider,
     model,
     expanded,
     onToggle,
@@ -92,10 +94,14 @@ duration-200
                    border-cyan-400/12
                 "
             >
-                <Brain
-                    size={17}
-                    className="text-cyan-300"
-                />
+                {provider === "tavily" ? (
+                    <span className="text-base">🌐</span>
+                ) : (
+                    <Brain
+                        size={17}
+                        className="text-cyan-300"
+                    />
+                )}
             </div>
 
             <div className="min-w-0 flex-1 text-left">
@@ -115,7 +121,9 @@ duration-200
                         text-cyan-300/75
                     "
                 >
-                    Nexus Decision
+                    {provider === "tavily"
+                        ? "Live Search"
+                        : "Nexus Decision"}
                 </div>
 
                 <div
@@ -130,7 +138,9 @@ duration-200
                         text-white
                     "
                 >
-                    {model}
+                    {provider === "tavily"
+                        ? "Tavily"
+                        : model}
                 </div>
             </div>
 

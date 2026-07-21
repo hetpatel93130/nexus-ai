@@ -32,6 +32,9 @@ export default function ChatContainer() {
     }, []);
     const [files, setFiles] = useState<ChatAttachment[]>([]);
     const [isLoading, setIsLoading] = useState(false);
+    const stopGeneration = useCallback(() => {
+        abortControllerRef.current?.abort();
+    }, []);
 
     useEffect(() => {
         messagesRef.current = messages;
@@ -65,11 +68,7 @@ export default function ChatContainer() {
 
     // ================= SEND MESSAGE =================
     const sendMessage = useCallback(async () => {
-        console.log(
-            "[SEND INPUT]",
-            JSON.stringify(input),
-            input.length
-        );
+
         console.log("STATE input =", input);
         console.log("STATE length =", input.length);
         const content = inputRef.current.trim();
@@ -79,7 +78,7 @@ export default function ChatContainer() {
             content.length
         );
         console.log("CONTENT =", content);
-        console.log("CONTENT length =", content.length); 
+        console.log("CONTENT length =", content.length);
         if (!content || isLoading) return;
         const lower = content.toLowerCase();
 
@@ -112,10 +111,7 @@ export default function ChatContainer() {
             message: "",
             status: "thinking",
         };
-        console.log("messagesRef.current", messagesRef.current);
-        console.log("input", input);
-        console.log("content", content);
-        console.log("userMessage", userMessage);
+
 
         const updatedMessages = [
             ...messagesRef.current,
@@ -270,11 +266,24 @@ Image, video, and document generation will be available in Nexus Vision Alpha 3.
 
                     // ================= ROUTING =================
                     if (event.type === "routing") {
+
+                        const routing = event.data;
+
                         const updated = messagesRef.current.map((m) =>
                             m.id === activeAiMessageId.current
                                 ? {
                                     ...m,
-                                    routing: event.data,
+
+                                    routing: {
+                                        provider: routing.provider,
+                                        model: routing.model,
+                                        apiModel: routing.apiModel,
+                                        score: routing.score ?? 0,
+                                        latency: routing.latency,
+                                        fallback: routing.fallback ?? false,
+
+                                        sources: routing.sources,
+                                    },
                                 }
                                 : m
                         );
@@ -311,6 +320,29 @@ Image, video, and document generation will be available in Nexus Vision Alpha 3.
 
             activeAiMessageId.current = null;
         } catch (err) {
+
+            if (
+                err instanceof DOMException &&
+                err.name === "AbortError"
+            ) {
+                const stoppedMessages = messagesRef.current.map((m) =>
+                    m.id === activeAiMessageId.current
+                        ? {
+                            ...m,
+                            message: streamBufferRef.current,
+                            status: "complete" as const,
+                        }
+                        : m
+                );
+
+                messagesRef.current = stoppedMessages;
+                updateMessages(stoppedMessages);
+
+                activeAiMessageId.current = null;
+
+                return;
+            }
+
             console.error("CHAT ERROR");
             console.error(err);
 
@@ -329,6 +361,7 @@ Image, video, and document generation will be available in Nexus Vision Alpha 3.
 
             messagesRef.current = errorMessages;
             updateMessages(errorMessages);
+
         } finally {
             setIsLoading(false);
             abortControllerRef.current = null;
@@ -353,6 +386,7 @@ Image, video, and document generation will be available in Nexus Vision Alpha 3.
             onInputChange={setInput}
             onFilesChange={setFiles}
             onSend={sendMessage}
+            onStop={stopGeneration}
         />
     );
 }

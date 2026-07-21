@@ -77,6 +77,12 @@ export interface AIResponse {
         model: string;
 
         apiModel: string;
+        sources?: {
+            title: string;
+            url: string;
+            content?: string;
+            score?: number;
+        }[];
 
         score?: number;
 

@@ -288,19 +288,27 @@ export class AIOrchestrator {
                 data: capabilityResponse.metadata,
             };
 
-            yield {
-                type: "image",
-                data: {
-                    imageUrl:
-                        capabilityResponse.imageUrl,
+            if (capabilityResponse.imageUrl) {
 
-                    imageBase64:
-                        capabilityResponse.imageBase64,
+                yield {
+                    type: "image",
+                    data: {
+                        imageUrl:
+                            capabilityResponse.imageUrl,
 
-                    revisedPrompt:
-                        capabilityResponse.revisedPrompt,
-                },
-            };
+                        imageBase64:
+                            capabilityResponse.imageBase64,
+
+                        revisedPrompt:
+                            capabilityResponse.revisedPrompt,
+                    },
+                };
+
+            } else {
+
+                yield capabilityResponse.text;
+
+            }
 
             return;
         }

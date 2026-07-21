@@ -1,5 +1,5 @@
 import { imageGenerationExecutor } from "./executors/ImageGenerationExecutor";
-
+import { searchExecutor } from "./executors/SearchExecutor";
 import { TaskType } from "../orchestrator/types/Task";
 
 import type {
@@ -43,6 +43,20 @@ export class CapabilityExecutor {
                         apiModel: "gpt-image-1",
                     },
                 };
+            }
+
+            // 👇 ADD THIS WHOLE BLOCK HERE
+            case TaskType.SEARCH: {
+
+                const lastUserMessage =
+                    [...options.messages]
+                        .reverse()
+                        .find(message => message.role === "user");
+
+                const query =
+                    lastUserMessage?.content.trim() ?? "";
+
+                return await searchExecutor.execute(query);
             }
 
             default:

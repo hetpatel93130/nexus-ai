@@ -11,6 +11,15 @@ export interface ChatAttachment {
 
     file: File;
 }
+export interface MessageSource {
+    title: string;
+
+    url: string;
+
+    content?: string;
+
+    score?: number;
+}
 
 export interface Message {
     id: number;
@@ -45,6 +54,8 @@ export interface Message {
         latency?: number;
 
         fallback: boolean;
+
+        sources?: MessageSource[];
     };
 }
 

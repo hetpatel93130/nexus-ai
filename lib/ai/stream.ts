@@ -4,6 +4,10 @@ export type StreamEvent =
         data: unknown;
     }
     | {
+        type: "status";
+        data: string;
+    }
+    | {
         type: "token";
         data: string;
     }

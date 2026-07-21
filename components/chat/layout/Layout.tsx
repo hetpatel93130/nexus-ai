@@ -11,6 +11,7 @@ import type {
 } from "@/types/chat";
 
 interface LayoutProps {
+
     messages: Message[];
 
     input: string;
@@ -26,6 +27,7 @@ interface LayoutProps {
     ) => void;
 
     onSend: () => void;
+    onStop: () => void;
 }
 
 export default function Layout(

@@ -125,11 +125,30 @@ export class TaskAnalyzer {
         // Search / Research
         // --------------------
 
-        if (
-            /(search|lookup|find|latest|today|news|research|internet|web)/i.test(
-                text
-            )
-        ) {
+        // --------------------
+        // Live Search / Web
+        // --------------------
+
+        const needsLiveSearch =
+            /(search|lookup|find|latest|today|news|research|internet|web)/i.test(text)
+
+            ||
+
+            /(score|scores|match|matches|fixture|fixtures|standings|table|ranking|rankings|result|results|winner|won|lost|draw|vs|versus|schedule)/i.test(text)
+
+            ||
+
+            /(fifa|world cup|football|soccer|cricket|ipl|champions league|ucl|laliga|premier league|serie a|bundesliga|nba|nfl|mlb|wimbledon|roland garros|us open|formula ?1|f1)/i.test(text)
+
+            ||
+
+            /(stock|stocks|share price|market|nasdaq|dow jones|sensex|nifty|crypto|bitcoin|ethereum|earnings)/i.test(text)
+
+            ||
+
+            /(announcement|release|launch|event|conference|breaking|update|updates)/i.test(text);
+
+        if (needsLiveSearch) {
             type = TaskType.SEARCH;
 
             capabilities.add(Capability.SEARCH);

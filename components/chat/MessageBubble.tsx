@@ -4,7 +4,7 @@ import { memo, useState } from "react";
 import { motion } from "framer-motion";
 import { User } from "lucide-react";
 import NexusLogo from "@/components/icons/NexusLogo";
-
+import MessageSources from "./message/MessageSources";
 
 import StreamingCursor from "./messages/StreamingCursor";
 import ThinkingBubble from "../messages/ThinkingBubble";
@@ -232,6 +232,9 @@ sm:text-[15px]
                                     <MarkdownRenderer
                                         content={message.message}
                                     />
+                                    <MessageSources
+                                        sources={message.routing?.sources}
+                                    />
                                     {message.status !== "complete" &&
                                         message.status !== "error" && (
                                             <StreamingCursor />
@@ -241,6 +244,7 @@ sm:text-[15px]
                                         message.status === "complete" && (
                                             <>
                                                 <RoutingPill
+                                                    provider={routing.provider}
                                                     model={routing.model}
                                                     expanded={routingOpen}
                                                     onToggle={() =>

@@ -282,7 +282,9 @@ focus-within:shadow-[0_0_70px_rgba(34,211,238,0.16)]
                 <ComposerActions
                     disabled={disabled}
                     canSend={canSend}
+                    loading={loading}
                     onSend={handleSend}
+                    onStop={onStop}
                     onFilesSelected={handleFiles}
                 />
             </div>

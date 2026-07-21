@@ -20,15 +20,12 @@ const ALLOWED_TYPES = [
 
 export async function POST(request: Request) {
     try {
-        console.log("========== API ROUTE ==========");
+        
 
         const contentType =
             request.headers.get("content-type") ?? "";
 
-        console.log(
-            "Content-Type:",
-            contentType
-        );
+        
 
         let messages: ChatMessage[] = [];
         let images: ImageAttachment[] = [];
@@ -119,10 +116,7 @@ export async function POST(request: Request) {
                 await AttachmentMapper.fromFiles(
                     files
                 );
-            console.log({
-                images: attachments.images.length,
-                documents: attachments.documents.length,
-            });
+            
 
             images = attachments.images;
 
@@ -153,7 +147,7 @@ export async function POST(request: Request) {
             },
         });
     } catch (error) {
-        console.error("API ERROR:", error);
+        
 
         return new Response(
             error instanceof Error

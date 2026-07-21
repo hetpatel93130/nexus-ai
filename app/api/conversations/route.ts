@@ -38,7 +38,7 @@ export async function GET() {
             user?.conversations ?? []
         );
     } catch (error) {
-        console.error(error);
+        
 
         return NextResponse.json(
             {
@@ -136,15 +136,12 @@ export async function POST(
 
         return NextResponse.json(saved);
     } catch (error) {
-        console.error("================================");
-        console.error(error);
+       
 
         if (error instanceof Error) {
-            console.error(error.message);
-            console.error(error.stack);
+           
         }
 
-        console.error("================================");
 
         return NextResponse.json(
             {
@@ -223,15 +220,13 @@ export async function DELETE(
             success: true,
         });
     } catch (error) {
-        console.error("================================");
-        console.error(error);
+     
 
         if (error instanceof Error) {
-            console.error(error.message);
-            console.error(error.stack);
+          
         }
 
-        console.error("================================");
+        
 
         return NextResponse.json(
             {
@@ -306,15 +301,13 @@ export async function PATCH(
 
         return NextResponse.json(updated);
     } catch (error) {
-        console.error("================================");
-        console.error(error);
+       
 
         if (error instanceof Error) {
-            console.error(error.message);
-            console.error(error.stack);
+           
         }
 
-        console.error("================================");
+      
 
         return NextResponse.json(
             {
