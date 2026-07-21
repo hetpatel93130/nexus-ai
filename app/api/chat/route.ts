@@ -17,15 +17,16 @@ const ALLOWED_TYPES = [
     "application/vnd.ms-excel",
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
 ];
-
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 export async function POST(request: Request) {
     try {
-        
+
 
         const contentType =
             request.headers.get("content-type") ?? "";
 
-        
+
 
         let messages: ChatMessage[] = [];
         let images: ImageAttachment[] = [];
@@ -116,7 +117,7 @@ export async function POST(request: Request) {
                 await AttachmentMapper.fromFiles(
                     files
                 );
-            
+
 
             images = attachments.images;
 
@@ -132,22 +133,16 @@ export async function POST(request: Request) {
             );
 
         return new Response(stream, {
+            status: 200,
             headers: {
-                "Content-Type":
-                    "text/plain; charset=utf-8",
-
-                "Cache-Control":
-                    "no-cache, no-transform",
-
-                Connection:
-                    "keep-alive",
-
-                "X-Accel-Buffering":
-                    "no",
+                "Content-Type": "text/event-stream; charset=utf-8",
+                "Cache-Control": "no-cache, no-transform",
+                "Connection": "keep-alive",
+                "X-Accel-Buffering": "no",
             },
         });
     } catch (error) {
-        
+
 
         return new Response(
             error instanceof Error
