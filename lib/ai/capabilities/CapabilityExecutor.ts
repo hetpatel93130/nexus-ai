@@ -47,14 +47,14 @@ export class CapabilityExecutor {
 
             // 👇 ADD THIS WHOLE BLOCK HERE
             case TaskType.SEARCH: {
+                console.log("✅ SEARCH CAPABILITY EXECUTED");
 
                 const lastUserMessage =
                     [...options.messages]
                         .reverse()
                         .find(message => message.role === "user");
 
-                const query =
-                    lastUserMessage?.content.trim() ?? "";
+                const query = lastUserMessage?.content.trim() ?? "";
 
                 return await searchExecutor.execute(query);
             }
