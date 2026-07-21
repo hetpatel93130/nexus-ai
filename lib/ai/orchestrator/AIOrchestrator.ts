@@ -306,7 +306,16 @@ export class AIOrchestrator {
 
             } else {
 
-                yield capabilityResponse.text;
+                if (capabilityResponse.text) {
+                    yield {
+                        type: "token",
+                        data: capabilityResponse.text,
+                    };
+                }
+
+                yield {
+                    type: "done",
+                };
 
             }
 
