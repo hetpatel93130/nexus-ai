@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { User } from "lucide-react";
 import NexusLogo from "@/components/icons/NexusLogo";
 import MessageSources from "./message/MessageSources";
-
+import { MapCard } from "./message/MapCard";
 import StreamingCursor from "./messages/StreamingCursor";
 import ThinkingBubble from "../messages/ThinkingBubble";
 import MarkdownRenderer from "./messages/markdown/MarkdownRenderer";
@@ -232,9 +232,21 @@ sm:text-[15px]
                                     <MarkdownRenderer
                                         content={message.message}
                                     />
+
                                     <MessageSources
                                         sources={message.routing?.sources}
                                     />
+
+                                    {message.routing?.maps && (
+                                        <MapCard
+                                            type={message.routing.maps.type}
+                                            url={message.routing.maps.url}
+                                            origin={message.routing.maps.origin}
+                                            destination={message.routing.maps.destination}
+                                            placeName={message.routing.maps.placeName}
+                                        />
+                                    )}
+
                                     {message.status !== "complete" &&
                                         message.status !== "error" && (
                                             <StreamingCursor />

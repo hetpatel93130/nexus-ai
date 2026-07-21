@@ -152,6 +152,8 @@ export abstract class BaseOpenAICompatibleProvider extends BaseAIProvider {
                     stream: true,
                 });
 
+            let emittedContent = false;
+
             for await (const chunk of stream) {
                 console.log(
                     "STREAM CHUNK:",
@@ -161,8 +163,15 @@ export abstract class BaseOpenAICompatibleProvider extends BaseAIProvider {
                 const delta = chunk.choices?.[0]?.delta;
 
                 if (delta?.content) {
+                    emittedContent = true;
                     yield delta.content;
                 }
+            }
+
+            if (!emittedContent) {
+                throw new ModelUnavailableError(
+                    `${options.model} produced no visible output.`
+                );
             }
         } catch (error) {
 

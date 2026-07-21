@@ -20,6 +20,13 @@ export interface MessageSource {
 
     score?: number;
 }
+export interface MessageMap {
+    type: "directions" | "place";
+    url: string;
+    origin?: string;
+    destination?: string;
+    placeName?: string;
+}
 
 export interface Message {
     id: number;
@@ -56,6 +63,8 @@ export interface Message {
         fallback: boolean;
 
         sources?: MessageSource[];
+
+        maps?: MessageMap;
     };
 }
 

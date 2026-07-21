@@ -15,6 +15,8 @@ export enum TaskType {
 
     SEARCH = "search",
 
+    MAPS = "maps",
+
     TOOL = "tool",
 
     TRANSLATION = "translation",
@@ -24,6 +26,8 @@ export enum TaskType {
     CREATIVE = "creative",
 
     MATH = "math",
+
+
 }
 
 export interface ImageInput {

@@ -283,6 +283,7 @@ Image, video, and document generation will be available in Nexus Vision Alpha 3.
                                         fallback: routing.fallback ?? false,
 
                                         sources: routing.sources,
+                                        maps: routing.maps,
                                     },
                                 }
                                 : m

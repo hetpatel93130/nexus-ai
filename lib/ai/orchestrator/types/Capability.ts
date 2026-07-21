@@ -39,6 +39,8 @@ export enum Capability {
 
     SEARCH = "search",
 
+    MAPS = "maps",
+
     TRANSLATION = "translation",
 
     SUMMARIZATION = "summarization",

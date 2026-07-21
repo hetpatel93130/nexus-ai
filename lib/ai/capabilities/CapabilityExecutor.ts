@@ -1,7 +1,7 @@
 import { imageGenerationExecutor } from "./executors/ImageGenerationExecutor";
 import { searchExecutor } from "./executors/SearchExecutor";
 import { TaskType } from "../orchestrator/types/Task";
-
+import { mapsExecutor } from "./executors/MapsExecutor";
 import type {
     AIResponse,
     GenerateOptions,
@@ -57,6 +57,18 @@ export class CapabilityExecutor {
                     lastUserMessage?.content.trim() ?? "";
 
                 return await searchExecutor.execute(query);
+            }
+            case TaskType.MAPS: {
+
+                const lastUserMessage =
+                    [...options.messages]
+                        .reverse()
+                        .find(message => message.role === "user");
+
+                const query =
+                    lastUserMessage?.content.trim() ?? "";
+
+                return await mapsExecutor.execute(query);
             }
 
             default:

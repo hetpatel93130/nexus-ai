@@ -129,25 +129,41 @@ export class TaskAnalyzer {
         // Live Search / Web
         // --------------------
 
+        const searchIntent =
+            /(search|lookup|find|research|internet|web)/i.test(text);
+
+        const newsIntent =
+            /(latest|breaking|recent|news|updates?|announcement|release|launch|conference|event)/i.test(text);
+
+        const sportsIntent =
+            /(score|scores|match|matches|fixture|fixtures|standings|table|ranking|rankings|result|results|winner|won|lost|draw|vs|versus|schedule|fifa|world cup|football|soccer|cricket|ipl|champions league|ucl|laliga|premier league|serie a|bundesliga|nba|nfl|mlb|wimbledon|roland garros|us open|formula ?1|f1)/i.test(text);
+
+        const financeIntent =
+            /(stock|stocks|share price|market|nasdaq|dow jones|sensex|nifty|crypto|bitcoin|ethereum|earnings|exchange rate|currency|usd|eur|inr|gbp)/i.test(text);
+
+        const weatherIntent =
+            /(weather|forecast|temperature|humidity|rain|rainfall|storm|thunderstorm|wind|aqi|air quality|climate)/i.test(text);
+
+        const travelIntent =
+            /(flight|train|bus|traffic|road condition|delay)/i.test(text);
+
+        const mapsIntent =
+            /(near me|nearby|nearest|directions?|route|navigate|navigation|distance between|how far|restaurants?|restaurant|hotels?|hotel|cafes?|cafe|coffee|hospital|hospitals|atm|atms|bank|banks|petrol pump|gas station|fuel station|airport|airports|railway station|bus station|pharmacy|medical store|mall|shopping mall|supermarket|park|museum|tourist attraction|place to visit)/i.test(
+                text
+            );
+
         const needsLiveSearch =
-            /(search|lookup|find|latest|today|news|research|internet|web)/i.test(text)
+            searchIntent ||
+            newsIntent ||
+            sportsIntent ||
+            financeIntent ||
+            weatherIntent ||
+            travelIntent;
+        if (mapsIntent) {
+            type = TaskType.MAPS;
 
-            ||
-
-            /(score|scores|match|matches|fixture|fixtures|standings|table|ranking|rankings|result|results|winner|won|lost|draw|vs|versus|schedule)/i.test(text)
-
-            ||
-
-            /(fifa|world cup|football|soccer|cricket|ipl|champions league|ucl|laliga|premier league|serie a|bundesliga|nba|nfl|mlb|wimbledon|roland garros|us open|formula ?1|f1)/i.test(text)
-
-            ||
-
-            /(stock|stocks|share price|market|nasdaq|dow jones|sensex|nifty|crypto|bitcoin|ethereum|earnings)/i.test(text)
-
-            ||
-
-            /(announcement|release|launch|event|conference|breaking|update|updates)/i.test(text);
-
+            capabilities.add(Capability.MAPS);
+        }
         if (needsLiveSearch) {
             type = TaskType.SEARCH;
 

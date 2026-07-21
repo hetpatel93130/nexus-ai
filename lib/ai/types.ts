@@ -77,6 +77,14 @@ export interface AIResponse {
         model: string;
 
         apiModel: string;
+
+        maps?: {
+            type: "directions" | "place";
+            url: string;
+            origin?: string;
+            destination?: string;
+            placeName?: string;
+        };
         sources?: {
             title: string;
             url: string;
