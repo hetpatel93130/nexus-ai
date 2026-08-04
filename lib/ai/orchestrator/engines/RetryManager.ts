@@ -2,7 +2,7 @@ import {
     ErrorAction,
     ErrorClassifier,
 } from "../runtime/ErrorClassifier";
-
+import { contextComposer } from "../../context/ContextComposer";
 import { SwitchModelError } from "../runtime/SwitchModelError";
 
 import type {
@@ -25,22 +25,24 @@ export class RetryManager {
     ): Promise<AIResponse> {
         let lastError: unknown;
 
+        const messages =
+            await contextComposer.compose(
+                options
+            );
+
         for (
             let attempt = 0;
             attempt <= this.retries;
             attempt++
         ) {
             try {
-                return await provider.generate(
-                    options
-                );
+
+                return await provider.generate({
+                    ...options,
+                    messages,
+                });
             } catch (error) {
 
-                console.error("\n==============================");
-                console.error("PROVIDER:", provider.name);
-                console.error("ERROR:");
-                console.error(error);
-                console.error("==============================\n");
 
                 lastError = error;
 
@@ -53,9 +55,7 @@ export class RetryManager {
 
                     case ErrorAction.SwitchModel:
 
-                        console.log(
-                            "➡️ Switching to next model..."
-                        );
+
 
                         throw new SwitchModelError(
                             error instanceof Error
@@ -68,9 +68,7 @@ export class RetryManager {
 
                     case ErrorAction.Retry:
 
-                        console.log(
-                            `🔄 Retry ${attempt + 1}/${this.retries}`
-                        );
+
 
                         if (
                             attempt < this.retries
@@ -96,24 +94,27 @@ export class RetryManager {
     ): AsyncGenerator<string> {
         let lastError: unknown;
 
+        const messages =
+            await contextComposer.compose(
+                options
+            );
+
         for (
             let attempt = 0;
             attempt <= this.retries;
             attempt++
         ) {
             try {
-                yield* provider.generateStream(
-                    options
-                );
+
+                yield* provider.generateStream({
+                    ...options,
+                    messages,
+                });
 
                 return;
             } catch (error) {
 
-                console.error("\n==============================");
-                console.error("PROVIDER:", provider.name);
-                console.error("ERROR:");
-                console.error(error);
-                console.error("==============================\n");
+
 
                 lastError = error;
 
@@ -126,9 +127,7 @@ export class RetryManager {
 
                     case ErrorAction.SwitchModel:
 
-                        console.log(
-                            `➡️ ${provider.name}: switching to another model`
-                        );
+
 
                         throw new SwitchModelError(
                             error instanceof Error
@@ -141,9 +140,7 @@ export class RetryManager {
 
                     case ErrorAction.Retry:
 
-                        console.log(
-                            `🔄 Retry ${attempt + 1}/${this.retries}`
-                        );
+
 
                         if (
                             attempt < this.retries

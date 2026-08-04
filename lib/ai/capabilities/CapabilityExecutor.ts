@@ -1,7 +1,10 @@
 import { imageGenerationExecutor } from "./executors/ImageGenerationExecutor";
 import { searchExecutor } from "./executors/SearchExecutor";
+import { weatherExecutor } from "./executors/WeatherExecutor";
 import { TaskType } from "../orchestrator/types/Task";
+import { Capability } from "../orchestrator/types/Capability";
 import { mapsExecutor } from "./executors/MapsExecutor";
+import { calculatorExecutor } from "./executors/CalculatorExecutor";
 import type {
     AIResponse,
     GenerateOptions,
@@ -45,18 +48,58 @@ export class CapabilityExecutor {
                 };
             }
 
+            case TaskType.MATH: {
+
+                if (
+                    task.capabilities.includes(
+                        Capability.CALCULATOR
+                    )
+                ) {
+
+                    const lastUserMessage =
+                        [...options.messages]
+                            .reverse()
+                            .find(
+                                message => message.role === "user"
+                            );
+
+                    const expression =
+                        lastUserMessage?.content.trim() ?? "";
+
+                    return await calculatorExecutor.execute(
+                        expression
+                    );
+                }
+
+                return null;
+            }
+
             // 👇 ADD THIS WHOLE BLOCK HERE
             case TaskType.SEARCH: {
-                console.log("✅ SEARCH CAPABILITY EXECUTED");
 
                 const lastUserMessage =
                     [...options.messages]
                         .reverse()
                         .find(message => message.role === "user");
 
-                const query = lastUserMessage?.content.trim() ?? "";
+                const query =
+                    lastUserMessage?.content.trim() ?? "";
 
-                return await searchExecutor.execute(query);
+                if (
+                    task.capabilities.includes(
+                        Capability.WEATHER
+                    )
+                ) {
+                    return await weatherExecutor.execute(
+                        task.metadata?.weather
+                    );
+                }
+
+              
+
+                return await searchExecutor.execute(
+                    query
+                );
             }
             case TaskType.MAPS: {
 
@@ -68,7 +111,10 @@ export class CapabilityExecutor {
                 const query =
                     lastUserMessage?.content.trim() ?? "";
 
-                return await mapsExecutor.execute(query);
+                return await mapsExecutor.execute(
+                    query,
+                    options.location
+                );
             }
 
             default:

@@ -205,10 +205,7 @@ export default function ChatSessionProvider({
                     repositoryKeyRef.current ===
                     repositoryKey
                 ) {
-                    console.error(
-                        "Failed to persist chat session:",
-                        error
-                    );
+                    
                 }
                 throw error; // Re-throw to propagate for caller to handle
             }
@@ -298,10 +295,7 @@ export default function ChatSessionProvider({
                                 repositoryKeyRef.current ===
                                 repositoryKey
                             ) {
-                                console.error(
-                                    "Failed to persist chat session:",
-                                    error
-                                );
+                                
                             }
                         });
                 }
@@ -324,10 +318,7 @@ export default function ChatSessionProvider({
                     return;
                 }
 
-                console.error(
-                    "Failed to load chat sessions:",
-                    error
-                );
+               
 
                 const session = createEmptySession();
 
@@ -341,10 +332,7 @@ export default function ChatSessionProvider({
                             repositoryKeyRef.current ===
                             repositoryKey
                         ) {
-                            console.error(
-                                "Failed to persist chat session:",
-                                saveError
-                            );
+                            
                         }
                     });
             }
@@ -439,10 +427,7 @@ export default function ChatSessionProvider({
                             repositoryKeyRef.current ===
                             repositoryKey
                         ) {
-                            console.error(
-                                "Failed to persist chat session:",
-                                error
-                            );
+                            
                         }
                     });
             }
@@ -454,10 +439,7 @@ export default function ChatSessionProvider({
                         repositoryKeyRef.current ===
                         repositoryKey
                     ) {
-                        console.error(
-                            "Failed to delete chat session:",
-                            error
-                        );
+                      
                     }
                 });
         },

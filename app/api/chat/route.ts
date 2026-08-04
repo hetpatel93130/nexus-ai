@@ -31,6 +31,12 @@ export async function POST(request: Request) {
         let messages: ChatMessage[] = [];
         let images: ImageAttachment[] = [];
         let documents: Document[] = [];
+        let location:
+            | {
+                latitude: number;
+                longitude: number;
+            }
+            | undefined;
 
         if (contentType.includes("application/json")) {
             const body = await request.json();
@@ -45,6 +51,9 @@ export async function POST(request: Request) {
             }
 
             messages = body.messages;
+            if (body.location) {
+                location = body.location;
+            }
         } else {
             const formData = await request.formData();
 
@@ -62,6 +71,11 @@ export async function POST(request: Request) {
 
             try {
                 messages = JSON.parse(rawMessages);
+                const rawLocation = formData.get("location");
+
+                if (typeof rawLocation === "string") {
+                    location = JSON.parse(rawLocation);
+                }
             } catch {
                 return new Response(
                     "Invalid messages payload.",
@@ -129,7 +143,8 @@ export async function POST(request: Request) {
             chatService.streamConversation(
                 messages,
                 images,
-                documents
+                documents,
+                location
             );
 
         return new Response(stream, {

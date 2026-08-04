@@ -7,6 +7,8 @@ export enum Capability {
 
     MATHEMATICS = "mathematics",
 
+    CALCULATOR = "calculator",
+
     VISION = "vision",
 
     IMAGE_UNDERSTANDING = "image_understanding",
@@ -38,6 +40,8 @@ export enum Capability {
     STREAMING = "streaming",
 
     SEARCH = "search",
+
+    WEATHER = "weather",
 
     MAPS = "maps",
 

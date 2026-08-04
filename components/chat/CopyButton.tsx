@@ -61,7 +61,7 @@ function CopyButton({
                     setCopied(false);
                 }, 1800);
             } catch {
-                console.error("Copy failed");
+               
             }
         }
     };

@@ -84,7 +84,7 @@ function PremiumConversationCard({
                 scale: 0.992,
             }}
             onClick={() => {
-                console.log("CARD CLICK");
+                
                 onClick?.();
             }}
 

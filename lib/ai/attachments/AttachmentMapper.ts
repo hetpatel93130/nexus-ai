@@ -58,12 +58,7 @@ export class AttachmentMapper {
                 documents.push(document);
 
             } catch (error) {
-                console.error("=================================");
-                console.error("DOCUMENT PARSE FAILED");
-                console.error("File:", file.name);
-                console.error("Type:", file.type);
-                console.error(error);
-                console.error("=================================");
+               
 
                 throw error;
             }

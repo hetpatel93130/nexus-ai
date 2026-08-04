@@ -19,6 +19,7 @@ export class AIManager {
             conversation.build(options)
         );
     }
+    
 
     generateStream(
         options: GenerateOptions

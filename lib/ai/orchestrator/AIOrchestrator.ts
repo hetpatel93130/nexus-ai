@@ -7,7 +7,7 @@ import { ModelRegistry } from "./registry/ModelRegistry";
 
 import { ProviderResolver } from "./runtime/ProviderResolver";
 import { SwitchModelError } from "./runtime/SwitchModelError";
-import { documentPromptBuilder } from "../documents/DocumentPromptBuilder";
+
 
 import { ScoringContextFactory } from "./scoring/ScoringContextFactory";
 import { HealthEngine } from "./engines/HealthEngine";
@@ -42,65 +42,25 @@ export class AIOrchestrator {
         private readonly contextFilter: ContextFilter
     ) { }
 
-    private buildPrompt(
-        options: GenerateOptions
-    ): string {
-        const conversation = options.messages
-            .map((m) => m.content)
-            .join("\n");
 
-        const now = new Date();
-
-        const systemContext = [
-            "===== Nexus System Context =====",
-            `Current date: ${now.toLocaleDateString("en-IN", {
-                weekday: "long",
-                day: "numeric",
-                month: "long",
-                year: "numeric",
-                timeZone: "Asia/Kolkata",
-            })}`,
-            `Current time: ${now.toLocaleTimeString("en-IN", {
-                timeZone: "Asia/Kolkata",
-            })}`,
-            "Timezone: Asia/Kolkata",
-            "Use this information whenever the user asks about today's date, current time, tomorrow, yesterday, or any relative date.",
-            "",
-        ].join("\n");
-
-        if (!options.documents || options.documents.length === 0) {
-            return [
-                systemContext,
-                "===== Conversation =====",
-                conversation,
-            ].join("\n\n");
-        }
-
-        const documentContext = documentPromptBuilder.build(
-            options.documents
-        );
-
-        return [
-            systemContext,
-            documentContext,
-            "",
-            "===== Conversation =====",
-            conversation,
-        ].join("\n");
-    }
 
     async generate(
         options: GenerateOptions
     ): Promise<AIResponse> {
 
-        const prompt =
-            this.buildPrompt(options);
+        const latestUserMessage =
+            [...options.messages]
+                .reverse()
+                .find(message => message.role === "user")
+                ?.content ?? "";
 
-        const task =
-            this.analyzer.analyze(
-                prompt,
-                options.images?.length ?? 0
-            );
+
+        const task = this.analyzer.analyze(
+            latestUserMessage,
+            options.images?.length ?? 0
+        );
+
+        
         const capabilityResponse =
             await capabilityExecutor.execute(
                 options,
@@ -213,15 +173,7 @@ export class AIOrchestrator {
                     score: ranked.total,
                     fallback: ranked !== decision.ranked[0],
                 };
-                console.table({
-                    Provider: model.provider,
-                    Model: model.name,
-                    API: model.apiModel,
-                    Score: ranked.total,
-                    Latency: `${latency.toFixed(0)} ms`,
-                    Fallback:
-                        ranked !== decision.ranked[0],
-                });
+
 
                 return response;
             } catch (error) {
@@ -270,11 +222,9 @@ export class AIOrchestrator {
                 options.images?.length ?? 0
             );
 
-        const prompt =
-            this.buildPrompt(options);
+        
 
-        console.log("TASK:");
-        console.log(JSON.stringify(task, null, 2));
+
         const capabilityResponse =
             await capabilityExecutor.execute(
                 options,
@@ -371,7 +321,7 @@ export class AIOrchestrator {
         let lastError: unknown;
 
         for (const ranked of decision.ranked) {
-            console.log("Trying:", ranked.modelId);
+
 
             const model =
                 this.models.get(

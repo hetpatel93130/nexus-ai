@@ -1,8 +1,5 @@
 import { aiManager } from "@/lib/ai";
 import { toReadableStream } from "@/lib/ai/stream";
-import type { StreamEvent } from "@/lib/ai/stream";
-
-
 
 import type {
     AIResponse,
@@ -33,13 +30,19 @@ export class ChatService {
     async sendConversation(
         messages: ChatMessage[],
         images: ImageAttachment[] = [],
-        documents: Document[] = []
+        documents: Document[] = [],
+        location?: {
+            latitude: number;
+            longitude: number;
+        },
+        userId?: string
     ): Promise<AIResponse> {
-
         return aiManager.generate({
             messages,
             images,
             documents,
+            location,
+            userId,
         });
     }
 
@@ -65,15 +68,20 @@ export class ChatService {
     streamConversation(
         messages: ChatMessage[],
         images: ImageAttachment[] = [],
-        documents: Document[] = []
+        documents: Document[] = [],
+        location?: {
+            latitude: number;
+            longitude: number;
+        },
+        userId?: string
     ): ReadableStream<Uint8Array> {
-
-        const stream =
-            aiManager.generateStream({
-                messages,
-                images,
-                documents,
-            });
+        const stream = aiManager.generateStream({
+            messages,
+            images,
+            documents,
+            location,
+            userId,
+        });
 
         return toReadableStream(stream);
     }

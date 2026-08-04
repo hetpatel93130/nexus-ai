@@ -18,7 +18,7 @@ export class ErrorClassifier {
                 : JSON.stringify(error)
         ).toLowerCase();
 
-        console.log("🔍 ErrorClassifier:", message);
+    
 
         // =====================================================
         // Switch to another model

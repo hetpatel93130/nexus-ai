@@ -6,13 +6,14 @@ import { User } from "lucide-react";
 import NexusLogo from "@/components/icons/NexusLogo";
 import MessageSources from "./message/MessageSources";
 import { MapCard } from "./message/MapCard";
+import { WeatherCard } from "./cards/WeatherCard";
 import StreamingCursor from "./messages/StreamingCursor";
 import ThinkingBubble from "../messages/ThinkingBubble";
 import MarkdownRenderer from "./messages/markdown/MarkdownRenderer";
 import CopyButton from "./CopyButton";
 import RoutingPill from "./routing/RoutingPill";
 import RoutingDetails from "./routing/RoutingDetails";
-
+import { CalculatorCard } from "./cards/CalculatorCard";
 import type { Message } from "@/types/chat";
 
 interface MessageBubbleProps {
@@ -236,6 +237,18 @@ sm:text-[15px]
                                     <MessageSources
                                         sources={message.routing?.sources}
                                     />
+
+                                    {message.routing?.weather && (
+                                        <WeatherCard
+                                            weather={message.routing.weather}
+                                        />
+                                    )}
+
+                                    {message.routing?.calculator && (
+                                        <CalculatorCard
+                                            calculator={message.routing.calculator}
+                                        />
+                                    )}
 
                                     {message.routing?.maps && (
                                         <MapCard

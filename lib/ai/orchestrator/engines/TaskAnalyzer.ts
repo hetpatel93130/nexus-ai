@@ -3,28 +3,72 @@ import {
     Task,
     TaskType,
 } from "../types/Task";
-
+import { detectorRegistry } from "../DetectorRegistry";
+import { DecisionEngine } from "../DecisionEngine";
+import type { DetectionContext } from "../DetectionContext";
+import type { TaskMetadata } from "../types/Task";
 export class TaskAnalyzer {
+    private readonly decisionEngine =
+        new DecisionEngine();
     analyze(
         prompt: string,
         imageCount = 0
     ): Task {
         const text = prompt.toLowerCase();
-        const hasImages = imageCount > 0;
 
-        const capabilities = new Set<Capability>();
+        const context: DetectionContext = {
+            prompt,
+            normalizedPrompt: text,
+            imageCount,
+            hasAttachments: imageCount > 0,
+            attachmentTypes: [],
+            conversationLength: 1,
+        };
 
-        let type = TaskType.CHAT;
+        const detections =
+            detectorRegistry.map(detector =>
+                detector.detect(context)
+            );
 
-        let requiresVision = false;
-        let requiresJson = false;
-        let requiresTools = false;
+        const detectedTask =
+            this.decisionEngine.choose(
+                detections
+            );
+       
 
-        // --------------------
-        // Coding / Debugging
-        // --------------------
+        const capabilities =
+            new Set<Capability>(
+                detectedTask?.capabilities ?? []
+            );
 
+        let type =
+            detectedTask?.type ??
+            TaskType.CHAT;
+
+        const detectorMatched =
+            detectedTask !== null;
+
+        let requiresVision =
+            detectedTask?.requiresVision ??
+            false;
+
+        let requiresJson =
+            detectedTask?.requiresJson ??
+            false;
+
+        let requiresTools =
+            detectedTask?.requiresTools ??
+            false;
+
+        let metadata =
+            detectedTask?.metadata;
+        if (detectedTask?.capabilities) {
+            for (const capability of detectedTask.capabilities) {
+                capabilities.add(capability);
+            }
+        }
         if (
+            !detectorMatched &&
             /(code|coding|program|typescript|javascript|python|java|kotlin|swift|c#|c\+\+|rust|go|react|next\.?js|node|api|bug|debug|fix|refactor|implementation|architecture|terminal|git|sql|database|regex|docker|kubernetes|algorithm|leetcode|competitive programming|dsa|data structure)/i.test(
                 text
             )
@@ -34,12 +78,29 @@ export class TaskAnalyzer {
             capabilities.add(Capability.CODING);
             capabilities.add(Capability.REASONING);
         }
+        // --------------------
+        // Calculator
+        // --------------------
+
+        const calculatorIntent =
+            this.isCalculatorExpression(text);
+
+        if (!detectorMatched && calculatorIntent) {
+
+            type = TaskType.MATH;
+
+            capabilities.add(
+                Capability.CALCULATOR
+            );
+
+        }
 
         // --------------------
         // Mathematics
         // --------------------
 
         if (
+            !detectorMatched &&
             /(math|mathematics|equation|integral|derivative|differentiate|integration|limit|calculus|probability|statistics|calculate|solve|proof|theorem|matrix|linear algebra|algebra|geometry|trigonometry|physics|chemistry|algorithm|complexity|dynamic programming|graph theory|recursion|optimization|logic|reasoning)/i.test(
                 text
             )
@@ -59,7 +120,8 @@ export class TaskAnalyzer {
         // --------------------
 
         const imageUnderstandingRequest =
-            hasImages ||
+            requiresVision ||
+            imageCount > 0 ||
             /(image|photo|picture|ocr|diagram|screenshot|scan|camera|chart|graph)/i.test(
                 text
             );
@@ -67,7 +129,9 @@ export class TaskAnalyzer {
         if (imageUnderstandingRequest) {
             requiresVision = true;
 
-            type = TaskType.VISION;
+            if (!detectorMatched) {
+                type = TaskType.VISION;
+            }
 
             capabilities.add(Capability.VISION);
             capabilities.add(Capability.IMAGE_UNDERSTANDING);
@@ -84,6 +148,7 @@ export class TaskAnalyzer {
         // --------------------
 
         if (
+            !detectorMatched &&
             /(generate image|create image|draw|illustrate|render|logo|poster|wallpaper|concept art|photorealistic|image generation)/i.test(
                 text
             )
@@ -98,6 +163,7 @@ export class TaskAnalyzer {
         // --------------------
 
         if (
+            !detectorMatched &&
             /(pdf|docx|document|report|research|paper|markdown|txt|csv|excel|spreadsheet|ppt|presentation|summarize|summary)/i.test(
                 text
             )
@@ -114,6 +180,7 @@ export class TaskAnalyzer {
         // --------------------
 
         if (
+            !detectorMatched &&
             /(translate|translation|language)/i.test(text)
         ) {
             type = TaskType.TRANSLATION;
@@ -159,15 +226,40 @@ export class TaskAnalyzer {
             financeIntent ||
             weatherIntent ||
             travelIntent;
-        if (mapsIntent) {
+        if (!detectorMatched && mapsIntent) {
             type = TaskType.MAPS;
 
             capabilities.add(Capability.MAPS);
         }
-        if (needsLiveSearch) {
+        if (!detectorMatched && needsLiveSearch) {
+
             type = TaskType.SEARCH;
 
             capabilities.add(Capability.SEARCH);
+
+            if (weatherIntent) {
+                capabilities.add(Capability.WEATHER);
+            }
+        }
+        if (weatherIntent) {
+
+            const locationMatch =
+                prompt.match(
+                    /\b(?:in|at|for)\s+([A-Za-z\s]+?)(?:\?|$|today|tomorrow|now)/i
+                ) ??
+                prompt.match(
+                    /\b(?:weather|forecast|temperature|humidity|rain)\s+([A-Za-z\s]+?)(?:\?|$|today|tomorrow|now)/i
+                );
+
+            const location = locationMatch?.[1]?.trim();
+
+            if (!metadata && location) {
+                metadata = {
+                    weather: {
+                        location,
+                    },
+                };
+            }
         }
 
         // --------------------
@@ -228,6 +320,8 @@ export class TaskAnalyzer {
         capabilities.add(Capability.CHAT);
         capabilities.add(Capability.STREAMING);
 
+
+
         return {
             prompt,
 
@@ -248,9 +342,26 @@ export class TaskAnalyzer {
 
             requiresTools,
 
-            images: undefined,
-
-            metadata: undefined,
+            metadata,
         };
+    }
+    private isCalculatorExpression(
+        text: string
+    ): boolean {
+
+        const mathExpression =
+            /^[0-9a-z\s+\-*/().%^,]+$/i.test(text) &&
+            (
+                /^[0-9\s+\-*/().%^,pi e]+$/i.test(text) ||
+                /^(sqrt|sin|cos|tan|asin|acos|atan|log|ln|abs|ceil|floor|round|min|max|exp)\s*\(/i.test(text)
+            );
+
+        const unitConversion =
+            /^\s*[\d.]+\s*[a-zA-Z]+\s+(?:to|in)\s+[a-zA-Z]+\s*$/i.test(text);
+
+        return (
+            mathExpression ||
+            unitConversion
+        );
     }
 }

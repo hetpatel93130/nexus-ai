@@ -6,7 +6,7 @@ import {
     useRef,
     useState,
 } from "react";
-
+import { locationService } from "@/lib/services/LocationService";
 import Layout from "./layout/Layout";
 import type { Message, ChatAttachment } from "@/types/chat";
 import { useChatSessionContext } from "@/hooks/useChatSessionContext";
@@ -66,21 +66,31 @@ export default function ChatContainer() {
         animationFrameRef.current = requestAnimationFrame(flushStream);
     }, [flushStream]);
 
+    const isMapsRequest = useCallback((message: string) => {
+        const lower = message.toLowerCase();
+        return /\b(near\s+me|nearby|nearest|directions?|route|navigate|restaurant|restaurants|cafe|cafes|coffee|hotel|hotels|hospital|hospitals|atm|airport|railway|train\s+station|petrol\s+pump|gas\s+station|mall|museum|park)\b/i.test(lower);
+    }, []);
+
     // ================= SEND MESSAGE =================
     const sendMessage = useCallback(async () => {
 
-        console.log("STATE input =", input);
-        console.log("STATE length =", input.length);
+
         const content = inputRef.current.trim();
-        console.log(
-            "[CONTENT]",
-            JSON.stringify(content),
-            content.length
-        );
-        console.log("CONTENT =", content);
-        console.log("CONTENT length =", content.length);
+
         if (!content || isLoading) return;
         const lower = content.toLowerCase();
+        let location:
+            | { latitude: number; longitude: number }
+            | undefined;
+
+        if (isMapsRequest(content)) {
+            try {
+                location =
+                    await locationService.getCurrentLocation();
+            } catch (error) {
+              
+            }
+        }
 
         const generationRequest =
             /\b(create|generate|make|design|draw|render|illustrate)\b/.test(lower) &&
@@ -118,7 +128,7 @@ export default function ChatContainer() {
             userMessage,
             thinkingMessage,
         ];
-        console.log("updatedMessages", updatedMessages);
+
 
         messagesRef.current = updatedMessages;
         updateMessages(updatedMessages);
@@ -155,17 +165,12 @@ Image, video, and document generation will be available in Nexus Vision Alpha 3.
             abortControllerRef.current = new AbortController();
 
             let response: Response;
-            console.log("Files state:", files);
+            
 
-            console.log("Files length:", files.length);
+            
 
             for (const file of files) {
-                console.log({
-                    name: file.name,
-                    type: file.type,
-                    size: file.size,
-                    hasFile: !!file.file,
-                });
+                
             }
 
             const hasAttachments = files.length > 0;
@@ -176,7 +181,7 @@ Image, video, and document generation will be available in Nexus Vision Alpha 3.
                     content: m.message,
                 }));
 
-                console.log("[PAYLOAD]", payload);
+               
 
                 response = await fetch("/api/chat", {
                     method: "POST",
@@ -186,6 +191,7 @@ Image, video, and document generation will be available in Nexus Vision Alpha 3.
                     },
                     body: JSON.stringify({
                         messages: payload,
+                        location,
                     }),
                 });
 
@@ -197,19 +203,20 @@ Image, video, and document generation will be available in Nexus Vision Alpha 3.
             } else {
 
                 const formData = new FormData();
-
-                formData.append(
-                    "messages",
-                    JSON.stringify(
-                        updatedMessages.map((m) => ({
-                            role:
-                                m.sender === "user"
-                                    ? "user"
-                                    : "assistant",
-                            content: m.message,
-                        }))
-                    )
-                );
+                if (location) {
+                    formData.append(
+                        "messages",
+                        JSON.stringify(
+                            updatedMessages.map((m) => ({
+                                role:
+                                    m.sender === "user"
+                                        ? "user"
+                                        : "assistant",
+                                content: m.message,
+                            }))
+                        )
+                    );
+                }
 
                 for (const attachment of files) {
                     formData.append(
@@ -220,7 +227,7 @@ Image, video, and document generation will be available in Nexus Vision Alpha 3.
                 }
 
                 for (const [key, value] of formData.entries()) {
-                    console.log("FormData:", key, value);
+                    
                 }
 
                 response = await fetch("/api/chat", {
@@ -253,7 +260,7 @@ Image, video, and document generation will be available in Nexus Vision Alpha 3.
                     .filter((l) => l.length > 0);
 
                 for (const line of lines) {
-                    console.log("STREAM:", line);
+                    
                     const event = JSON.parse(line);
 
                     // ================= TOKEN STREAM =================
@@ -284,6 +291,8 @@ Image, video, and document generation will be available in Nexus Vision Alpha 3.
 
                                         sources: routing.sources,
                                         maps: routing.maps,
+                                        weather: routing.weather,
+                                        calculator: routing.calculator,
                                     },
                                 }
                                 : m
@@ -344,8 +353,7 @@ Image, video, and document generation will be available in Nexus Vision Alpha 3.
                 return;
             }
 
-            console.error("CHAT ERROR");
-            console.error(err);
+           
 
             const errorMessages = messagesRef.current.map((m) =>
                 m.id === activeAiMessageId.current

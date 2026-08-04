@@ -50,8 +50,7 @@ export class TavilyProvider implements SearchProvider {
 
         const data: TavilyApiResponse =
             await response.json();
-        console.log("🔍 Tavily Response:");
-        console.dir(data, { depth: null });
+       
 
         const results: SearchResult[] =
             data.results.map((r) => ({

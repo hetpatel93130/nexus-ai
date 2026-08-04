@@ -17,9 +17,54 @@ export class MapQueryParser {
         if (
             /\b(near me|nearby|nearest)\b/i.test(lower)
         ) {
-            const place = original
+            const rawPlace = original
                 .replace(/\b(find|show|nearest|nearby|near me)\b/gi, "")
-                .trim();
+                .trim()
+                .toLowerCase();
+
+            const typeMap: Record<string, string> = {
+                restaurant: "restaurant",
+                restaurants: "restaurant",
+
+                cafe: "cafe",
+                cafes: "cafe",
+                "coffee shop": "cafe",
+                "coffee shops": "cafe",
+
+                hospital: "hospital",
+                hospitals: "hospital",
+
+                pharmacy: "pharmacy",
+                pharmacies: "pharmacy",
+
+                atm: "atm",
+                atms: "atm",
+
+                bank: "bank",
+                banks: "bank",
+
+                hotel: "hotel",
+                hotels: "hotel",
+
+                mall: "shopping_mall",
+                malls: "shopping_mall",
+
+                supermarket: "supermarket",
+
+                gym: "gym",
+                gyms: "gym",
+
+                park: "park",
+                parks: "park",
+
+                petrol: "gas_station",
+                "petrol pump": "gas_station",
+                "petrol pumps": "gas_station",
+                gas: "gas_station",
+                "gas station": "gas_station",
+            };
+
+            const place = typeMap[rawPlace] ?? rawPlace;
 
             return {
                 type: "nearby",

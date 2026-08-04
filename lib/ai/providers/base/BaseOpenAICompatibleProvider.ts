@@ -43,16 +43,7 @@ export abstract class BaseOpenAICompatibleProvider extends BaseAIProvider {
             );
         }
 
-        console.log("========== GENERATE ==========");
-        console.log("Model:", options.model);
-        console.log("Images:", options.images?.length ?? 0);
-        console.log(
-            JSON.stringify(
-                MessageBuilder.build(options),
-                null,
-                2
-            )
-        );
+
 
         let response;
 
@@ -71,10 +62,7 @@ export abstract class BaseOpenAICompatibleProvider extends BaseAIProvider {
                 });
         } catch (error) {
 
-            console.error("\n========== PROVIDER ERROR ==========");
-            console.error("Provider:", this.name);
-            console.error("Model:", options.model);
-            console.error(error);
+
 
             const message =
                 error instanceof Error
@@ -122,20 +110,8 @@ export abstract class BaseOpenAICompatibleProvider extends BaseAIProvider {
             );
         }
 
-        console.log("========== STREAM ==========");
-        console.log(
-            "Documents:",
-            options.documents?.length ?? 0
-        );
-        console.log("Model:", options.model);
-        console.log("Images:", options.images?.length ?? 0);
-        console.log(
-            JSON.stringify(
-                MessageBuilder.build(options),
-                null,
-                2
-            )
-        );
+
+
         try {
             const stream =
                 await this.client.chat.completions.create({
@@ -155,10 +131,7 @@ export abstract class BaseOpenAICompatibleProvider extends BaseAIProvider {
             let emittedContent = false;
 
             for await (const chunk of stream) {
-                console.log(
-                    "STREAM CHUNK:",
-                    JSON.stringify(chunk, null, 2)
-                );
+
 
                 const delta = chunk.choices?.[0]?.delta;
 
@@ -175,10 +148,6 @@ export abstract class BaseOpenAICompatibleProvider extends BaseAIProvider {
             }
         } catch (error) {
 
-            console.error("\n========== PROVIDER STREAM ERROR ==========");
-            console.error("Provider:", this.name);
-            console.error("Model:", options.model);
-            console.error(error);
 
             const message =
                 error instanceof Error

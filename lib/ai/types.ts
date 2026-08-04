@@ -26,6 +26,7 @@ export interface GenerateOptions {
      * Exact provider model name.
      * Filled automatically by the AIOrchestrator.
      */
+    userId?: string;
     model?: string;
     task?: TaskType;
 
@@ -43,6 +44,11 @@ export interface GenerateOptions {
      * These are converted into AI context before generation.
      */
     documents?: Document[];
+
+    location?: {
+        latitude: number;
+        longitude: number;
+    };
 
     temperature?: number;
 
@@ -84,6 +90,21 @@ export interface AIResponse {
             origin?: string;
             destination?: string;
             placeName?: string;
+        };
+        weather?: {
+            location: string;
+
+            temperature: number;
+
+            feelsLike: number;
+
+            humidity: number;
+
+            windSpeed: number;
+
+            condition: string;
+
+            icon: string;
         };
         sources?: {
             title: string;

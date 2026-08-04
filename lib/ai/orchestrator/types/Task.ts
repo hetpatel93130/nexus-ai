@@ -5,7 +5,7 @@ export enum TaskType {
 
     CODE = "code",
 
-    REASONING = "reasoning",
+    MATH = "math",
 
     VISION = "vision",
 
@@ -13,37 +13,20 @@ export enum TaskType {
 
     DOCUMENT = "document",
 
+    TRANSLATION = "translation",
+
     SEARCH = "search",
 
     MAPS = "maps",
-
-    TOOL = "tool",
-
-    TRANSLATION = "translation",
-
-    SUMMARIZATION = "summarization",
-
-    CREATIVE = "creative",
-
-    MATH = "math",
-
-
 }
 
-export interface ImageInput {
-    id: string;
+export interface WeatherTaskMetadata {
+    location: string;
+    date?: string;
+}
 
-    mimeType: string;
-
-    data: string;
-
-    name?: string;
-
-    size?: number;
-
-    width?: number;
-
-    height?: number;
+export interface TaskMetadata {
+    weather?: WeatherTaskMetadata;
 }
 
 export interface Task {
@@ -63,7 +46,5 @@ export interface Task {
 
     requiresTools: boolean;
 
-    images?: ImageInput[];
-
-    metadata?: Record<string, unknown>;
+    metadata?: TaskMetadata;
 }

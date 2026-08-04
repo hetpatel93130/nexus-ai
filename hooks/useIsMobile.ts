@@ -18,7 +18,7 @@ export function useIsMobile() {
 
         update();
 
-        media.addEventListener("change", update);
+        media.addEventListener("change", update);1
 
         return () =>
             media.removeEventListener("change", update);

@@ -65,6 +65,34 @@ export interface Message {
         sources?: MessageSource[];
 
         maps?: MessageMap;
+
+        weather?: {
+            location: string;
+
+            temperature: number;
+
+            feelsLike: number;
+
+            humidity: number;
+
+            windSpeed: number;
+
+            condition: string;
+
+            icon: string;
+        };
+        calculator?: {
+            expression: string;
+            result: string;
+            category: "math" | "unit" | "currency";
+
+            unitConversion?: {
+                value: number;
+                from: string;
+                to: string;
+                result: number;
+            };
+        };
     };
 }
 
