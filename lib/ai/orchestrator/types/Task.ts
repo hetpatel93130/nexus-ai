@@ -7,11 +7,17 @@ export enum TaskType {
 
     MATH = "math",
 
+    REASONING = "reasoning",
+
+    CREATIVE = "creative",
+
     VISION = "vision",
 
     IMAGE_GENERATION = "image_generation",
 
     DOCUMENT = "document",
+
+    SUMMARIZATION = "summarization",
 
     TRANSLATION = "translation",
 
