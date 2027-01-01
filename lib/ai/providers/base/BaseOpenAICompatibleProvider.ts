@@ -58,6 +58,15 @@ export abstract class BaseOpenAICompatibleProvider extends BaseAIProvider {
             call.type==="function"?[{name:call.function.name,arguments:call.function.arguments}]:[]);
     }
 
+    private requestControls(options:GenerateOptions) {
+        if(this.name!=="openrouter")return {};
+        const lowEffort=["openai/gpt-6-luna","anthropic/claude-haiku-5.5","google/gemini-3.1-flash-lite"].includes(options.model??"");
+        return {
+            ...(options.rateCeiling?{provider:{max_price:{...options.rateCeiling,request:0}}}:{}),
+            ...(lowEffort?{reasoning:{effort:"low"}}:{}),
+        };
+    }
+
     async generate(
         options: GenerateOptions
     ): Promise<AIResponse> {
@@ -79,8 +88,8 @@ export abstract class BaseOpenAICompatibleProvider extends BaseAIProvider {
 
                     messages: MessageBuilder.build(options),
 
-                    temperature:
-                        options.temperature ?? 0.7,
+                    ...(options.model==="openai/gpt-6-luna"?{}:{temperature:options.temperature??0.7}),
+                    ...this.requestControls(options),
 
                     max_tokens:
                         options.maxTokens ?? 2048,
@@ -146,8 +155,8 @@ export abstract class BaseOpenAICompatibleProvider extends BaseAIProvider {
 
                     messages: MessageBuilder.build(options),
 
-                    temperature:
-                        options.temperature ?? 0.7,
+                    ...(options.model==="openai/gpt-6-luna"?{}:{temperature:options.temperature??0.7}),
+                    ...this.requestControls(options),
 
                     max_tokens:
                         options.maxTokens ?? 2048,

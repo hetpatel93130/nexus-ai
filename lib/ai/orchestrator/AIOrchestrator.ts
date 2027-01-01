@@ -203,6 +203,8 @@ export class AIOrchestrator {
     private modelOptions(prepared:Exclude<Prepared,{direct:AIResponse}>, model:ModelNode,usage:TokenUsage):GenerateOptions {
         return {...prepared.options,model:model.apiModel,
             requestStreamUsage:model.features.streamUsage===true,
+            rateCeiling:model.pricing.inputPerMillion!==null&&model.pricing.outputPerMillion!==null
+                ? {prompt:model.pricing.inputPerMillion,completion:model.pricing.outputPerMillion}:undefined,
             reportUsage:reported=>{
                 if([reported.promptTokens,reported.completionTokens,reported.totalTokens].every(v=>Number.isFinite(v)&&v>=0)) {
                     usage.promptTokens+=reported.promptTokens;usage.completionTokens+=reported.completionTokens;usage.totalTokens+=reported.totalTokens;
@@ -253,7 +255,7 @@ export class AIOrchestrator {
 
     private async *directEvents(response:AIResponse):AsyncGenerator<StreamEvent> {
         yield {type:"routing",data:response.metadata};
-        if(response.imageUrl||response.imageBase64) yield {type:"image",data:{imageUrl:response.imageUrl,imageBase64:response.imageBase64,revisedPrompt:response.revisedPrompt}};
+        if(response.imageUrl||response.imageBase64) yield {type:"image",data:{imageUrl:response.imageUrl,imageBase64:response.imageBase64,imageMediaType:response.imageMediaType,revisedPrompt:response.revisedPrompt}};
         if(response.text) yield {type:"token",data:response.text};
     }
 }

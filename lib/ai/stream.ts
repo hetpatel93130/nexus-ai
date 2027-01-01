@@ -4,7 +4,7 @@ export type StreamEvent =
     | { type: "routing"; data: unknown }
     | { type: "status"; data: string }
     | { type: "token"; data: string }
-    | { type: "image"; data: { imageUrl?: string; imageBase64?: string; revisedPrompt?: string } }
+    | { type: "image"; data: { imageUrl?: string; imageBase64?: string; imageMediaType?: string; revisedPrompt?: string } }
     | { type: "done" }
     | { type: "error"; data: string };
 

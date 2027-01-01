@@ -16,6 +16,9 @@ export interface GenerateImageOptions {
 export interface ImageResult {
     apiModel?: string;
     quotedCostUSD?: number;
+    provider?: string;
+    mediaType?: string;
+    actualCostUSD?: number;
     url?: string;
 
     b64?: string;

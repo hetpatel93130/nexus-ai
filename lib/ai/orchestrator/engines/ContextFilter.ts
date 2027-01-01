@@ -5,13 +5,14 @@ import { TaskType } from "../types/Task";
 import type { Task } from "../types/Task";
 
 export class ContextFilter {
+    constructor(private readonly defaultMaxCost?:number) {}
     filter(
         models: ModelNode[],
         task: Task,
     ): ModelNode[] {
 
         const cap=process.env.NEXUS_MAX_LLM_REQUEST_USD;
-        const maxCost=cap===undefined?undefined:Number(cap);
+        const maxCost=cap===undefined?this.defaultMaxCost:Number(cap);
         return models.filter((model) => {
             if(maxCost!==undefined) {
                 const {inputPerMillion,outputPerMillion}=model.pricing;

@@ -1,3 +1,4 @@
+import { configuredImageCatalog } from "../../ai/image/ImageCatalog";
 export interface UsageIdentity {
     subject: string;
     authenticated: boolean;
@@ -46,8 +47,10 @@ export function usageLimits(identity: UsageIdentity, work: UsageWork, now = new 
     if (work.images && process.env.NEXUS_IMAGE_GENERATION_ENABLED !== "true") {
         throw new AdmissionError(403, "Image generation is not enabled yet.");
     }
-    if(work.images&&(!process.env.OPENAI_API_KEY||!process.env.NEXUS_IMAGE_CATALOG_JSON))
-        throw new AdmissionError(503,"Reviewed image generation configuration is unavailable.");
+    if(work.images) {
+        try {if(!configuredImageCatalog().length)throw new Error("No image provider");}
+        catch {throw new AdmissionError(503,"Reviewed image generation configuration is unavailable.");}
+    }
     const today = now.toISOString().slice(0, 10);
     const dayEnd = new Date(new Date(today + "T00:00:00.000Z").getTime() + 86400000);
     const minute = Math.floor(now.getTime() / 60000);

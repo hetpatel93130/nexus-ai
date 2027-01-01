@@ -76,7 +76,7 @@ const retryManager =
 const metricsEngine =
     new MetricsEngine();
 const contextFilter =
-    new ContextFilter();
+    new ContextFilter(0.05);
 
 const providerResolver =
     new ProviderResolver(

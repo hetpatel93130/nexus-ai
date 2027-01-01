@@ -27,7 +27,8 @@ export class OpenAIImageProvider extends BaseImageProvider {
             timeout: 120_000,
         });
 
-        const model = options.model || process.env.NEXUS_IMAGE_MODEL || "gpt-image-1";
+        const model = options.model;
+        if(!model)throw new Error("A reviewed image model is required.");
         const response = await client.images.generate({
             model,
             n: 1,
@@ -43,6 +44,8 @@ export class OpenAIImageProvider extends BaseImageProvider {
         }
         return {
             apiModel: model,
+            provider: "openai",
+            mediaType: "image/png",
             url: response.data?.[0]?.url,
             b64: response.data?.[0]?.b64_json,
             revisedPrompt:

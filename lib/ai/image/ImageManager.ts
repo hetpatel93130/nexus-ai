@@ -1,5 +1,6 @@
-import { parseImageCatalog, selectImageProfile } from "./ImageCatalog";
+import { configuredImageCatalog, selectImageProfile } from "./ImageCatalog";
 import { resolveImageOptions } from "./ImagePolicy";
+import { OpenRouterImageProvider } from "../providers/image/OpenRouterImageProvider";
 import { OpenAIImageProvider } from "../providers/image/OpenAIImageProvider";
 
 import type {
@@ -15,10 +16,9 @@ export class ImageManager {
 
     async generate(options: GenerateImageOptions): Promise<ImageResult> {
         const resolved=resolveImageOptions(options);
-        const raw=process.env.NEXUS_IMAGE_CATALOG_JSON;
-        if(!raw)throw new Error("Reviewed image model pricing must be configured before generation.");
-        const selected=selectImageProfile(resolved,parseImageCatalog(raw),Number(process.env.NEXUS_MAX_IMAGE_USD??"0.10"));
-        const result=await this.provider.generate({...resolved,model:selected.profile.apiModel});
+        const selected=selectImageProfile(resolved,configuredImageCatalog(),Number(process.env.NEXUS_MAX_IMAGE_USD??"0.10"));
+        const adapter=selected.profile.provider==="openai"?this.provider:new OpenRouterImageProvider(selected.profile);
+        const result=await adapter.generate({...resolved,model:selected.profile.apiModel});
         return {...result,quotedCostUSD:selected.price};
     }
 }

@@ -4,7 +4,7 @@ type Size=NonNullable<GenerateImageOptions["size"]>;
 type UseCase="photorealism"|"typography"|"creative"|"general";
 export interface ImageProfile {
     apiModel:string;
-    provider:"openai";
+    provider:"openai"|"openrouter-gpt"|"openrouter-gemini";
     metadataSource:string;
     verifiedAt:string;
     scores:Record<UseCase,number>;
@@ -12,12 +12,42 @@ export interface ImageProfile {
 }
 const sizes=["1024x1024","1024x1536","1536x1024"];
 const qualities=["low","medium","high"];
+function validImageModel(p:ImageProfile) {
+    if(p.provider==="openai")return /^[\w.-]{1,120}$/.test(p.apiModel);
+    if(p.provider==="openrouter-gpt")return /^openai\/gpt-image-[\w.-]{1,100}$/.test(p.apiModel);
+    if(p.provider==="openrouter-gemini")return /^google\/gemini-[\w.-]{1,100}$/.test(p.apiModel);
+    return false;
+}
+/** Public model IDs and rates checked 2027-01-01. Image prices here are
+ * provisional admission estimates including headroom, NOT provider quotes.
+ * Replace with measured costs from staging before deployment. GPT high is
+ * deliberately omitted because its cost has not been verified under the cap.
+ * Gemini quality maps to explicit 1K/2K resolution, not a native quality knob. */
+export function defaultImageCatalog():ImageProfile[] {
+    const matrix=(low:number,medium:number,high?:number)=>Object.fromEntries(sizes.flatMap(size=>[
+        [size+":low",low],[size+":medium",medium],...(high===undefined?[]:[[size+":high",high]])]));
+    return parseImageCatalog(JSON.stringify([
+        {provider:"openrouter-gpt",apiModel:"openai/gpt-image-2.6-flare",
+            metadataSource:"https://openrouter.ai/api/v1/images/models/openai/gpt-image-2.6-flare/endpoints",
+            verifiedAt:"2027-01-01",scores:{photorealism:75,typography:85,creative:83,general:75},
+            prices:matrix(.035,.095)},
+        {provider:"openrouter-gemini",apiModel:"google/gemini-nano-banana-3",
+            metadataSource:"https://ai.google.dev/gemini-api/docs/pricing#gemini-nano-banana-3",
+            verifiedAt:"2027-01-01",scores:{photorealism:85,typography:75,creative:75,general:85},
+            prices:matrix(.045,.045,.065)},
+    ]));
+}
+export function configuredImageCatalog() {
+    const raw=process.env.NEXUS_IMAGE_CATALOG_JSON;
+    return (raw?parseImageCatalog(raw):defaultImageCatalog()).filter(profile=>
+        Boolean(profile.provider==="openai"?process.env.OPENAI_API_KEY:process.env.OPENROUTER_API_KEY));
+}
 export function parseImageCatalog(raw:string):ImageProfile[] {
     const profiles=JSON.parse(raw);
     if(!Array.isArray(profiles)||!profiles.length||profiles.length>20)throw new Error("Invalid image catalog.");
     const ids=new Set<string>();
     for(const p of profiles) {
-        if(!p||p.provider!=="openai"||typeof p.apiModel!=="string"||!/^[\w.-]{1,120}$/.test(p.apiModel)||ids.has(p.apiModel))
+        if(!p||typeof p.apiModel!=="string"||ids.has(p.apiModel)||!validImageModel(p))
             throw new Error("Invalid image model or unsupported adapter.");
         ids.add(p.apiModel);
         if(new URL(p.metadataSource).protocol!=="https:"||!Number.isFinite(Date.parse(p.verifiedAt))||Date.parse(p.verifiedAt)>Date.now()+86400000)

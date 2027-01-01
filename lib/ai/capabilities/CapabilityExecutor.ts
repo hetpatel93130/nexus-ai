@@ -42,14 +42,17 @@ export class CapabilityExecutor {
                     imageUrl: result.url,
 
                     imageBase64: result.b64,
+                    imageMediaType: result.mediaType,
 
                     revisedPrompt:
                         result.revisedPrompt,
 
                     metadata: {
-                        provider: "openai",
+                        provider: result.provider ?? "openai",
                         model: result.apiModel ?? "Image generator",
-                        apiModel: result.apiModel ?? "gpt-image-1",
+                        apiModel: result.apiModel ?? "image-generator",
+                        imageActualCostUSD: result.actualCostUSD,
+                        imageMediaType: result.mediaType,
                         imageQuoteUSD: result.quotedCostUSD,
                     },
                 };

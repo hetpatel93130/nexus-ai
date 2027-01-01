@@ -36,6 +36,7 @@ export interface GenerateOptions {
     contextPrepared?: boolean;
     reportUsage?: (usage:TokenUsage)=>void;
     requestStreamUsage?: boolean;
+    rateCeiling?: {prompt:number;completion:number};
     model?: string;
     task?: TaskType;
 
@@ -80,6 +81,7 @@ export interface AIResponse {
      * Generated base64 image.
      */
     imageBase64?: string;
+    imageMediaType?: string;
 
     /**
      * Revised prompt returned by the image model.
@@ -131,6 +133,8 @@ export interface AIResponse {
         verification?: Verification;
         omittedContextMessages?: number;
         imageQuoteUSD?: number;
+        imageActualCostUSD?: number;
+        imageMediaType?: string;
         truncated?: boolean;
         usage?: TokenUsage;
         estimatedTokenCostUSD?: number;
