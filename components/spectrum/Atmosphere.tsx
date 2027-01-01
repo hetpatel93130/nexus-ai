@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, memo } from "react";
+import LiveParticles from "./LiveParticles";
 
 /** Sleep when the visual leaves the viewport or the browser tab is hidden.
- * Paint is static; the browser compositor handles the visual motion. */
+ * CSS ambient light runs independently of the particle renderer. */
 export function useVisibleMotion<T extends HTMLElement>() {
     const ref = useRef<T>(null);
     useEffect(() => {
@@ -28,10 +29,10 @@ export function useVisibleMotion<T extends HTMLElement>() {
     return ref;
 }
 
-export const Atmosphere = memo(function Atmosphere({variant="workspace"}:{variant?:"workspace"|"landing"|"pro"}) {
+export const Atmosphere = memo(function Atmosphere({variant="workspace",particles=true}:{variant?:"workspace"|"landing"|"pro";particles?:boolean}) {
     const ref = useVisibleMotion<HTMLDivElement>();
     return <div ref={ref} aria-hidden="true" className={`nx-atmosphere nx-atmosphere--${variant}`}>
         <div className="nx-atmosphere-light"/>
-        <div className="nx-atmosphere-particles"/>
+        {particles&&<LiveParticles mode={variant} className="nx-atmosphere-particles"/>}
     </div>;
 });

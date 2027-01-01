@@ -4,20 +4,19 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, BookOpen, Code2, Compass, Lightbulb } from "lucide-react";
 import { BrandMark } from "./Brand";
-import { useVisibleMotion } from "./Atmosphere";
 import { examples } from "./examples";
+import LiveParticles from "./LiveParticles";
 
 const icons = { research:Compass, learn:BookOpen, build:Code2, create:Lightbulb };
 
 export default function PrismExperience() {
     const [selected, setSelected] = useState<(typeof examples)[number]["id"]>("research");
     const example = examples.find(item => item.id === selected)!;
-    const ref = useVisibleMotion<HTMLDivElement>();
-    return <div className="nx-prism" ref={ref} data-intent={selected}>
+    return <div className="nx-prism" data-intent={selected}>
         <div className="nx-prism-stage" role="group" aria-label="Explore task examples">
             <div className="nx-prism-core" aria-hidden="true">
                 <div className="nx-prism-aura"/>
-                <div className="nx-prism-halo"/>
+                <LiveParticles className="nx-prism-halo" mode="halo"/>
                 <div className="nx-prism-mark"><BrandMark/></div>
             </div>
             {examples.map(({id,label,color}) => {

@@ -92,7 +92,7 @@ export default function Layout({messages,input,files,isLoading,onInputChange,onF
         {mobileOpen&&<button className="nx-mobile-scrim" aria-label="Close navigation" onClick={closeSidebar}/>}
         <WorkspaceSidebar id="nx-sidebar" onClose={closeSidebar} onSelect={onSelect} onNew={onNew} busy={isLoading} searchOpen={searchOpen} onSearchOpen={openSearch} onSearchClose={closeSearch}/>
         <section className="nx-workspace" aria-label="Nexus chat workspace" inert={mobileOpen}>
-            <Atmosphere/>
+            <Atmosphere particles={!hasMessages&&!isLoading&&!mobileOpen}/>
             <header className="nx-workspace-header">
                 <div className="nx-header-leading">
                     <button ref={toggleRef} className="nx-icon-button nx-nav-toggle" type="button" onClick={toggleSidebar} aria-label="Toggle sidebar" aria-controls="nx-sidebar" aria-expanded={isDesktop?desktopOpen:mobileOpen}><span className="nx-toggle-closed"><PanelLeftOpen size={20}/></span><span className="nx-toggle-open"><PanelLeftClose size={20}/></span></button>

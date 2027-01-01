@@ -1,5 +1,5 @@
-/* Chroma: original Nexus particles, rasterized once and composited as two layers.
-   No per-particle DOM, frame-driven React state, canvas, animated filters or blur. */
+/* Chroma: live GPU micro-particles and a separate CSS ambient gradient.
+   No particle textures, animated filters, video, or per-frame React updates. */
 :root{
   --nx-chroma:linear-gradient(108deg,#ff659d,#ffab68 18%,#ffe08b 29%,#76e4af 43%,#55c9f7 57%,#a78aff 72%,#f194d7 89%,#ff659d);
 }
@@ -9,17 +9,17 @@
   background:conic-gradient(from 35deg,#ff659d,#ffab68,#ffe08b,#76e4af,#55c9f7,#a78aff,#f194d7,#ff659d);
   -webkit-mask-image:radial-gradient(circle closest-side,#000d 0%,#000c 24%,#0008 51%,#0003 75%,transparent 100%);
   mask-image:radial-gradient(circle closest-side,#000d 0%,#000c 24%,#0008 51%,#0003 75%,transparent 100%);
-  opacity:.56;transform-origin:center;
+  opacity:.52;transform-origin:center;
   animation:nx-chroma-flow 28s linear infinite;
   transition:opacity 600ms var(--nx-ease);
 }
+/* Native pixel-density drawing surface: no CSS scaling, rotation or texture sampling. */
 .nx-atmosphere-particles{
-  position:absolute;left:-14%;width:128%;height:72%;bottom:-1%;
-  background:url("/spectrum/chroma-tide.webp") center/100% auto no-repeat;
-  opacity:.91;transform-origin:50% 55%;
-  animation:nx-chroma-tide 14s ease-in-out infinite alternate;
-  transition:opacity 600ms var(--nx-ease);
+  position:absolute;left:0;width:100%;height:74%;bottom:1%;
+  opacity:.96;pointer-events:none;overflow:hidden;
+  transition:opacity 350ms var(--nx-ease);
 }
+.nx-particle-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .nx-atmosphere::after{
   content:"";position:absolute;inset:0;
   background:linear-gradient(180deg,#101214 0%,#10121488 13%,#10121400 35%,#10121400 76%,#10121480 96%,#101214 100%);
@@ -28,18 +28,12 @@
   0%{transform:translate3d(-50%,-50%,0) rotate(0deg)}
   100%{transform:translate3d(-50%,-50%,0) rotate(360deg)}
 }
-@keyframes nx-chroma-tide{
-  0%{transform:translate3d(-6%,3%,0) rotate(-7deg) scale(1.02)}
-  46%{transform:translate3d(3%,-6%,0) rotate(2deg) scale(1.08)}
-  100%{transform:translate3d(6%,2%,0) rotate(8deg) scale(1.02)}
-}
 .nx-workspace:has(.nx-composer:focus-within) .nx-atmosphere-light{opacity:.85}
 .nx-workspace:has(.nx-composer:focus-within) .nx-atmosphere-particles{opacity:1}
 .nx-app-shell[data-has-messages=true] .nx-workspace .nx-atmosphere-light{opacity:.10;animation-play-state:paused}
-.nx-app-shell[data-has-messages=true] .nx-workspace .nx-atmosphere-particles{opacity:0;animation-play-state:paused}
-.nx-app-shell[data-working=true] .nx-atmosphere-light,.nx-app-shell[data-working=true] .nx-atmosphere-particles,
-.nx-atmosphere[data-visible=false] .nx-atmosphere-light,.nx-atmosphere[data-visible=false] .nx-atmosphere-particles,
-.nx-prism[data-visible=false] .nx-prism-halo{animation-play-state:paused}
+.nx-app-shell[data-has-messages=true] .nx-workspace .nx-atmosphere-particles{opacity:0}
+.nx-app-shell[data-working=true] .nx-atmosphere-light,
+.nx-atmosphere[data-visible=false] .nx-atmosphere-light{animation-play-state:paused}
 .nx-atmosphere--pro .nx-atmosphere-particles{opacity:.32;bottom:auto;top:5%;height:45%}
 .nx-atmosphere--pro::after{background:linear-gradient(#101214 0%,transparent 20%,transparent 60%,#101214 100%)}
 .nx-workspace .nx-workspace-emblem{
@@ -73,7 +67,7 @@
 .nx-chroma-hero .nx-hero-actions{justify-content:center;margin-top:24px;gap:20px}
 .nx-chroma-hero .nx-hero-copy .nx-hero-note{font-size:12px;margin-top:12px;color:#b8bac2}
 .nx-atmosphere--landing .nx-atmosphere-light{top:70%;opacity:.72}
-.nx-atmosphere--landing .nx-atmosphere-particles{left:-6%;width:112%;bottom:-3%;height:70%;opacity:.88}
+.nx-atmosphere--landing .nx-atmosphere-particles{left:0;width:100%;bottom:1%;height:70%;opacity:.92}
 .nx-atmosphere--landing::after{background:linear-gradient(180deg,#101214 0%,#101214d4 14%,#10121430 45%,transparent 70%,#101214 100%)}
 .nx-prism{max-width:920px;margin:12px auto 0;position:relative;--nx-intent:#a8d8ff}
 .nx-prism[data-intent=learn]{--nx-intent:#a0eed4}
@@ -83,10 +77,8 @@
 .nx-prism-core{grid-area:1/2/3/3;position:relative;isolation:isolate;display:grid;place-items:center;min-width:0;height:306px}
 .nx-prism-halo{
   position:absolute;inset:50% auto auto 50%;width:322px;height:322px;
-  margin:-161px 0 0 -161px;background:url("/spectrum/prism-halo.webp") center/contain no-repeat;
-  animation:nx-prism-revolve 26s linear infinite;
+  margin:-161px 0 0 -161px;pointer-events:none;overflow:hidden;
 }
-@keyframes nx-prism-revolve{from{transform:rotate(0)}to{transform:rotate(360deg)}}
 .nx-prism-aura{position:absolute;width:305px;height:305px;border-radius:50%;background:radial-gradient(circle,transparent 23%,#101214b0 32%,#1012143b 56%,transparent 72%);z-index:-1}
 .nx-prism-mark{
   position:relative;width:100px;height:100px;border-radius:50%;display:grid;place-items:center;
@@ -151,10 +143,10 @@
   .nx-prism-choice::after{display:none}.nx-prism-icon{width:32px;height:32px;border-radius:9px}
   .nx-prism-example{display:block;margin-top:12px;padding:12px 14px}
   .nx-prism-example p{font-size:13px}.nx-prism-try{justify-content:flex-start;padding:0;margin-top:2px}
-  .nx-atmosphere--workspace .nx-atmosphere-particles{left:-30%;width:160%;height:64%;bottom:3%;background-size:auto 88%}
+  .nx-atmosphere--workspace .nx-atmosphere-particles{left:0;width:100%;height:72%;bottom:2%}
   .nx-atmosphere--workspace .nx-atmosphere-light{width:min(640px,170%);top:63%;opacity:.68}
   .nx-atmosphere--landing .nx-atmosphere-light{width:min(700px,185%);top:66%;opacity:.72}
-  .nx-atmosphere--landing .nx-atmosphere-particles{left:-30%;width:160%;height:65%;bottom:4%;background-size:auto 90%}
+  .nx-atmosphere--landing .nx-atmosphere-particles{left:0;width:100%;height:65%;bottom:4%}
   .nx-capability-arrow{top:18px;right:16px}
   .nx-model-band{margin-top:30px;padding-top:22px;gap:17px}
   .nx-model-names{gap:18px}
