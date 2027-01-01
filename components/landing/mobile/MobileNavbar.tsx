@@ -97,6 +97,7 @@ function MobileNavbar() {
                         </div>
                     </button>
 
+                    <Link href="/pro" className="text-xs font-semibold text-cyan-200">Pro</Link>
                     <Link
                         href="/chat"
                         className="

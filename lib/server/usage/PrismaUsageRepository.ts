@@ -1,12 +1,15 @@
 import type { PrismaClient } from "@prisma/client";
 import { AdmissionError, type UsageIdentity, type UsageLimit, type UsageWork } from "./UsagePolicy";
+import { EntitlementRepository } from "./EntitlementRepository";
 import type { UsageRepository } from "./UsageService";
 
 export class PrismaUsageRepository implements UsageRepository {
-    constructor(private readonly database:()=>Promise<PrismaClient>=async()=> (await import("../../prisma")).prisma) {}
+    constructor(private readonly database:()=>Promise<PrismaClient>=async()=> (await import("../../prisma")).prisma,
+        private readonly entitlement=new EntitlementRepository(database)) {}
     async reserve(id: string, identity: UsageIdentity, limits: UsageLimit[], work: UsageWork, now: Date): Promise<void> {
         const prisma=await this.database();
-        await prisma.$transaction(async tx => {
+        try { await prisma.$transaction(async tx => {
+            await this.entitlement.check(tx,identity,now,work);
             // Sorted lock order prevents deadlocks across instance-level requests.
             // All counters and the active lease commit or roll back together.
             for (const limit of limits) {
@@ -31,7 +34,11 @@ export class PrismaUsageRepository implements UsageRepository {
                 throw new AdmissionError(429,"Too many active requests. Try again shortly.");
             }
             await tx.usageLease.create({data:{id,subject:identity.subject,expiresAt:new Date(now.getTime()+300000)}});
-        },{maxWait:4000,timeout:8000});
+        },{maxWait:4000,timeout:8000}); } catch(error) {
+            // A rejected reservation rolls back quota increments, not identity knowledge.
+            if(error instanceof AdmissionError && [402,429].includes(error.status))await this.entitlement.status(identity,now);
+            throw error;
+        }
     }
     async release(id: string): Promise<void> {
         const prisma=await this.database();

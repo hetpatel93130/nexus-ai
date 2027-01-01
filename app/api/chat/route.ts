@@ -61,7 +61,7 @@ export async function POST(request: Request) {
         // Admission occurs before decompression/document parsing or provider work.
         const attachments=await AttachmentMapper.fromFiles(files);
         const stream=chatService.streamConversation(messages,attachments.images,attachments.documents,
-            location,admission.identity.userId,request.signal);
+            location,admission.identity.userId,request.signal,image);
         const headers=new Headers({
             "Content-Type":"application/x-ndjson; charset=utf-8",
             "Cache-Control":"no-cache, no-transform",

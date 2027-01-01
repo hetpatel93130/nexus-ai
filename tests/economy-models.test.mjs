@@ -58,7 +58,7 @@ test("OpenRouter image adapter sends one correctly configured request per model"
         assert.equal(attempts,1);
     } finally {if(previous===undefined)delete process.env.OPENROUTER_API_KEY;else process.env.OPENROUTER_API_KEY=previous;}
 });
-test("image admission uses OpenRouter credentials but remains explicitly gated",()=>{
+test("image admission uses OpenRouter credentials and shares guest limits",()=>{
     const keys=["OPENROUTER_API_KEY","OPENAI_API_KEY","NEXUS_IMAGE_CATALOG_JSON","NEXUS_IMAGE_GENERATION_ENABLED"];
     const before=Object.fromEntries(keys.map(k=>[k,process.env[k]]));
     try {
@@ -71,7 +71,7 @@ test("image admission uses OpenRouter credentials but remains explicitly gated",
         process.env.OPENROUTER_API_KEY="mock-key";
         assert.equal(configuredImageCatalog().length,2);
         assert.ok(usageLimits(account,work).length);
-        assert.throws(()=>usageLimits({subject:"guest:test",authenticated:false},work),e=>e.status===401);
+        assert.ok(usageLimits({subject:"guest:test",authenticated:false},work).every(limit=>limit.images>=1));
     } finally {for(const k of keys){if(before[k]===undefined)delete process.env[k];else process.env[k]=before[k];}}
 });
 

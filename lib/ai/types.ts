@@ -31,6 +31,7 @@ export interface GenerateOptions {
      * Filled automatically by the AIOrchestrator.
      */
     userId?: string;
+    imageAdmission?: boolean;
     signal?: AbortSignal;
     toolEvidence?: string;
     contextPrepared?: boolean;

@@ -6,6 +6,7 @@ import Sidebar from "../Sidebar";
 import WorkspaceHome from "../workspace/WorkspaceHome";
 import MessageList from "../messages/MessageList";
 import Composer from "../composer/Composer";
+import UsageStrip from "../UsageStrip";
 import SearchPalette from "../search/SearchPalette";
 import { ChevronRight } from "lucide-react";
 import FloatingSidebarTrigger from "../sidebar/FloatingSidebarTrigger";
@@ -417,6 +418,7 @@ lg:py-3
             lg:py-4
         "
                     >
+                        <UsageStrip />
                         <Composer
                             value={input}
                             files={files}

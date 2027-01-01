@@ -24,6 +24,7 @@ export class CapabilityExecutor {
         switch (task.type) {
 
             case TaskType.IMAGE_GENERATION: {
+                if(options.imageAdmission!==true)throw new Error("Image generation requires a reserved image allowance.");
 
                 if (process.env.NEXUS_IMAGE_GENERATION_ENABLED !== "true") {
                     return { text: "Image generation is not enabled yet.",

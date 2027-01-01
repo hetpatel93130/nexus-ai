@@ -3,6 +3,8 @@ export interface UsageIdentity {
     subject: string;
     authenticated: boolean;
     network?: string;
+    device?: string;
+    signal?: string;
     cookie?: string;
     userId?: string;
 }
@@ -21,7 +23,8 @@ export interface UsageLimit {
 }
 
 export class AdmissionError extends Error {
-    constructor(readonly status: number, message: string) { super(message); }
+    cookie?:string;
+    constructor(readonly status: number, message: string,readonly code?:string) { super(message); }
 }
 
 function readLimit(name: string, fallback: number): number {
@@ -43,7 +46,6 @@ export function estimateWork(messageCharacters: number, attachmentCount = 0, ima
 }
 
 export function usageLimits(identity: UsageIdentity, work: UsageWork, now = new Date()): UsageLimit[] {
-    if (work.images && !identity.authenticated) throw new AdmissionError(401, "Sign in to generate images.");
     if (work.images && process.env.NEXUS_IMAGE_GENERATION_ENABLED !== "true") {
         throw new AdmissionError(403, "Image generation is not enabled yet.");
     }
@@ -60,17 +62,17 @@ export function usageLimits(identity: UsageIdentity, work: UsageWork, now = new 
     const limits = [
         daily("global", readLimit("NEXUS_GLOBAL_DAILY_REQUESTS", 1000),
             readLimit("NEXUS_GLOBAL_DAILY_TOKEN_UNITS", 100_000_000), readLimit("NEXUS_GLOBAL_DAILY_IMAGES", 20)),
-        daily(identity.subject, identity.authenticated ? readLimit("NEXUS_ACCOUNT_DAILY_REQUESTS", 50) : readLimit("NEXUS_GUEST_DAILY_REQUESTS", 5),
-            identity.authenticated ? readLimit("NEXUS_ACCOUNT_DAILY_TOKEN_UNITS", 5_000_000) : readLimit("NEXUS_GUEST_DAILY_TOKEN_UNITS", 600_000),
-            identity.authenticated ? readLimit("NEXUS_ACCOUNT_DAILY_IMAGES", 2) : 0),
+        daily(identity.subject, identity.authenticated ? readLimit("NEXUS_ACCOUNT_DAILY_REQUESTS", 100) : readLimit("NEXUS_GUEST_DAILY_REQUESTS", 33),
+            identity.authenticated ? readLimit("NEXUS_ACCOUNT_DAILY_TOKEN_UNITS", 10_000_000) : readLimit("NEXUS_GUEST_DAILY_TOKEN_UNITS", 4_000_000),
+            identity.authenticated ? readLimit("NEXUS_ACCOUNT_DAILY_IMAGES", 10) : 3),
         { id: `minute:${minute}:${identity.subject}`, requests: readLimit("NEXUS_REQUESTS_PER_MINUTE", 6),
             tokenUnits: 1_000_000_000, images: 20, expiresAt: minuteEnd },
     ];
     if (!identity.authenticated) {
         limits.push(daily("guest-pool", readLimit("NEXUS_GUEST_POOL_DAILY_REQUESTS", 150),
-            readLimit("NEXUS_GUEST_POOL_DAILY_TOKEN_UNITS", 15_000_000), 0));
+            readLimit("NEXUS_GUEST_POOL_DAILY_TOKEN_UNITS", 15_000_000), 20));
         if (identity.network) limits.push(daily(`network:${identity.network}`,
-            readLimit("NEXUS_NETWORK_DAILY_GUEST_REQUESTS", 30), 3_000_000, 0));
+            readLimit("NEXUS_NETWORK_DAILY_GUEST_REQUESTS", 33), 4_000_000, 3));
     }
     return limits.sort((a,b)=>a.id.localeCompare(b.id));
 }

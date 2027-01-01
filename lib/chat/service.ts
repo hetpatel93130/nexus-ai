@@ -74,7 +74,8 @@ export class ChatService {
             longitude: number;
         },
         userId?: string,
-        signal?: AbortSignal
+        signal?: AbortSignal,
+        imageAdmission = false
     ): ReadableStream<Uint8Array> {
         const cancellation = new AbortController();
         const stream = aiManager.generateStream({
@@ -83,6 +84,7 @@ export class ChatService {
             documents,
             location,
             userId,
+            imageAdmission,
             signal: signal ? AbortSignal.any([signal, cancellation.signal]) : cancellation.signal,
         });
 

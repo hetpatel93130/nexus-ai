@@ -106,3 +106,45 @@ model RouteRuntime {
 
   @@index([updatedAt])
 }
+
+// Permanent starter allowance; only opaque, server-generated identity keys.
+model EntitlementLock {
+  id String @id
+}
+model TrialGrant {
+  id       String       @id
+  messages Int          @default(0)
+  images   Int          @default(0)
+  aliases  TrialAlias[]
+  networks TrialNetworkGrant[]
+}
+model TrialAlias {
+  key     String     @id
+  grantId String
+  grant   TrialGrant @relation(fields: [grantId], references: [id], onDelete: Cascade)
+  @@index([grantId])
+}
+model TrialNetworkGrant {
+  networkKey String
+  grantId    String
+  grant      TrialGrant @relation(fields: [grantId], references: [id], onDelete: Cascade)
+  @@id([networkKey, grantId])
+  @@index([grantId])
+}
+model ProSubscription {
+  userId            String    @id
+  providerId        String?   @unique
+  checkoutUrl       String?
+  checkoutExpiresAt DateTime?
+  periodStart       DateTime?
+  periodEnd         DateTime?
+  messages          Int       @default(0)
+  images            Int       @default(0)
+  lastPaymentId     String?
+  cancelAtEnd       Boolean   @default(false)
+  updatedAt         DateTime  @default(now())
+}
+model ProPayment {
+  id       String  @id
+  refunded Boolean @default(false)
+}

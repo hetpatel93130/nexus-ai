@@ -55,6 +55,7 @@ function prismaAdapter(db) {
             usageLease:leaseModel(tx),
         })),
         $executeRaw:async(strings,...values)=>(await query(db,strings,values)).affectedRows,
+        $queryRaw:async(strings,...values)=>(await query(db,strings,values)).rows,
         usageLease:leaseModel(db),
         routeRuntime:{
             findUnique:async({where})=>(await db.query('SELECT * FROM "RouteRuntime" WHERE "key"=$1',[where.key])).rows[0]??null,
@@ -75,6 +76,8 @@ async function withDB(callback) {
     try {
         await db.exec(readFileSync(new URL("../prisma/migrations/20270101090000_add_usage_admission/migration.sql",import.meta.url),"utf8"));
         await db.exec(readFileSync(new URL("../prisma/migrations/20270101091000_add_route_runtime/migration.sql",import.meta.url),"utf8"));
+        await db.exec(readFileSync(new URL("../prisma/migrations/20270101120000_add_lifetime_entitlements/migration.sql",import.meta.url),"utf8"));
+        await db.exec('CREATE TABLE "UserUsage" ("userId" TEXT PRIMARY KEY, "successfulMessages" INTEGER NOT NULL DEFAULT 0)');
         await callback(db,prismaAdapter(db));
     } finally {await db.close();}
 }
@@ -88,8 +91,8 @@ test("signed guest cookie is stable and tampering changes the identity",()=>{
     assert.notEqual(bad.subject,first.subject);
     assert.ok(!first.subject.includes(cookie));
 });
-test("guest cannot generate images and all guests share a pool",()=>{
-    assert.throws(()=>usageLimits(identity,{...work,images:1},now),error=>error instanceof AdmissionError&&error.status===401);
+test("guest image generation remains gated and all guests share a pool",()=>{
+    assert.throws(()=>usageLimits(identity,{...work,images:1},now),error=>error instanceof AdmissionError&&error.status===403);
     assert.ok(usageLimits(identity,work,now).some(limit=>limit.id.includes("guest-pool")));
     assert.ok(estimateWork(1000,1).tokenUnits>estimateWork(1000).tokenUnits);
 });
@@ -270,4 +273,98 @@ test("complex weather plus live research does not discard current weather",()=>{
     assert.ok(!planned.direct);
     assert.ok(planned.steps.some(step=>step.kind==="weather"));
     assert.ok(planned.steps.some(step=>step.kind==="search"));
+});
+
+test("lifetime allowance merges guest and Google account across sessions, IPs, and dates",async()=>{
+    const {EntitlementRepository}=await import("../lib/server/usage/EntitlementRepository.ts");
+    await withDB(async(db,adapter)=>{
+        const repo=new EntitlementRepository(async()=>adapter);
+        const service=new UsageService(new PrismaUsageRepository(async()=>adapter,repo));
+        const guest={subject:"guest:a",device:"guest:a",signal:"signal:shared",network:"net:home",authenticated:false};
+        const account={...guest,subject:"account:a",authenticated:true,userId:"user-a"};
+        const spend=async(who,when=now)=>{const a=await service.admit(who,work,when);await a.release();};
+        for(let i=0;i<10;i++)await spend(guest,new Date(now.getTime()+Math.floor(i/4)*60000));
+        assert.equal((await repo.status(account,now)).messagesLeft,20);
+        const tomorrow=new Date(now.getTime()+86400000);
+        const rotated={...guest,subject:"guest:rotated",device:"guest:rotated"};
+        assert.equal((await repo.status(rotated,tomorrow)).messagesLeft,20);
+        const otherNetwork={...account,device:"guest:new-network",signal:"signal:away",network:"net:away"};
+        for(let i=0;i<20;i++)await spend(otherNetwork,new Date(tomorrow.getTime()+Math.floor(i/4)*60000));
+        assert.equal((await repo.status(guest,tomorrow)).messagesLeft,0);
+        await assert.rejects(spend(rotated,tomorrow),e=>e.status===402);
+        await assert.rejects(spend(otherNetwork,tomorrow),e=>e.status===402);
+        const differentUA={...guest,subject:"guest:other",device:"guest:other",signal:"signal:other"};
+        // Counts propagate to every linked network, even after use on a different IP.
+        assert.equal((await repo.status(differentUA,tomorrow)).messagesLeft,0);
+        await assert.rejects(spend(differentUA,tomorrow),e=>e.status===402);
+    });
+});
+test("separate images and messages, lifetime IP pool defeats cookie and UA rotation",async()=>{
+    const {EntitlementRepository}=await import("../lib/server/usage/EntitlementRepository.ts");
+    await env("NEXUS_IMAGE_GENERATION_ENABLED","true",()=>env("OPENROUTER_API_KEY","mock-only",()=>withDB(async(db,adapter)=>{
+        const repo=new EntitlementRepository(async()=>adapter);
+        const service=new UsageService(new PrismaUsageRepository(async()=>adapter,repo));
+        const guest={subject:"guest:original",device:"guest:original",network:"net:one",signal:"signal:one",authenticated:false};
+        const reserve=async(who,w,when)=>{const a=await service.admit(who,w,when);await a.release();};
+        for(let i=0;i<3;i++) await reserve(guest,{...work,images:1},now);
+        assert.equal((await repo.status(guest,now)).messagesLeft,30);
+        const tomorrow=new Date(now.getTime()+86400000);
+        const rotated={...guest,subject:"guest:fresh",device:"guest:fresh",signal:"signal:new"};
+        assert.equal((await repo.status(rotated,tomorrow)).imagesLeft,0);
+        await assert.rejects(reserve(rotated,{...work,images:1},tomorrow),e=>e.status===402);
+        for(let i=0;i<30;i++)await reserve(guest,work,new Date(tomorrow.getTime()+Math.floor(i/4)*60000));
+        const later=new Date(tomorrow.getTime()+86400000);
+        assert.equal((await repo.status(rotated,later)).messagesLeft,0);
+        await assert.rejects(reserve(rotated,work,later),e=>e.status===402);
+        const rows=(await db.query(`SELECT sum(g."messages")::int AS "messages",sum(g."images")::int AS "images" FROM "TrialNetworkGrant" n JOIN "TrialGrant" g ON n."grantId"=g."id" WHERE n."networkKey"='net:one'`)).rows;
+        assert.deepEqual(rows,[{messages:30,images:3}]);
+    })));
+});
+test("simultaneous final free requests cannot overspend; legacy successful history imports once",async()=>{
+    const {EntitlementRepository}=await import("../lib/server/usage/EntitlementRepository.ts");
+    await withDB(async(db,adapter)=>{
+        const repo=new EntitlementRepository(async()=>adapter);
+        const service=new UsageService(new PrismaUsageRepository(async()=>adapter,repo));
+        const guest={subject:"account:legacy",authenticated:true,userId:"legacy-user",device:"guest:x",network:"net:x"};
+        await db.query('INSERT INTO "UserUsage" ("userId","successfulMessages") VALUES ($1,29)',["legacy-user"]);
+        assert.equal((await repo.status(guest,now)).messagesLeft,1);
+        assert.equal((await repo.status(guest,now)).messagesLeft,1);
+        const results=await Promise.allSettled([service.admit(guest,work,now),service.admit(guest,work,now)]);
+        assert.equal(results.filter(r=>r.status==="fulfilled").length,1);
+        assert.equal(results.filter(r=>r.status==="rejected"&&r.reason.status===402).length,1);
+        assert.equal((await repo.status(guest,now)).messagesLeft,0);
+    });
+});
+test("Razorpay verified payment unlocks Pro once; duplicate, refund and invalid events do not refill",async()=>{
+    const {RazorpayBilling,verifyWebhook,assertMonthlyPlan}=await import("../lib/server/billing/RazorpayBilling.ts");
+    const {EntitlementRepository}=await import("../lib/server/usage/EntitlementRepository.ts");
+    const {createHmac}=await import("node:crypto");
+    await withDB(async(db,adapter)=>{
+        const billing=new RazorpayBilling(async()=>adapter);
+        const ent=new EntitlementRepository(async()=>adapter);
+        const service=new UsageService(new PrismaUsageRepository(async()=>adapter,ent));
+        const account={subject:"account:a",authenticated:true,userId:"user-paid",network:"net:a"};
+        await db.query('INSERT INTO "ProSubscription" ("userId","providerId") VALUES ($1,$2)',[account.userId,"sub_123456"]);
+        const raw=Buffer.from('{"example":true}'),signature=createHmac("sha256","test-secret").update(raw).digest("hex");
+        assert.ok(verifyWebhook(raw,signature,"test-secret"));
+        assert.ok(!verifyWebhook(Buffer.from("{}"),signature,"test-secret"));
+        const plan={id:"plan_abcdef",period:"monthly",interval:1,item:{amount:30000,currency:"INR"}};
+        assertMonthlyPlan(plan,plan.id);
+        assert.throws(()=>assertMonthlyPlan({...plan,item:{amount:100,currency:"INR"}},plan.id));
+        const current=new Date();
+        const start=new Date(current.getTime()-60000),end=new Date(current.getTime()+29*86400000);
+        const sub={id:"sub_123456",plan_id:plan.id,quantity:1,current_start:Math.floor(start.getTime()/1000),current_end:Math.floor(end.getTime()/1000)};
+        const payment={id:"pay_123456",amount:30000,currency:"INR",status:"captured"};
+        const event={event:"subscription.charged",payload:{subscription:{entity:sub},payment:{entity:payment}}};
+        assert.equal((await ent.status(account,current)).plan,"free");
+        await assert.rejects(billing.processEvent({...event,payload:{...event.payload,payment:{entity:{...payment,amount:100}}}},plan.id),e=>e.status===400);
+        await billing.processEvent(event,plan.id);
+        assert.equal((await ent.status(account,current)).messagesLeft,500);
+        const lease=await service.admit(account,work,current);await lease.release();
+        await billing.processEvent(event,plan.id);
+        assert.equal((await ent.status(account,current)).messagesLeft,499);
+        await billing.processEvent({event:"refund.processed",payload:{refund:{entity:{payment_id:payment.id,status:"processed",amount:30000}}}},plan.id);
+        await billing.processEvent(event,plan.id);
+        assert.equal((await ent.status(account,new Date(Date.now()+1000))).plan,"free");
+    });
 });

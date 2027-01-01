@@ -40,6 +40,7 @@ export interface Message {
     image?: {
         url?: string;
         base64?: string;
+        mediaType?: string;
         revisedPrompt?: string;
     };
 

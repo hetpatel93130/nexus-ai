@@ -21,32 +21,32 @@ The same prepared request powers streaming and non-streaming. Invalid JSON is bu
 
 ## Database and deployment order
 
-1. Use a staging Neon/Postgres database. Back up production before a future deploy. Apply the two additive migrations using `npx prisma migrate deploy` on staging, then `npx prisma generate`.
+1. Use a staging Neon/Postgres database. Back up production before a future deploy. Apply the three additive migrations using `npx prisma migrate deploy` on staging, then `npx prisma generate`.
 2. Configure existing `DATABASE_URL`, `NEXTAUTH_SECRET`, OAuth and provider credentials securely in the deployment environment, never in this public repository. Missing Maps/LLM keys no longer prevent unrelated startup.
 3. Verify login, guests, quota 429, provider outage recovery, file parsing, response streaming and cancellations. No real credential access, live migration or deployment occurred while creating this branch.
-4. Keep UI image generation disabled until the new image result contract is wired to its UI. Use controlled signed-in API calls to test the backend only after reviewing the limits and provider charges.
+4. Keep image generation and billing disabled until controlled staging checks of the UI, provider charges and payment lifecycle pass. See NEXUS_PRO.md.
 5. Schedule `npm run usage:maintenance` daily to prune expired leases and counters older than seven days. Admission leases expire in five minutes if a worker disappears; explicit completion/cancellation releases them earlier.
 
 ## Admission defaults (UTC day; configurable)
 
-These counters reserve **attempted work**, not exact billed tokens or successful answers; failed attempts are not refunded. Existing `UserUsage.successfulMessages` history is not repurposed. Guests get a signed HttpOnly cookie, an overall guest pool and optional network secondary guard; the cookie is not a perfect identity, and a global cap limits rotation abuse. No raw IPs or prompts are stored in quota/health tables.
+These counters reserve **attempted work**, not exact billed tokens or successful answers; failed attempts are not refunded. Lifetime trial entitlements reserve 30 messages and 3 independent images, including existing account successful-message history imported once. Guests get a signed HttpOnly cookie, a trusted network secondary guard and an overall guest pool; see NEXUS_PRO.md for strict shared-network behavior and limitations. No raw IPs or prompts are stored in quota/health tables.
 
 | Variable | Default |
 |---|---:|
-| NEXUS_ACCOUNT_DAILY_REQUESTS | 50 |
-| NEXUS_GUEST_DAILY_REQUESTS | 5 |
+| NEXUS_ACCOUNT_DAILY_REQUESTS | 100 |
+| NEXUS_GUEST_DAILY_REQUESTS | 33 |
 | NEXUS_GUEST_POOL_DAILY_REQUESTS | 150 |
 | NEXUS_GLOBAL_DAILY_REQUESTS | 1000 |
-| NEXUS_ACCOUNT_DAILY_TOKEN_UNITS | 5000000 |
-| NEXUS_GUEST_DAILY_TOKEN_UNITS | 600000 |
+| NEXUS_ACCOUNT_DAILY_TOKEN_UNITS | 10000000 |
+| NEXUS_GUEST_DAILY_TOKEN_UNITS | 4000000 |
 | NEXUS_GLOBAL_DAILY_TOKEN_UNITS | 100000000 |
 | NEXUS_GUEST_POOL_DAILY_TOKEN_UNITS | 15000000 |
 | NEXUS_REQUESTS_PER_MINUTE | 6 |
-| NEXUS_NETWORK_DAILY_GUEST_REQUESTS | 30 |
-| NEXUS_ACCOUNT_DAILY_IMAGES | 2 |
+| NEXUS_NETWORK_DAILY_GUEST_REQUESTS | 33 |
+| NEXUS_ACCOUNT_DAILY_IMAGES | 10 |
 | NEXUS_GLOBAL_DAILY_IMAGES | 20 |
 
-A maximum of 40 leases globally, 3 concurrently per signed-in account and 1 per guest also applies. Network limits are optional and only use `NEXUS_TRUSTED_IP_HEADER` if your trusted reverse proxy overwrites that header; do not set it to a spoofable client header. Anonymous rotation is bounded by the guest pool and global quotas, not detected by hardware fingerprinting. Image generation requires a signed-in account, an enabled feature and reviewed configuration. Intent and output budgets cap the number of provider attempts; admission units are conservative estimates, not actual costs.
+A maximum of 40 leases globally, 3 concurrently per signed-in account and 1 per guest also applies. Production free access requires a trusted network signal. Vercel uses its overwritten x-forwarded-for header by default; set `NEXUS_TRUSTED_IP_HEADER` only when your trusted reverse proxy overwrites it. Identity rotation is bounded by persistent network/alias grants, guest pool and global quotas, not detected by hardware fingerprinting. Image generation requires an enabled feature and reviewed configuration; free guest and signed-in images share the lifetime allowance. Intent and output budgets cap the number of provider attempts; admission units are conservative estimates, not actual costs.
 
 Set `NEXUS_SHARED_HEALTH=false` only for isolated development. Explicit memory writes are enabled by default for signed-in users (e.g. “remember name: Het”, “show my memories”, “forget name”, “forget all memories”); set `NEXUS_MEMORY_ENABLED=false` to disable retrieval/writes. Ordinary chat never automatically stores profile memories. Credentials are rejected by the explicit extractor.
 
@@ -78,7 +78,7 @@ The application defaults to a conservative $0.05 estimated LLM-only request expo
 
 ## Image orchestration
 
-Default off: `NEXUS_IMAGE_GENERATION_ENABLED=false`. Built-in OpenRouter GPT and Gemini image profiles use the existing OpenRouter key; an explicit reviewed `NEXUS_IMAGE_CATALOG_JSON` can replace the defaults and include direct OpenAI profiles. Before enabling for signed-in staging users, review estimated prices and actual usage, moderation, and UI wiring. See ECONOMY_MODELS.md.
+Default off: `NEXUS_IMAGE_GENERATION_ENABLED=false`. Built-in OpenRouter GPT and Gemini image profiles use the existing OpenRouter key; an explicit reviewed `NEXUS_IMAGE_CATALOG_JSON` can replace the defaults and include direct OpenAI profiles. Before enabling, review estimated prices and actual usage, moderation, and the integrated chat UI. See ECONOMY_MODELS.md.
 
 Each profile must provide an actual compatible API ID, `provider: "openai"`, `"openrouter-gpt"` or `"openrouter-gemini"`, HTTPS `metadataSource`, valid `verifiedAt`, measured scores for `photorealism`, `typography`, `creative`, `general` (0–100), and an exact considered price quote matrix `prices` with keys such as `1024x1024:medium`, `1536x1024:high` (USD). Use verified provider quotes; some providers bill variable tokens, so quotes are not actual bills. `NEXUS_MAX_IMAGE_USD` defaults to 0.10 USD quoted per image. The selector keeps the requested quality/size, maximizes expected quality/value within the price cap, generates one image and never silently downgrades a requested high-quality image to a cheaper one. Image editing and automatic provider-price refresh remain out of scope.
 
