@@ -5,12 +5,22 @@ import { TaskType } from "../types/Task";
 import type { Task } from "../types/Task";
 
 export class ContextFilter {
+    constructor(private readonly defaultMaxCost?:number) {}
     filter(
         models: ModelNode[],
         task: Task,
     ): ModelNode[] {
 
+        const cap=process.env.NEXUS_MAX_LLM_REQUEST_USD;
+        const maxCost=cap===undefined?this.defaultMaxCost:Number(cap);
         return models.filter((model) => {
+            if(maxCost!==undefined) {
+                const {inputPerMillion,outputPerMillion}=model.pricing;
+                if(!Number.isFinite(maxCost)||maxCost<0||inputPerMillion===null||outputPerMillion===null) return false;
+                const estimate=(inputPerMillion*task.estimatedTokens + outputPerMillion*(task.estimatedOutputTokens??2048))/1_000_000;
+                // Three candidates, two attempts each: conservative LLM-only exposure.
+                if(estimate*6>maxCost*(1-(process.env.NEXUS_SEMANTIC_ROUTER_MODEL?0.1:0)-(process.env.NEXUS_NATIVE_TOOL_PLANNER_MODEL?0.1:0)))return false;
+            }
 
             // -------------------------
             // Image Generation
@@ -73,8 +83,9 @@ export class ContextFilter {
             // -------------------------
 
             if (
-                task.estimatedTokens >
-                model.limits.contextWindow
+                task.estimatedTokens + (task.estimatedOutputTokens ?? 0) >
+                model.limits.contextWindow ||
+                (task.estimatedOutputTokens ?? 0) > model.limits.maxOutputTokens
             ) {
                 return false;
             }

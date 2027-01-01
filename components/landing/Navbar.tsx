@@ -82,6 +82,7 @@ export default function Navbar() {
                     </nav>
 
                     {/* CTA */}
+                    <Link href="/pro" className="text-sm font-medium text-cyan-200 hover:text-white">Nexus Pro</Link>
 
                     <Link
                         href="/chat"

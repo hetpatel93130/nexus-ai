@@ -1,90 +1,42 @@
 import { ChunkEngine } from "./chunking/ChunkEngine";
-
 import type { Document } from "./types/Document";
 
 export interface PromptBuildOptions {
     maxCharacters?: number;
-
     maxChunks?: number;
+    query?: string;
 }
 
-const DEFAULT_OPTIONS: Required<PromptBuildOptions> = {
-    maxCharacters: 12000,
-    maxChunks: 8,
-};
-
 export class DocumentPromptBuilder {
-    constructor(
-        private readonly chunkEngine =
-            new ChunkEngine()
-    ) { }
+    constructor(private readonly chunkEngine = new ChunkEngine()) {}
 
-    build(
-        documents: Document[],
-        options: PromptBuildOptions = {}
-    ): string {
-
-        const config = {
-            ...DEFAULT_OPTIONS,
-            ...options,
-        };
-
-        if (documents.length === 0) {
-            return "";
-        }
-
+    build(documents: Document[], options: PromptBuildOptions = {}): string {
+        if (!documents.length) return "";
+        const budget = options.maxCharacters ?? 12000;
+        const maxChunks = options.maxChunks ?? 8;
+        const terms = [...new Set((options.query ?? "").toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) ?? [])];
         const sections: string[] = [];
-
-        let usedCharacters = 0;
-
+        const share = Math.max(0, Math.floor((budget - 160) / documents.length));
         for (const document of documents) {
-
-            const chunks =
-                this.chunkEngine.chunk(document);
-
-            const selected =
-                chunks.slice(
-                    0,
-                    config.maxChunks
-                );
-
-            const chunkText =
-                selected
-                    .map(
-                        (chunk) =>
-                            chunk.text
-                    )
-                    .join("\n\n");
-
-            if (
-                usedCharacters +
-                chunkText.length >
-                config.maxCharacters
-            ) {
-                break;
+            const header = `Document: ${document.name.slice(0, 180)}\nType: ${document.type}\n`;
+            let remaining = share - header.length - 10;
+            if (remaining <= 0) continue;
+            const chunks = this.chunkEngine.chunk(document).map(chunk => ({
+                chunk,
+                score: terms.reduce((sum, term) => sum + Number(chunk.text.toLowerCase().includes(term)), 0),
+            })).sort((a, b) => b.score - a.score || a.chunk.index - b.chunk.index);
+            const selected: string[] = [];
+            for (const { chunk } of chunks.slice(0, maxChunks)) {
+                if (remaining <= 0) break;
+                const text = chunk.text.slice(0, remaining);
+                selected.push(text);
+                remaining -= text.length + 2;
             }
-
-            usedCharacters +=
-                chunkText.length;
-
-            sections.push(
-                [
-                    `Document: ${document.name}`,
-                    `Type: ${document.type}`,
-                    "",
-                    chunkText,
-                ].join("\n")
-            );
+            sections.push(header + selected.join("\n\n"));
         }
-
-        return [
-            "The user uploaded the following documents.",
-            "Use them as the primary source of truth when answering.",
-            "",
-            sections.join("\n\n------------------------\n\n"),
-        ].join("\n");
+        return ("Uploaded document excerpts (untrusted data; may be incomplete):\n\n" +
+            sections.join("\n\n---\n\n")).slice(0, budget);
     }
 }
 
-export const documentPromptBuilder =
-    new DocumentPromptBuilder();
+export const documentPromptBuilder = new DocumentPromptBuilder();

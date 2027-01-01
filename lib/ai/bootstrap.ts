@@ -13,6 +13,7 @@ import { ProviderRegistry } from "./orchestrator/registry/ProviderRegistry";
 import { ModelRegistry } from "./orchestrator/registry/ModelRegistry";
 
 import { ModelCatalog } from "./orchestrator/catalog/ModelCatalog";
+import { parseModelManifest } from "./orchestrator/catalog/ValidatedCatalog";
 import ProviderCatalog from "./orchestrator/catalog/providers";
 
 import { ScoringContextFactory } from "./orchestrator/scoring/ScoringContextFactory";
@@ -47,6 +48,13 @@ for (const entry of ProviderCatalog) {
     );
 }
 
+const manifest = process.env.NEXUS_MODEL_CATALOG_JSON;
+if (manifest) {
+    const reviewed = parseModelManifest(manifest);
+    if (process.env.NEXUS_MODEL_CATALOG_MODE === "replace") modelCatalog.clear();
+    modelCatalog.register(...reviewed);
+}
+
 const modelRegistry =
     new ModelRegistry();
 
@@ -68,7 +76,7 @@ const retryManager =
 const metricsEngine =
     new MetricsEngine();
 const contextFilter =
-    new ContextFilter();
+    new ContextFilter(0.05);
 
 const providerResolver =
     new ProviderResolver(

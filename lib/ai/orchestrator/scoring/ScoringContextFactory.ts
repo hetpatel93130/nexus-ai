@@ -21,23 +21,27 @@ export class ScoringContextFactory {
         const policy =
             policyEngine.resolve(task);
 
+        // The former context weight was unimplemented. Normalize the active
+        // factors; context is already a hard eligibility check.
+        const total = policy.capabilityWeight + policy.qualityWeight + policy.healthWeight +
+            policy.latencyWeight + policy.costWeight + policy.preferenceWeight;
         return {
             task,
 
             candidateModels,
 
             weights: {
-                capability: policy.capabilityWeight,
+                capability: policy.capabilityWeight / total,
 
-                quality: policy.qualityWeight,
+                quality: policy.qualityWeight / total,
 
-                health: policy.healthWeight,
+                health: policy.healthWeight / total,
 
-                latency: policy.latencyWeight,
+                latency: policy.latencyWeight / total,
 
-                cost: policy.costWeight,
+                cost: policy.costWeight / total,
 
-                preference: policy.preferenceWeight,
+                preference: policy.preferenceWeight / total,
 
                 thresholds: {
                     maxLatency: 2000,

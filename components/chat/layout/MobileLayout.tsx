@@ -3,6 +3,7 @@
 import WorkspaceHome from "../workspace/WorkspaceHome";
 import MessageList from "../messages/MessageList";
 import Composer from "../composer/Composer";
+import UsageStrip from "../UsageStrip";
 
 import type {
     ChatAttachment,
@@ -33,6 +34,7 @@ interface MobileLayoutProps {
     onInputChange: (value: string) => void;
     onFilesChange: (files: ChatAttachment[]) => void;
     onSend: () => void;
+    onStop: () => void;
 }
 
 export default function MobileLayout({
@@ -43,6 +45,7 @@ export default function MobileLayout({
     onInputChange,
     onFilesChange,
     onSend,
+    onStop,
 }: MobileLayoutProps) {
     const hasMessages = messages.length > 0;
     const [sidebarOpen, setSidebarOpen] =
@@ -416,13 +419,15 @@ hover:text-cyan-300
         sm:py-3
     "
                 >
-                    <Composer
+                    <UsageStrip />
+                        <Composer
                         value={input}
                         files={files}
                         loading={isLoading}
                         onChange={onInputChange}
                         onFilesChange={onFilesChange}
                         onSend={onSend}
+                        onStop={onStop}
                     />
                 </div>
             </footer>

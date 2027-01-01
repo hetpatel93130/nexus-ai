@@ -1,31 +1,19 @@
 import { NextResponse } from "next/server";
 import { TavilyProvider } from "@/lib/search";
+import { admitRequest, admissionErrorResponse } from "@/lib/server/usage/admitRequest";
+import { AdmissionError, estimateWork } from "@/lib/server/usage/UsagePolicy";
 
 export async function GET(request: Request) {
-    const { searchParams } = new URL(request.url);
-
-    const query =
-        searchParams.get("q") ?? "latest AI news";
-
+    let admission: Awaited<ReturnType<typeof admitRequest>> | undefined;
     try {
-        const provider = new TavilyProvider();
-
-        const result = await provider.search(query);
-
-        return NextResponse.json(result);
-    } catch (error) {
-        
-
-        return NextResponse.json(
-            {
-                error:
-                    error instanceof Error
-                        ? error.message
-                        : "Unknown error",
-            },
-            {
-                status: 500,
-            }
-        );
-    }
+        const query = new URL(request.url).searchParams.get("q")?.trim();
+        if (!query || query.length > 2000) throw new AdmissionError(400,"Search requires a valid query.");
+        admission=await admitRequest(request,estimateWork(query.length));
+        const result=await new TavilyProvider().search(query,AbortSignal.any([request.signal,AbortSignal.timeout(30000)]));
+        const response=NextResponse.json(result,{headers:{"Cache-Control":"no-store"}});
+        if(admission.identity.cookie) response.headers.append("Set-Cookie",admission.identity.cookie);
+        return response;
+    } catch(error) {
+        return admissionErrorResponse(error);
+    } finally { await admission?.release(); }
 }

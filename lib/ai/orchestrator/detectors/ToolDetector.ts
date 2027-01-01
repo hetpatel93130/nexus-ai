@@ -10,10 +10,10 @@ export class ToolDetector extends BaseDetector {
 
     readonly id = "tool";
 
-    readonly priority = 85;
+    readonly priority = 60;
 
     private readonly pattern =
-        /(tool|function|function calling|tool calling|mcp|agent|workflow|automation)/i;
+        /\b(?:use (?:a |the )?tool|call (?:a |the )?tool|function calling|tool calling|invoke (?:a |the )?tool)\b/i;
 
     detect(
         context: DetectionContext

@@ -30,10 +30,10 @@ export class LatencyScore extends BaseScorePlugin {
     ): string {
 
         const latency =
-            model.runtime.averageLatency ||
-            model.runtime.latency;
+            model.runtime.averageTimeToFirstToken ??
+            (model.runtime.averageLatency || model.runtime.latency);
 
-        return `Latency ${latency.toFixed(
+        return `${model.runtime.averageTimeToFirstToken !== undefined ? "Time to first token" : "Latency"} ${latency.toFixed(
             0
         )} ms (${Math.round(
             value * 100

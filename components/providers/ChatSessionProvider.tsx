@@ -111,7 +111,7 @@ function snapshotSession(
 ): ChatSession {
     return {
         ...session,
-        messages: [...session.messages],
+        messages: session.messages.map(message=>message.image?.base64?{...message,image:undefined,message:message.message||"Generated image (download from the active chat to keep it)."}:message),
     };
 }
 

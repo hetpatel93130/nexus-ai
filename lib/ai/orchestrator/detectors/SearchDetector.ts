@@ -13,7 +13,7 @@ export class SearchDetector extends BaseDetector {
     readonly priority = 40;
 
     private readonly searchPattern =
-        /\b(search|look up|lookup|find|who is|what is|when did|where is|latest|news|recent|current|today|this week)\b/i;
+        /\b(?:search (?:the )?(?:web|internet|online)|look up|lookup|browse|research online|latest|breaking news|recent news|current (?:price|news|events|score|rate)|today\s*[’\x27]?s|this week|stock price|share price|live score|exchange rate|flight status|(?:find|best|recommend) .{0,40}(?:restaurants?|hotels?|cafes?|shops?) in)\b/i;
 
     detect(
         context: DetectionContext

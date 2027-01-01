@@ -70,3 +70,81 @@ model Memory {
   @@index([userId, type])
   @@index([importance])
 }
+
+// Admission counters represent attempted work, not billed dollars or successful messages.
+model UsageBucket {
+  id          String   @id
+  requests    Int      @default(0)
+  tokenUnits  Int      @default(0)
+  images      Int      @default(0)
+  expiresAt   DateTime
+
+  @@index([expiresAt])
+}
+
+model UsageLease {
+  id        String   @id
+  subject   String
+  expiresAt DateTime
+
+  @@index([subject, expiresAt])
+  @@index([expiresAt])
+}
+
+// Shared telemetry contains route identifiers and counters only, never prompts or user data.
+model RouteRuntime {
+  key                 String   @id
+  requests            Int      @default(0)
+  successes           Int      @default(0)
+  consecutiveFailures Int     @default(0)
+  averageLatency      Float    @default(0)
+  averageFirstToken   Float?
+  cooldownUntil       DateTime?
+  probeId             String?
+  probeUntil          DateTime?
+  updatedAt           DateTime @default(now())
+
+  @@index([updatedAt])
+}
+
+// Permanent starter allowance; only opaque, server-generated identity keys.
+model EntitlementLock {
+  id String @id
+}
+model TrialGrant {
+  id       String       @id
+  messages Int          @default(0)
+  images   Int          @default(0)
+  aliases  TrialAlias[]
+  networks TrialNetworkGrant[]
+}
+model TrialAlias {
+  key     String     @id
+  grantId String
+  grant   TrialGrant @relation(fields: [grantId], references: [id], onDelete: Cascade)
+  @@index([grantId])
+}
+model TrialNetworkGrant {
+  networkKey String
+  grantId    String
+  grant      TrialGrant @relation(fields: [grantId], references: [id], onDelete: Cascade)
+  @@id([networkKey, grantId])
+  @@index([grantId])
+}
+model ProSubscription {
+  userId            String    @id
+  providerId        String?   @unique
+  checkoutUrl       String?
+  checkoutExpiresAt DateTime?
+  periodStart       DateTime?
+  periodEnd         DateTime?
+  messages          Int       @default(0)
+  images            Int       @default(0)
+  lastPaymentId     String?
+  cancelAtEnd       Boolean   @default(false)
+  updatedAt         DateTime  @default(now())
+}
+model ProPayment {
+  id       String  @id
+  refunded Boolean @default(false)
+}

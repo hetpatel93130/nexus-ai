@@ -9,7 +9,7 @@ export class WeatherExecutor {
         new WeatherService();
 
     async execute(
-        weather?: WeatherTaskMetadata
+        weather?: WeatherTaskMetadata, signal?: AbortSignal
     ): Promise<AIResponse> {
 
         const location = weather?.location;
@@ -19,7 +19,7 @@ export class WeatherExecutor {
         }
 
         const result =
-            await this.service.getWeather(location);
+            await this.service.getWeather(location, signal);
        
 
         return {

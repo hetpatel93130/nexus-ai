@@ -37,7 +37,6 @@ export class QualityScore implements ScorePlugin {
                 break;
 
             case TaskType.VISION:
-            case TaskType.DOCUMENT:
                 value =
                     s.vision * 0.60 +
                     s.reasoning * 0.20 +
@@ -53,6 +52,7 @@ export class QualityScore implements ScorePlugin {
                     s.reliability * 0.10;
                 break;
 
+            case TaskType.DOCUMENT:
             case TaskType.TRANSLATION:
             case TaskType.SUMMARIZATION:
                 value =
@@ -84,11 +84,21 @@ export class QualityScore implements ScorePlugin {
         }
 
         value /= 100;
+        const benchmark=model.benchmarks?.[context.task.type];
+        // Shrink measured scores toward the catalog prior for small samples.
+        // A modest suite is evidence, not proof of universal intelligence.
+        if (benchmark && benchmark.samples > 0) {
+            const weight=Math.min(0.9,benchmark.samples / (benchmark.samples + 10));
+            value=value*(1-weight)+benchmark.score*weight;
+        }
+        if(context.task.requiresJson && model.runtime.qualityFailures) {
+            value*=Math.max(0.6,1-model.runtime.qualityFailures/Math.max(5,model.runtime.requests+model.runtime.qualityFailures));
+        }
 
         return {
             name: this.name,
             value: Math.max(0, Math.min(1, value)),
-            reason: `${context.task.type} quality score ${value.toFixed(2)}.`,
+            reason: `${context.task.type} quality score ${value.toFixed(2)}${benchmark ? ` (benchmark: ${benchmark.samples} cases)` : " (catalog prior)"}.`,
         };
     }
 }

@@ -40,9 +40,17 @@ export interface Task {
 
     type: TaskType;
 
+    intents?: TaskType[];
+    confidence?: number;
+    complexity?: "simple" | "standard" | "complex";
+    risk?: "normal" | "high";
+    needsLiveSearch?: boolean;
+
     capabilities: Capability[];
 
     estimatedTokens: number;
+
+    estimatedOutputTokens?: number;
 
     requiresStreaming: boolean;
 

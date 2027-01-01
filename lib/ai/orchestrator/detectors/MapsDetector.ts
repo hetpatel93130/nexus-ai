@@ -13,7 +13,7 @@ export class MapsDetector extends BaseDetector {
     readonly priority = 85;
 
     private readonly pattern =
-        /(near me|nearby|nearest|directions?|route|navigate|navigation|distance between|how far|restaurants?|restaurant|hotels?|hotel|cafes?|cafe|coffee|hospital|hospitals|atm|atms|bank|banks|petrol pump|gas station|fuel station|airport|airports|railway station|bus station|pharmacy|medical store|mall|shopping mall|supermarket|park|museum|tourist attraction|place to visit)/i;
+        /\b(?:near me|nearby|nearest|directions? (?:to|from)|route from|navigate to|distance between|how far (?:is|from)|(?:drive|travel) from)\b/i;
 
     detect(
         context: DetectionContext

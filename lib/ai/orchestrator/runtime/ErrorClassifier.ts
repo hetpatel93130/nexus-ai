@@ -1,5 +1,6 @@
-
 import { ModelUnavailableError } from "./errors/ModelUnavailableError";
+import { StreamInterruptedError } from "./StreamInterruptedError";
+
 export enum ErrorAction {
     Retry = "retry",
     SwitchModel = "switch-model",
@@ -8,108 +9,26 @@ export enum ErrorAction {
 
 export class ErrorClassifier {
     classify(error: unknown): ErrorAction {
-
-        if (error instanceof ModelUnavailableError) {
+        if (error instanceof ModelUnavailableError) return ErrorAction.SwitchModel;
+        if (error instanceof StreamInterruptedError) return ErrorAction.Fatal;
+        const details = error && typeof error === "object" ? error as {
+            status?: number; code?: string; name?: string; message?: string;
+        } : {};
+        const message = (details.message ?? String(error)).toLowerCase();
+        const status = details.status;
+        if (details.name === "AbortError" || details.code === "ABORT_ERR") return ErrorAction.Fatal;
+        if (status === 401 || status === 403 || status === 402) return ErrorAction.Fatal;
+        if (status === 404 || status === 429) return ErrorAction.SwitchModel;
+        if (status === 408 || (typeof status === "number" && status >= 500)) return ErrorAction.Retry;
+        if (/\b(?:model unavailable|model overloaded|no endpoints found|endpoint not found|model not found|unknown model|invalid model|unsupported model|context length|maximum context|token limit)\b/.test(message)) {
             return ErrorAction.SwitchModel;
         }
-        const message = (
-            error instanceof Error
-                ? error.message
-                : JSON.stringify(error)
-        ).toLowerCase();
-
-    
-
-        // =====================================================
-        // Switch to another model
-        // =====================================================
-
-        if (
-
-            // Credits / Billing
-            message.includes("402") ||
-            message.includes("payment required") ||
-            message.includes("more credits") ||
-            message.includes("insufficient credits") ||
-
-            // Rate limits
-            message.includes("429") ||
-            message.includes("resource_exhausted") ||
-            message.includes("quota") ||
-            message.includes("rate limit") ||
-
-            // Model unavailable
-            message.includes("model unavailable") ||
-            message.includes("model overloaded") ||
-
-            // OpenRouter
-            // OpenRouter
-            message.includes("404") ||
-            message.includes("400") ||
-
-            message.includes("no endpoints found") ||
-            message.includes("endpoint not found") ||
-
-            message.includes("not found") ||
-            message.includes("unknown model") ||
-            message.includes("model not found") ||
-
-            message.includes("invalid model") ||
-            message.includes("not a valid model id") ||
-            message.includes("does not exist") ||
-            message.includes("unsupported model") ||
-            message.includes("deprecated") ||
-            message.includes("retired") ||
-            // Provider unavailable
-            message.includes("provider unavailable") ||
-            message.includes("provider offline") ||
-
-            // Context
-            message.includes("context length") ||
-            message.includes("maximum context") ||
-            message.includes("token limit") ||
-
-            // Safety
-            message.includes("unsupported model")
-        ) {
-            return ErrorAction.SwitchModel;
-        }
-
-        // =====================================================
-        // Retry same model
-        // =====================================================
-
-        if (
-            message.includes("timeout") ||
-            message.includes("timed out") ||
-
-            message.includes("500") ||
-            message.includes("502") ||
-            message.includes("503") ||
-            message.includes("504") ||
-
-            message.includes("network") ||
-            message.includes("connection") ||
-            message.includes("socket") ||
-            message.includes("econnreset") ||
-            message.includes("fetch failed")
-        ) {
+        // Ordinary bad requests and authorization errors are not model outages.
+        if (status !== undefined) return ErrorAction.Fatal;
+        if (/timeout|timed out|network|connection|socket|econnreset|fetch failed/.test(message)) {
             return ErrorAction.Retry;
         }
-
-        // =====================================================
-        // Fatal
-        // =====================================================
-
-        if (
-            message.includes("401") ||
-            message.includes("unauthorized") ||
-            message.includes("invalid api key") ||
-            message.includes("forbidden")
-        ) {
-            return ErrorAction.Fatal;
-        }
-
+        if (/rate limit|resource_exhausted|too many requests/.test(message)) return ErrorAction.SwitchModel;
         return ErrorAction.Fatal;
     }
 }

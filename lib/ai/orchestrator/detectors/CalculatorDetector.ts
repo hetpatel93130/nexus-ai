@@ -31,11 +31,10 @@ export class CalculatorDetector extends BaseDetector {
         context: DetectionContext
     ): IntentCandidate {
 
-        const text =
-            context.normalizedPrompt;
+        const text = context.normalizedPrompt.trim();
 
         const isMath =
-            this.mathPattern.test(text) &&
+            /[0-9]/.test(text) && this.mathPattern.test(text) &&
             (
                 this.pureMathPattern.test(text) ||
                 this.functionPattern.test(text)

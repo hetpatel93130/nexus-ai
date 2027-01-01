@@ -22,6 +22,6 @@ export interface WeatherResult {
 
 export interface WeatherProvider {
     getWeather(
-        location: string
+        location: string, signal?: AbortSignal
     ): Promise<WeatherResult>;
 }

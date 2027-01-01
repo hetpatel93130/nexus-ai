@@ -17,7 +17,6 @@ export class VisionDetector extends BaseDetector {
     ): IntentCandidate {
 
         if (
-            !context.hasAttachments &&
             context.imageCount === 0
         ) {
             return {

@@ -13,7 +13,7 @@ export class JsonDetector extends BaseDetector {
     readonly priority = 70;
 
     private readonly pattern =
-        /(json|schema|yaml|xml|structured output|response format)/i;
+        /\b(?:return|respond|output|format|provide|give)\b.{0,35}\b(?:json|structured output)\b|\b(?:as|in) json\b|\bjson only\b/i;
 
     detect(
         context: DetectionContext

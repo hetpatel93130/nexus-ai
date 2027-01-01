@@ -13,11 +13,9 @@ export class WeatherService {
     ) { }
 
     async getWeather(
-        location: string
+        location: string, signal?: AbortSignal
     ): Promise<WeatherResult> {
 
-        return this.provider.getWeather(
-            location
-        );
+        return this.provider.getWeather(location, signal);
     }
 }

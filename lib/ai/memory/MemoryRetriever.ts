@@ -12,7 +12,7 @@ export class MemoryRetriever {
         const memories =
             await prismaMemoryRepository.getRelevant(
                 userId,
-                limit
+                Math.min(100,Math.max(limit,40))
             );
 
         if (memories.length === 0) {
@@ -21,12 +21,12 @@ export class MemoryRetriever {
 
         const words = query
             .toLowerCase()
-            .split(/\s+/);
+            .match(/[\p{L}\p{N}]{3,}/gu)??[];
 
         return memories
             .map(memory => {
 
-                let score = memory.importance;
+                let score = 0;
 
                 const text =
                     `${memory.key} ${memory.value}`.toLowerCase();
@@ -39,11 +39,12 @@ export class MemoryRetriever {
                 }
 
                 return {
-                    score,
+                    score:score>0?score+memory.importance:0,
                     memory,
                 };
 
             })
+            .filter(item=>item.score>0)
             .sort((a, b) => b.score - a.score)
             .slice(0, limit)
             .map(item => item.memory);

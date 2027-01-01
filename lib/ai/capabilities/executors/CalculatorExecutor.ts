@@ -3,12 +3,12 @@ import { calculatorService } from "../calculator/CalculatorService";
 export class CalculatorExecutor {
 
     async execute(
-        expression: string
+        expression: string, signal?: AbortSignal
     ) {
 
         const result =
             await calculatorService.calculate(
-                expression
+                expression, signal
             );
 
         return {
@@ -26,6 +26,7 @@ export class CalculatorExecutor {
                         result.category,
                     unitConversion:
                         result.unitConversion,
+                    currencyConversion: result.currencyConversion,
                 },
             },
         };

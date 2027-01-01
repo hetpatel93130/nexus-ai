@@ -1,171 +1,78 @@
 import { AttachmentMapper } from "@/lib/ai/attachments/AttachmentMapper";
 import { chatService } from "@/lib/chat/service";
-import type { Document } from "@/lib/ai/documents/types/Document";
+import { validateChatInput } from "@/lib/server/chat/validateChatInput";
+import { readBoundedBody } from "@/lib/server/chat/readBoundedBody";
+import { admitRequest, admissionErrorResponse, releaseOnFinish } from "@/lib/server/usage/admitRequest";
+import { AdmissionError, estimateWork } from "@/lib/server/usage/UsagePolicy";
+import { TaskAnalyzer } from "@/lib/ai/orchestrator/engines/TaskAnalyzer";
+import { TaskType } from "@/lib/ai/orchestrator/types/Task";
+import type { ChatMessage } from "@/lib/ai";
 
-import type {
-    ChatMessage,
-    ImageAttachment,
-} from "@/lib/ai";
-const MAX_FILE_SIZE = 20 * 1024 * 1024;
-
+const MAX_TOTAL_FILE_SIZE = 20 * 1024 * 1024;
+const MAX_FILES = 8;
 const ALLOWED_TYPES = [
-    "image/",
-    "application/pdf",
-    "text/",
-    "application/msword",
+    "image/png","image/jpeg","image/webp","image/gif",
+    "application/pdf","text/","application/msword",
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     "application/vnd.ms-excel",
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
 ];
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+const analyzer = new TaskAnalyzer();
+
 export async function POST(request: Request) {
+    let admission: Awaited<ReturnType<typeof admitRequest>> | undefined;
     try {
-
-
-        const contentType =
-            request.headers.get("content-type") ?? "";
-
-
-
-        let messages: ChatMessage[] = [];
-        let images: ImageAttachment[] = [];
-        let documents: Document[] = [];
-        let location:
-            | {
-                latitude: number;
-                longitude: number;
+        const contentType = request.headers.get("content-type") ?? "";
+        const json = contentType.includes("application/json");
+        const multipart = contentType.includes("multipart/form-data");
+        if (!json && !multipart) throw new AdmissionError(415,"Unsupported request content type.");
+        const bytes = await readBoundedBody(request,json ? 1_000_000 : MAX_TOTAL_FILE_SIZE + 1_000_000);
+        let messages: ChatMessage[], location: {latitude:number;longitude:number} | undefined;
+        let files: File[] = [];
+        try {
+            if (json) {
+                const body=JSON.parse(new TextDecoder().decode(bytes));
+                messages=body?.messages;
+                location=body?.location;
+            } else {
+                const form=await new Response(bytes,{headers:{"Content-Type":contentType}}).formData();
+                messages=JSON.parse(String(form.get("messages") ?? ""));
+                const rawLocation=form.get("location");
+                location=typeof rawLocation === "string" ? JSON.parse(rawLocation) : undefined;
+                files=form.getAll("files").filter((part):part is File=>part instanceof File);
             }
-            | undefined;
-
-        if (contentType.includes("application/json")) {
-            const body = await request.json();
-
-            if (!Array.isArray(body.messages)) {
-                return new Response(
-                    "Messages must be an array.",
-                    {
-                        status: 400,
-                    }
-                );
-            }
-
-            messages = body.messages;
-            if (body.location) {
-                location = body.location;
-            }
-        } else {
-            const formData = await request.formData();
-
-            const rawMessages =
-                formData.get("messages");
-
-            if (typeof rawMessages !== "string") {
-                return new Response(
-                    "Messages are required.",
-                    {
-                        status: 400,
-                    }
-                );
-            }
-
-            try {
-                messages = JSON.parse(rawMessages);
-                const rawLocation = formData.get("location");
-
-                if (typeof rawLocation === "string") {
-                    location = JSON.parse(rawLocation);
-                }
-            } catch {
-                return new Response(
-                    "Invalid messages payload.",
-                    {
-                        status: 400,
-                    }
-                );
-            }
-
-            if (!Array.isArray(messages)) {
-                return new Response(
-                    "Messages must be an array.",
-                    {
-                        status: 400,
-                    }
-                );
-            }
-
-            const files = formData
-                .getAll("files")
-                .filter(
-                    (value): value is File =>
-                        value instanceof File
-                );
-
-            for (const file of files) {
-
-                if (file.size > MAX_FILE_SIZE) {
-                    return new Response(
-                        `${file.name} exceeds the 20 MB limit.`,
-                        {
-                            status: 400,
-                        }
-                    );
-                }
-
-                const allowed =
-                    ALLOWED_TYPES.some(type =>
-                        file.type.startsWith(type)
-                    );
-
-                if (!allowed) {
-                    return new Response(
-                        `${file.name} is not a supported file type.`,
-                        {
-                            status: 400,
-                        }
-                    );
-                }
-            }
-
-            const attachments =
-                await AttachmentMapper.fromFiles(
-                    files
-                );
-
-
-            images = attachments.images;
-
-            documents =
-                attachments.documents;
+        } catch { throw new AdmissionError(400,"Invalid conversation payload."); }
+        const invalid=validateChatInput(messages,location);
+        if (invalid) throw new AdmissionError(400,invalid);
+        if (files.length>MAX_FILES || files.reduce((sum,file)=>sum+file.size,0)>MAX_TOTAL_FILE_SIZE) {
+            throw new AdmissionError(413,"Attachments exceed the total upload limit.");
         }
-
-        const stream =
-            chatService.streamConversation(
-                messages,
-                images,
-                documents,
-                location
-            );
-
-        return new Response(stream, {
-            status: 200,
-            headers: {
-                "Content-Type": "text/event-stream; charset=utf-8",
-                "Cache-Control": "no-cache, no-transform",
-                "Connection": "keep-alive",
-                "X-Accel-Buffering": "no",
-            },
+        for(const file of files) {
+            if(!ALLOWED_TYPES.some(type=>type.endsWith("/") ? file.type.startsWith(type) : file.type===type))
+                throw new AdmissionError(400,"Unsupported attachment type.");
+        }
+        const prompt=messages.findLast(message=>message.role==="user")!.content;
+        const imageCount=files.filter(file=>file.type.startsWith("image/")).length;
+        const image=analyzer.analyze(prompt,imageCount,{messages}).type===TaskType.IMAGE_GENERATION;
+        const work=estimateWork(messages.reduce((sum,message)=>sum+message.content.length,0),files.length,image);
+        admission=await admitRequest(request,work);
+        // Admission occurs before decompression/document parsing or provider work.
+        const attachments=await AttachmentMapper.fromFiles(files);
+        const stream=chatService.streamConversation(messages,attachments.images,attachments.documents,
+            location,admission.identity.userId,request.signal,image);
+        const headers=new Headers({
+            "Content-Type":"application/x-ndjson; charset=utf-8",
+            "Cache-Control":"no-cache, no-transform",
+            "X-Accel-Buffering":"no",
         });
-    } catch (error) {
-
-
-        return new Response(
-            error instanceof Error
-                ? error.message
-                : "Unknown error",
-            {
-                status: 500,
-            }
-        );
+        if (admission.identity.cookie) headers.append("Set-Cookie",admission.identity.cookie);
+        return new Response(releaseOnFinish(stream,admission.release),{status:200,headers});
+    } catch(error) {
+        await admission?.release();
+        const response=admissionErrorResponse(error);
+        if(admission?.identity.cookie) response.headers.append("Set-Cookie",admission.identity.cookie);
+        return response;
     }
 }

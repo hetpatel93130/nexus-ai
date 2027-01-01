@@ -1,5 +1,6 @@
 import { Capability } from "./Capability";
 import { Provider } from "./Provider";
+import type { TaskType } from "./Task";
 
 export interface ModelScores {
     reasoning: number;
@@ -14,8 +15,8 @@ export interface ModelScores {
 
 
 export interface ModelPricing {
-    inputPerMillion: number;
-    outputPerMillion: number;
+    inputPerMillion: number | null;
+    outputPerMillion: number | null;
 }
 
 export interface ModelLimits {
@@ -25,6 +26,7 @@ export interface ModelLimits {
 
 export interface ModelFeatures {
     streaming: boolean;
+    streamUsage?: boolean;
     vision: boolean;
     functionCalling: boolean;
     json: boolean;
@@ -45,12 +47,14 @@ export interface ModelRuntimeState {
     successes: number;
 
     failures: number;
+    qualityFailures?: number;
 
     consecutiveFailures: number;
 
     averageLatency: number;
 
     averageResponseTime: number;
+    averageTimeToFirstToken?: number;
 
     averageTokensPerSecond: number;
 
@@ -61,6 +65,8 @@ export interface ModelRuntimeState {
     lastUsed?: number;
 
     cooldownUntil?: number;
+    halfOpen?: boolean;
+    probeInFlight?: boolean;
 }
 export interface ModelNode {
     /**
@@ -92,6 +98,9 @@ export interface ModelNode {
      * Selection priority
      */
     priority: number;
+    metadataSource?: string;
+    verifiedAt?: string;
+    benchmarks?: Partial<Record<TaskType,{score:number;samples:number}>>;
 
     limits: ModelLimits;
 

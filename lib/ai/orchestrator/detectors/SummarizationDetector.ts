@@ -43,7 +43,7 @@ export class SummarizationDetector extends BaseDetector {
             estimatedLatency: 2500,
             estimatedCost: 1,
             task: {
-                type: TaskType.DOCUMENT,
+                type: TaskType.SUMMARIZATION,
                 capabilities: [
                     Capability.SUMMARIZATION,
                     Capability.LONG_CONTEXT,

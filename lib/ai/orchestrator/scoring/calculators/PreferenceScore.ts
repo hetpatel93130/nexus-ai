@@ -28,17 +28,17 @@ export class PreferenceScore implements ScorePlugin {
         }
 
         if (preferences.prioritizeSpeed) {
-            score += model.scores.speed * 0.20;
+            score += model.scores.speed / 100 * 0.20;
             reasons.push("speed prioritized");
         }
 
         if (preferences.prioritizeQuality) {
-            score += model.scores.reasoning * 0.10;
-            score += model.scores.reliability * 0.10;
+            score += model.scores.reasoning / 100 * 0.10;
+            score += model.scores.reliability / 100 * 0.10;
             reasons.push("quality prioritized");
         }
 
-        if (preferences.prioritizeCost) {
+        if (preferences.prioritizeCost && model.pricing.inputPerMillion !== null && model.pricing.outputPerMillion !== null) {
             const totalCost =
                 model.pricing.inputPerMillion +
                 model.pricing.outputPerMillion;

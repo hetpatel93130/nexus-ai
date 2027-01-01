@@ -2,7 +2,6 @@ import type { AIResponse } from "../../types";
 import { MapQueryParser } from "../maps/MapQueryParser";
 import { PlacesService } from "@/lib/services/PlacesService";
 import { PlaceTypeResolver } from "../maps/PlaceTypeResolver";
-import { searchExecutor } from "./SearchExecutor";
 export class MapsExecutor {
     private readonly places = new PlacesService();
 
@@ -11,7 +10,7 @@ export class MapsExecutor {
         location?: {
             latitude: number;
             longitude: number;
-        }
+        }, signal?: AbortSignal
     ): Promise<AIResponse> {
 
         const request = MapQueryParser.parse(query);
@@ -54,9 +53,8 @@ export class MapsExecutor {
 
             // Unsupported Google Place type → use Search capability
             if (!resolved.supported) {
-                return await searchExecutor.execute(
-                    `${resolved.original} near me`
-                );
+                return {text:"That nearby place type is not supported. Specify a common place type, or provide a city for web research.",
+                    metadata:{provider:"nexus",model:"Maps clarification",apiModel:"maps"}};
             }
 
             const places = await this.places.searchNearby({
@@ -64,7 +62,7 @@ export class MapsExecutor {
                 longitude: location.longitude,
                 includedTypes: [resolved.googleType!],
                 maxResultCount: 10,
-            });
+            }, signal);
 
             if (places.length === 0) {
                 return {
@@ -100,15 +98,16 @@ export class MapsExecutor {
         // Directions
         // --------------------------
 
-        const origin = request.origin!;
-        const destination = request.destination!;
+        const origin = request.origin ?? (location ? `${location.latitude},${location.longitude}` : undefined);
+        const destination = request.destination;
+        if(!origin||!destination)return {text:"What is your starting point and destination?",metadata:{provider:"nexus",model:"Maps clarification",apiModel:"maps"}};
 
         const mapsUrl =
             `https://www.google.com/maps/dir/${encodeURIComponent(origin)}/${encodeURIComponent(destination)}`;
 
         return {
             text:
-                `I've prepared the best Google Maps route for you.\n\nClick the card below to open it in Google Maps.`,
+                `Open Google Maps to calculate directions between the specified locations.`,
             metadata: {
                 provider: "google",
                 model: "Maps",

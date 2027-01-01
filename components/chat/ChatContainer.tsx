@@ -10,10 +10,13 @@ import { locationService } from "@/lib/services/LocationService";
 import Layout from "./layout/Layout";
 import type { Message, ChatAttachment } from "@/types/chat";
 import { useChatSessionContext } from "@/hooks/useChatSessionContext";
+import { refreshAllowance } from "@/hooks/useAllowance";
+import { useRouter } from "next/navigation";
 
 
 export default function ChatContainer() {
     const { messages, updateMessages } = useChatSessionContext();
+    const router=useRouter();
 
     const messagesRef = useRef<Message[]>([]);
     const activeAiMessageId = useRef<number | null>(null);
@@ -94,7 +97,7 @@ export default function ChatContainer() {
 
         const generationRequest =
             /\b(create|generate|make|design|draw|render|illustrate)\b/.test(lower) &&
-            /\b(image|picture|photo|logo|icon|wallpaper|art|video|animation|movie|pdf|document|presentation|ppt|powerpoint|spreadsheet|excel|word)\b/.test(lower);
+            /\b(video|animation|movie|pdf|document|presentation|ppt|powerpoint|spreadsheet|excel|word)\b/.test(lower);
 
 
         streamBufferRef.current = "";
@@ -142,7 +145,7 @@ export default function ChatContainer() {
 
 I can analyze images, documents, PDFs, screenshots, diagrams, and other uploaded content, answer questions about them, extract information, summarize, compare, and help you work with them.
 
-Image, video, and document generation will be available in Nexus Vision Alpha 3.0.`;
+Video and document generation are not available yet.`;
             const finalMessages = messagesRef.current.map((m) =>
                 m.id === activeAiMessageId.current
                     ? {
@@ -196,6 +199,7 @@ Image, video, and document generation will be available in Nexus Vision Alpha 3.
                 });
 
                 if (!response.ok) {
+                    if(response.status===402&&response.headers.get("X-Nexus-Error")==="upgrade_required")router.push("/pro");
                     const text = await response.text();
                     throw new Error(text);
                 }
@@ -203,8 +207,7 @@ Image, video, and document generation will be available in Nexus Vision Alpha 3.
             } else {
 
                 const formData = new FormData();
-                if (location) {
-                    formData.append(
+                formData.append(
                         "messages",
                         JSON.stringify(
                             updatedMessages.map((m) => ({
@@ -216,7 +219,7 @@ Image, video, and document generation will be available in Nexus Vision Alpha 3.
                             }))
                         )
                     );
-                }
+                if (location) formData.append("location", JSON.stringify(location));
 
                 for (const attachment of files) {
                     formData.append(
@@ -237,6 +240,7 @@ Image, video, and document generation will be available in Nexus Vision Alpha 3.
                 });
 
                 if (!response.ok) {
+                    if(response.status===402&&response.headers.get("X-Nexus-Error")==="upgrade_required")router.push("/pro");
                     const text = await response.text();
                     throw new Error(text);
                 }
@@ -249,19 +253,21 @@ Image, video, and document generation will be available in Nexus Vision Alpha 3.
             let aiText = "";
             streamBufferRef.current = "";
 
+            let pending = "";
+            let terminal = false;
             while (true) {
                 const { value, done } = await reader!.read();
                 if (done) break;
-                const chunk = decoder.decode(value, { stream: true });
-
-                const lines = chunk
-                    .split("\n")
-                    .map((l) => l.trim())
-                    .filter((l) => l.length > 0);
+                pending += decoder.decode(value, { stream: true });
+                const lines = pending.split("\n");
+                pending = lines.pop() ?? "";
 
                 for (const line of lines) {
                     
+                    if (!line.trim()) continue;
                     const event = JSON.parse(line);
+                    if (event.type === "error") throw new Error(event.data);
+                    if (event.type === "done") terminal = true;
 
                     // ================= TOKEN STREAM =================
                     if (event.type === "token") {
@@ -269,6 +275,16 @@ Image, video, and document generation will be available in Nexus Vision Alpha 3.
                         streamBufferRef.current = aiText;
 
                         scheduleFlush();
+                    }
+
+                    if(event.type==="image") {
+                        const data=event.data;
+                        const mediaType=["image/png","image/jpeg","image/webp"].includes(data.imageMediaType)?data.imageMediaType:"image/png";
+                        const updated=messagesRef.current.map(m=>m.id===activeAiMessageId.current?{
+                            ...m,status:"streaming" as const,image:{url:data.imageUrl,base64:data.imageBase64,mediaType,revisedPrompt:data.revisedPrompt},
+                        }:m);
+                        messagesRef.current=updated;
+                        updateMessages(updated);
                     }
 
                     // ================= ROUTING =================
@@ -304,6 +320,7 @@ Image, video, and document generation will be available in Nexus Vision Alpha 3.
 
                 }
             }
+            if (!terminal || pending.trim()) throw new Error("Response interrupted. Please try again.");
             if (animationFrameRef.current !== null) {
                 cancelAnimationFrame(animationFrameRef.current);
                 animationFrameRef.current = null;
@@ -330,6 +347,10 @@ Image, video, and document generation will be available in Nexus Vision Alpha 3.
 
             activeAiMessageId.current = null;
         } catch (err) {
+            if (animationFrameRef.current !== null) {
+                cancelAnimationFrame(animationFrameRef.current);
+                animationFrameRef.current = null;
+            }
 
             if (
                 err instanceof DOMException &&
@@ -359,10 +380,8 @@ Image, video, and document generation will be available in Nexus Vision Alpha 3.
                 m.id === activeAiMessageId.current
                     ? {
                         ...m,
-                        message:
-                            err instanceof Error
-                                ? err.message
-                                : "Something went wrong while contacting Nexus AI.",
+                        message: (streamBufferRef.current ? streamBufferRef.current + "\n\n" : "") +
+                            (err instanceof Error ? err.message : "Something went wrong while contacting Nexus AI."),
                         status: "error" as const,
                     }
                     : m
@@ -374,8 +393,9 @@ Image, video, and document generation will be available in Nexus Vision Alpha 3.
         } finally {
             setIsLoading(false);
             abortControllerRef.current = null;
+            refreshAllowance();
         }
-    }, [input, isLoading, scheduleFlush, updateMessages]);
+    }, [input, isLoading, scheduleFlush, updateMessages,router]);
     useEffect(() => {
         return () => {
             abortControllerRef.current?.abort();

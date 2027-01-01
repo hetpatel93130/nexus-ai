@@ -10,12 +10,17 @@ export class CostScore implements ScorePlugin {
 
     calculate(
         model: ModelNode,
-        _context: ScoringContext
+        context: ScoringContext
     ): ScorePluginResult {
-        const inputCost = Math.max(0, model.pricing.inputPerMillion);
-        const outputCost = Math.max(0, model.pricing.outputPerMillion);
-
-        const totalCost = inputCost + outputCost;
+        const { inputPerMillion, outputPerMillion } = model.pricing;
+        if (inputPerMillion === null || outputPerMillion === null ||
+            !Number.isFinite(inputPerMillion) || !Number.isFinite(outputPerMillion) ||
+            inputPerMillion < 0 || outputPerMillion < 0) {
+            return { name: this.name, value: 0.5, reason: "Pricing unknown; not treated as free." };
+        }
+        const estimatedCost = (inputPerMillion * context.task.estimatedTokens +
+            outputPerMillion * (context.task.estimatedOutputTokens ?? 2048)) / 1_000_000;
+        const totalCost = estimatedCost * 1000; // dollars per 1,000 similar requests
 
         let value: number;
 
@@ -42,9 +47,7 @@ export class CostScore implements ScorePlugin {
         return {
             name: this.name,
             value,
-            reason: `Combined token cost: $${totalCost.toFixed(
-                2
-            )} per million tokens`,
+            reason: `Estimated request cost: $${estimatedCost.toFixed(6)} (configured pricing, estimated tokens)`,
         };
     }
 }

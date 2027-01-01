@@ -18,17 +18,24 @@ export class CapabilityExecutor {
         task: Task
     ): Promise<AIResponse | null> {
 
+        if ((options.images?.length || options.documents?.length) && task.type !== TaskType.IMAGE_GENERATION) {
+            return null; // Preserve attachments for model understanding; tool chaining comes in the next phase.
+        }
         switch (task.type) {
 
             case TaskType.IMAGE_GENERATION: {
+                if(options.imageAdmission!==true)throw new Error("Image generation requires a reserved image allowance.");
 
-                const prompt =
-                    options.messages.at(-1)?.content.trim() ?? "";
-
-                const result =
-                    await imageGenerationExecutor.execute({
-                        prompt,
-                    });
+                if (process.env.NEXUS_IMAGE_GENERATION_ENABLED !== "true") {
+                    return { text: "Image generation is not enabled yet.",
+                        metadata: { provider: "nexus", model: "Image generation", apiModel: "disabled" } };
+                }
+                if (options.images?.length || options.documents?.length) {
+                    return { text: "Image editing with attachments is not supported by the current image generator.",
+                        metadata: { provider: "nexus", model: "Image generation", apiModel: "unsupported" } };
+                }
+                const prompt = task.prompt.trim();
+                const result = await imageGenerationExecutor.execute({ prompt, signal: options.signal });
 
                 return {
                     text: "",
@@ -36,14 +43,18 @@ export class CapabilityExecutor {
                     imageUrl: result.url,
 
                     imageBase64: result.b64,
+                    imageMediaType: result.mediaType,
 
                     revisedPrompt:
                         result.revisedPrompt,
 
                     metadata: {
-                        provider: "openai",
-                        model: "GPT Image 1",
-                        apiModel: "gpt-image-1",
+                        provider: result.provider ?? "openai",
+                        model: result.apiModel ?? "Image generator",
+                        apiModel: result.apiModel ?? "image-generator",
+                        imageActualCostUSD: result.actualCostUSD,
+                        imageMediaType: result.mediaType,
+                        imageQuoteUSD: result.quotedCostUSD,
                     },
                 };
             }
@@ -67,7 +78,7 @@ export class CapabilityExecutor {
                         lastUserMessage?.content.trim() ?? "";
 
                     return await calculatorExecutor.execute(
-                        expression
+                        expression, options.signal
                     );
                 }
 
@@ -82,24 +93,23 @@ export class CapabilityExecutor {
                         .reverse()
                         .find(message => message.role === "user");
 
-                const query =
-                    lastUserMessage?.content.trim() ?? "";
+                const query = task.prompt.trim();
 
                 if (
                     task.capabilities.includes(
                         Capability.WEATHER
                     )
                 ) {
-                    return await weatherExecutor.execute(
-                        task.metadata?.weather
-                    );
+                    if (!task.metadata?.weather?.location) {
+                        return { text: "Which city or location would you like the weather for?",
+                            metadata: { provider: "nexus", model: "Weather clarification", apiModel: "weather" } };
+                    }
+                    return await weatherExecutor.execute(task.metadata.weather, options.signal);
                 }
 
               
 
-                return await searchExecutor.execute(
-                    query
-                );
+                return await searchExecutor.execute(query, options.signal);
             }
             case TaskType.MAPS: {
 
@@ -108,12 +118,11 @@ export class CapabilityExecutor {
                         .reverse()
                         .find(message => message.role === "user");
 
-                const query =
-                    lastUserMessage?.content.trim() ?? "";
+                const query = task.prompt.trim();
 
                 return await mapsExecutor.execute(
                     query,
-                    options.location
+                    options.location, options.signal
                 );
             }
 

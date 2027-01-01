@@ -13,7 +13,7 @@ export class CodingDetector extends BaseDetector {
     readonly priority = 80;
 
     private readonly pattern =
-        /\b(code|coding|program|programming|javascript|typescript|python|java|c\+\+|c#|react|next\.?js|node|debug|bug|error|algorithm|function|class|interface|compile|build|npm|yarn|pnpm|git)\b/i;
+        /\b(code|coding|program|programming|javascript|typescript|python|java|react|next\.?js|node|debug|bug|algorithm|function|class|interface|compile|npm|yarn|pnpm|git|sql|database|binary search|api|refactor|docker|kubernetes|data structure)\b|\bc(?:\+\+|#)(?!\w)/i;
 
     detect(
         context: DetectionContext

@@ -6,7 +6,7 @@ export class SearchService {
         private readonly provider: SearchProvider
     ) { }
 
-    async search(query: string): Promise<SearchResponse> {
-        return this.provider.search(query);
+    async search(query: string, signal?: AbortSignal): Promise<SearchResponse> {
+        return this.provider.search(query, signal);
     }
 }

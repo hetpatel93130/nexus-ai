@@ -8,13 +8,16 @@ export class SearchExecutor {
         new TavilyProvider()
     );
 
-    async execute(query: string): Promise<AIResponse> {
+    async execute(query: string, signal?: AbortSignal): Promise<AIResponse> {
 
-        const result = await this.service.search(query);
+        const result = await this.service.search(query, signal);
 
+        const safeSources=result.results.filter(source=>{
+            try{return ["http:","https:"].includes(new URL(source.url).protocol);}catch{return false;}
+        }).slice(0,8);
         const text =
             result.answer ??
-            result.results
+            safeSources
                 .map((r) => r.content)
                 .join("\n\n");
 
@@ -26,7 +29,7 @@ export class SearchExecutor {
                 model: "search",
                 apiModel: "tavily-search",
 
-                sources: result.results.map(source => ({
+                sources: safeSources.map(source => ({
                     title: source.title,
                     url: source.url,
                     content: source.content,

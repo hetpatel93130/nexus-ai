@@ -26,12 +26,12 @@ export class OpenMeteoProvider
     implements WeatherProvider {
 
     async getWeather(
-        location: string
+        location: string, signal?: AbortSignal
     ): Promise<WeatherResult> {
 
         // ---------- Geocoding ----------
         const geoResponse = await fetch(
-            `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(location)}&count=1`
+            `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(location)}&count=1`, {signal}
         );
 
         if (!geoResponse.ok) {
@@ -49,7 +49,7 @@ export class OpenMeteoProvider
 
         // ---------- Forecast ----------
         const weatherResponse = await fetch(
-            `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code`
+            `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code`, {signal}
         );
 
         if (!weatherResponse.ok) {

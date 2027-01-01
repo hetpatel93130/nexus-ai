@@ -73,17 +73,22 @@ export class ChatService {
             latitude: number;
             longitude: number;
         },
-        userId?: string
+        userId?: string,
+        signal?: AbortSignal,
+        imageAdmission = false
     ): ReadableStream<Uint8Array> {
+        const cancellation = new AbortController();
         const stream = aiManager.generateStream({
             messages,
             images,
             documents,
             location,
             userId,
+            imageAdmission,
+            signal: signal ? AbortSignal.any([signal, cancellation.signal]) : cancellation.signal,
         });
 
-        return toReadableStream(stream);
+        return toReadableStream(stream, reason => cancellation.abort(reason));
     }
 }
 
