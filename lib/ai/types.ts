@@ -27,6 +27,7 @@ export interface GenerateOptions {
      * Filled automatically by the AIOrchestrator.
      */
     userId?: string;
+    signal?: AbortSignal;
     model?: string;
     task?: TaskType;
 

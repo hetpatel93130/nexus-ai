@@ -43,7 +43,7 @@ export class CreativeDetector extends BaseDetector {
             estimatedLatency: 2500,
             estimatedCost: 1,
             task: {
-                type: TaskType.CHAT,
+                type: TaskType.CREATIVE,
                 capabilities: [
                     Capability.CREATIVE_WRITING,
                 ],

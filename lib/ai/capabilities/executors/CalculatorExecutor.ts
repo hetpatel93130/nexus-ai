@@ -26,6 +26,7 @@ export class CalculatorExecutor {
                         result.category,
                     unitConversion:
                         result.unitConversion,
+                    currencyConversion: result.currencyConversion,
                 },
             },
         };

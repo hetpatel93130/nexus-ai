@@ -13,13 +13,14 @@ export class ImageGenerationDetector extends BaseDetector {
     readonly priority = 98;
 
     private readonly pattern =
-        /\b(generate|create|draw|design|illustrate|render|paint|sketch|make an image|make a picture|image of|picture of|photo of)\b/i;
+        /\b(?:generate|create|make|design|draw|illustrate|render|paint|sketch)\b.{0,80}\b(?:image|picture|photo|logo|poster|wallpaper|illustration|artwork|portrait|concept art)\b|^\s*(?:image|picture|photo|portrait)\s+of\b/i;
 
     detect(
         context: DetectionContext
     ): IntentCandidate {
 
-        if (!this.pattern.test(context.prompt)) {
+        if (!this.pattern.test(context.prompt) ||
+            /\b(?:code|program|script|function|html|css|sql|algorithm)\b/i.test(context.prompt)) {
             return {
                 detectorId: this.id,
                 matched: false,

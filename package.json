@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "test:backend": "node --import ./tests/register-typescript.mjs --test tests/orchestration.test.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.110.0",

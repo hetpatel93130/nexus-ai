@@ -16,7 +16,7 @@ export class WeatherDetector extends BaseDetector {
     readonly priority = 90;
 
     private readonly weatherPattern =
-        /(weather|forecast|temperature|humidity|rain|rainfall|storm|thunderstorm|wind|aqi|air quality|climate)/i;
+        /\b(?:weather|forecast|temperature|humidity|rain|rainfall|storm|thunderstorm|wind speed|aqi|air quality)\b/i;
 
     detect(
         context: DetectionContext
@@ -25,7 +25,9 @@ export class WeatherDetector extends BaseDetector {
         const prompt =
             context.prompt;
 
-        if (!this.weatherPattern.test(prompt)) {
+        if (!this.weatherPattern.test(prompt) ||
+            /\b(?:code|program|algorithm|sql|api|function)\b/i.test(prompt) ||
+            /\b(?:define|explain|what causes|how does|what is the difference)\b/i.test(prompt)) {
             return {
                 detectorId: this.id,
                 matched: false,
@@ -78,13 +80,15 @@ export class WeatherDetector extends BaseDetector {
 
         const match =
             prompt.match(
-                /\b(?:in|at|for)\s+([A-Za-z\s]+?)(?:\?|$|today|tomorrow|now)/i
+                /\b(?:in|at|for)\s+([^?!\n]+?)(?=\s+(?:today|tomorrow|now|this week)\b|[?!]|$)/i
             ) ??
             prompt.match(
-                /\b(?:weather|forecast|temperature|humidity|rain)\s+([A-Za-z\s]+?)(?:\?|$|today|tomorrow|now)/i
+                /\b(?:weather|forecast|temperature|humidity|rain)\s+([^?!\n]+?)(?=\s+(?:today|tomorrow|now|this week)\b|[?!]|$)/i
             );
 
-        return match?.[1]?.trim();
+        const location = match?.[1]?.trim();
+        return location && !/^(?:today|tomorrow|now|here|like|forecast)$/i.test(location)
+            ? location : undefined;
 
     }
 

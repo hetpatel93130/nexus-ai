@@ -14,8 +14,8 @@ export interface ModelScores {
 
 
 export interface ModelPricing {
-    inputPerMillion: number;
-    outputPerMillion: number;
+    inputPerMillion: number | null;
+    outputPerMillion: number | null;
 }
 
 export interface ModelLimits {
@@ -51,6 +51,7 @@ export interface ModelRuntimeState {
     averageLatency: number;
 
     averageResponseTime: number;
+    averageTimeToFirstToken?: number;
 
     averageTokensPerSecond: number;
 
@@ -61,6 +62,8 @@ export interface ModelRuntimeState {
     lastUsed?: number;
 
     cooldownUntil?: number;
+    halfOpen?: boolean;
+    probeInFlight?: boolean;
 }
 export interface ModelNode {
     /**

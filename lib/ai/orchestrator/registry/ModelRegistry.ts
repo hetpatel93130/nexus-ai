@@ -69,7 +69,8 @@ export class ModelRegistry {
         return this.getAll().filter(
             (model) =>
                 model.runtime.enabled &&
-                model.runtime.healthy
+                model.runtime.healthy &&
+                !model.runtime.probeInFlight
         );
     }
 

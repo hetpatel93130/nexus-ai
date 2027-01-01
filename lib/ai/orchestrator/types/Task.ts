@@ -44,6 +44,8 @@ export interface Task {
 
     estimatedTokens: number;
 
+    estimatedOutputTokens?: number;
+
     requiresStreaming: boolean;
 
     requiresVision: boolean;

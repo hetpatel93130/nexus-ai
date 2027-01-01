@@ -23,18 +23,26 @@ export class OpenAIImageProvider extends BaseImageProvider {
 
         const client = new OpenAI({
             apiKey,
+            maxRetries: 0,
+            timeout: 120_000,
         });
 
+        const model = process.env.NEXUS_IMAGE_MODEL || "gpt-image-1";
         const response = await client.images.generate({
-            model: "gpt-image-1",
+            model,
+            n: 1,
             prompt: options.prompt,
             size: options.size ?? "1024x1024",
-            quality: options.quality ?? "high",
+            quality: options.quality ?? "medium",
             background:
                 options.background ?? "opaque",
-        });
+        }, { signal: options.signal });
 
+        if (!response.data?.[0]?.url && !response.data?.[0]?.b64_json) {
+            throw new Error("Image generation returned no image.");
+        }
         return {
+            apiModel: model,
             url: response.data?.[0]?.url,
             b64: response.data?.[0]?.b64_json,
             revisedPrompt:

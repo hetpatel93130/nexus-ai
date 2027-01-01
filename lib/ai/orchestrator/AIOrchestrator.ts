@@ -7,6 +7,7 @@ import { ModelRegistry } from "./registry/ModelRegistry";
 
 import { ProviderResolver } from "./runtime/ProviderResolver";
 import { SwitchModelError } from "./runtime/SwitchModelError";
+import { StreamInterruptedError } from "./runtime/StreamInterruptedError";
 
 
 import { ScoringContextFactory } from "./scoring/ScoringContextFactory";
@@ -14,7 +15,6 @@ import { HealthEngine } from "./engines/HealthEngine";
 import { MetricsEngine } from "./engines/MetricsEngine";
 import { ContextFilter } from "./engines/ContextFilter";
 import type { StreamEvent } from "../stream";
-import { routingInspector } from "../runtime/RoutingInspector";
 import { capabilityExecutor } from "../capabilities/CapabilityExecutor";
 import type {
     AIResponse,
@@ -47,7 +47,7 @@ export class AIOrchestrator {
     async generate(
         options: GenerateOptions
     ): Promise<AIResponse> {
-
+        options = this.withDeadline(options);
         const latestUserMessage =
             [...options.messages]
                 .reverse()
@@ -57,7 +57,8 @@ export class AIOrchestrator {
 
         const task = this.analyzer.analyze(
             latestUserMessage,
-            options.images?.length ?? 0
+            options.images?.length ?? 0,
+            { ...options, streaming: false }
         );
 
         
@@ -113,23 +114,20 @@ export class AIOrchestrator {
 
         let lastError: unknown;
 
-        for (const ranked of decision.ranked) {
+        for (const ranked of decision.ranked.slice(0, 3)) {
 
             const model =
                 this.models.get(
                     ranked.modelId
                 );
 
-            if (!model) {
+            if (!model || !this.health.tryAcquire(model)) {
                 continue;
             }
 
-            const provider =
-                this.providers.resolve(
-                    model
-                );
-
             try {
+                options.signal?.throwIfAborted();
+                const provider = this.providers.resolve(model);
 
                 const started =
                     performance.now();
@@ -140,6 +138,7 @@ export class AIOrchestrator {
                         {
                             ...options,
                             model: model.apiModel,
+                            maxTokens: Math.min(options.maxTokens ?? task.estimatedOutputTokens ?? 2048, model.limits.maxOutputTokens),
                         }
                     );
 
@@ -156,15 +155,6 @@ export class AIOrchestrator {
                         latency,
                     }
                 );
-                routingInspector.set({
-                    provider: model.provider,
-                    model: model.name,
-                    apiModel: model.apiModel,
-                    score: ranked.total,
-                    latency,
-                    fallback:
-                        ranked !== decision.ranked[0],
-                });
 
                 response.metadata = {
                     provider: model.provider,
@@ -178,13 +168,12 @@ export class AIOrchestrator {
                 return response;
             } catch (error) {
 
+                options.signal?.throwIfAborted();
                 lastError = error;
-                this.health.markFailure(
-                    model
-                );
-                this.metrics.recordFailure(
-                    model
-                );
+                if (error instanceof SwitchModelError || error instanceof StreamInterruptedError) {
+                    this.health.markFailure(model);
+                    this.metrics.recordFailure(model);
+                }
 
                 if (
                     error instanceof
@@ -194,6 +183,8 @@ export class AIOrchestrator {
                 }
 
                 throw error;
+            } finally {
+                this.health.release(model);
             }
         }
 
@@ -208,8 +199,7 @@ export class AIOrchestrator {
     async *generateStream(
         options: GenerateOptions
     ): AsyncGenerator<string | StreamEvent> {
-
-
+        options = this.withDeadline(options);
         const latestUserMessage =
             [...options.messages]
                 .reverse()
@@ -219,7 +209,8 @@ export class AIOrchestrator {
         const task =
             this.analyzer.analyze(
                 latestUserMessage,
-                options.images?.length ?? 0
+                options.images?.length ?? 0,
+                { ...options, streaming: true }
             );
 
         
@@ -238,7 +229,7 @@ export class AIOrchestrator {
                 data: capabilityResponse.metadata,
             };
 
-            if (capabilityResponse.imageUrl) {
+            if (capabilityResponse.imageUrl || capabilityResponse.imageBase64) {
 
                 yield {
                     type: "image",
@@ -262,10 +253,6 @@ export class AIOrchestrator {
                         data: capabilityResponse.text,
                     };
                 }
-
-                yield {
-                    type: "done",
-                };
 
             }
 
@@ -320,7 +307,7 @@ export class AIOrchestrator {
 
         let lastError: unknown;
 
-        for (const ranked of decision.ranked) {
+        for (const ranked of decision.ranked.slice(0, 3)) {
 
 
             const model =
@@ -329,23 +316,17 @@ export class AIOrchestrator {
                 );
 
 
-            if (!model) {
+            if (!model || !this.health.tryAcquire(model)) {
                 continue;
             }
 
-            const provider =
-                this.providers.resolve(
-                    model
-                );
-
-
             try {
+                options.signal?.throwIfAborted();
+                const provider = this.providers.resolve(model);
 
                 const started = performance.now();
 
-                yield {
-                    type: "routing",
-                    data: {
+                const routing = {
                         provider: model.provider,
                         model: model.name,
                         apiModel: model.apiModel,
@@ -368,26 +349,23 @@ export class AIOrchestrator {
                             model.limits.contextWindow,
                         maxOutputTokens:
                             model.limits.maxOutputTokens,
-                    },
                 };
-                yield* this.retry.generateStream(
+                yield { type: "routing", data: routing };
+                let timeToFirstToken: number | undefined;
+                for await (const token of this.retry.generateStream(
                     provider,
                     {
                         ...options,
-                        model:
-                            model.apiModel,
+                        model: model.apiModel,
+                        maxTokens: Math.min(options.maxTokens ?? task.estimatedOutputTokens ?? 2048, model.limits.maxOutputTokens),
                     }
-                );
+                )) {
+                    timeToFirstToken ??= performance.now() - started;
+                    yield token;
+                }
 
                 const latency =
                     performance.now() - started;
-                routingInspector.set({
-                    provider: model.provider,
-                    model: model.name,
-                    apiModel: model.apiModel,
-                    score: ranked.total,
-                    fallback: ranked !== decision.ranked[0],
-                });
 
                 this.health.markSuccess(
                     model,
@@ -396,22 +374,23 @@ export class AIOrchestrator {
                 this.metrics.recordSuccess(
                     model,
                     {
-                        latency: 0,
+                        latency,
+                        timeToFirstToken,
                         streamed: true,
                     }
                 );
+                yield { type: "routing", data: { ...routing, latency, timeToFirstToken } };
 
                 return;
 
             } catch (error) {
 
+                options.signal?.throwIfAborted();
                 lastError = error;
-                this.health.markFailure(
-                    model
-                );
-                this.metrics.recordFailure(
-                    model
-                );
+                if (error instanceof SwitchModelError || error instanceof StreamInterruptedError) {
+                    this.health.markFailure(model);
+                    this.metrics.recordFailure(model);
+                }
 
                 if (
                     error instanceof
@@ -421,6 +400,8 @@ export class AIOrchestrator {
                 }
 
                 throw error;
+            } finally {
+                this.health.release(model);
             }
         }
 
@@ -430,5 +411,10 @@ export class AIOrchestrator {
                 "No AI model could satisfy the request."
             )
         );
+    }
+    private withDeadline(options: GenerateOptions): GenerateOptions {
+        const deadline = AbortSignal.timeout(120_000);
+        return { ...options, signal: options.signal
+            ? AbortSignal.any([options.signal, deadline]) : deadline };
     }
 }

@@ -1,9 +1,9 @@
 export interface GenerateImageOptions {
     prompt: string;
+    signal?: AbortSignal;
 
     size?:
     | "1024x1024"
-    | "1536x1536"
     | "1024x1536"
     | "1536x1024";
 
@@ -13,6 +13,7 @@ export interface GenerateImageOptions {
 }
 
 export interface ImageResult {
+    apiModel?: string;
     url?: string;
 
     b64?: string;

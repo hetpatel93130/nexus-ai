@@ -13,7 +13,7 @@ export class TranslationDetector extends BaseDetector {
     readonly priority = 70;
 
     private readonly pattern =
-        /(translate|translation|translate into|convert to english|convert to hindi|convert to gujarati|language)/i;
+        /\b(?:translate|translation|convert to (?:english|hindi|gujarati)|say .+ in (?:english|hindi|gujarati))\b/i;
 
     detect(
         context: DetectionContext

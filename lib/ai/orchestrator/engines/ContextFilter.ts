@@ -73,8 +73,9 @@ export class ContextFilter {
             // -------------------------
 
             if (
-                task.estimatedTokens >
-                model.limits.contextWindow
+                task.estimatedTokens + (task.estimatedOutputTokens ?? 0) >
+                model.limits.contextWindow ||
+                (task.estimatedOutputTokens ?? 0) > model.limits.maxOutputTokens
             ) {
                 return false;
             }

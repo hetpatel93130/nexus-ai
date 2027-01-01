@@ -30,6 +30,8 @@ export abstract class BaseOpenAICompatibleProvider extends BaseAIProvider {
             apiKey: options.apiKey,
             baseURL: options.baseURL,
             defaultHeaders: options.headers,
+            maxRetries: 0,
+            timeout: 60_000,
         });
     }
 
@@ -58,8 +60,8 @@ export abstract class BaseOpenAICompatibleProvider extends BaseAIProvider {
                         options.temperature ?? 0.7,
 
                     max_tokens:
-                        options.maxTokens ?? 1024,
-                });
+                        options.maxTokens ?? 2048,
+                }, { signal: options.signal });
         } catch (error) {
 
 
@@ -86,11 +88,10 @@ export abstract class BaseOpenAICompatibleProvider extends BaseAIProvider {
             throw error;
         }
 
+        const text = response.choices[0]?.message?.content;
+        if (!text?.trim()) throw new ModelUnavailableError("Model produced no visible output.");
         return {
-            text:
-                response.choices[0]?.message
-                    ?.content ??
-                "No response generated.",
+            text,
 
             metadata: {
                 provider: this.name,
@@ -123,10 +124,10 @@ export abstract class BaseOpenAICompatibleProvider extends BaseAIProvider {
                         options.temperature ?? 0.7,
 
                     max_tokens:
-                        options.maxTokens ?? 1024,
+                        options.maxTokens ?? 2048,
 
                     stream: true,
-                });
+                }, { signal: options.signal });
 
             let emittedContent = false;
 

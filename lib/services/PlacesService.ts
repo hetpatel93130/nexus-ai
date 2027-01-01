@@ -39,14 +39,12 @@ export class PlacesService {
     constructor() {
         this.apiKey = process.env.GOOGLE_MAPS_API_KEY ?? "";
 
-        if (!this.apiKey) {
-            throw new Error("GOOGLE_MAPS_API_KEY is missing.");
-        }
     }
 
     async searchNearby(
         options: NearbySearchOptions
     ): Promise<PlaceResult[]> {
+        if (!this.apiKey) throw new Error("Nearby places are not configured.");
         const response = await fetch(`${this.baseUrl}/places:searchNearby`, {
             method: "POST",
             headers: {

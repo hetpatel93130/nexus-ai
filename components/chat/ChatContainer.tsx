@@ -203,8 +203,7 @@ Image, video, and document generation will be available in Nexus Vision Alpha 3.
             } else {
 
                 const formData = new FormData();
-                if (location) {
-                    formData.append(
+                formData.append(
                         "messages",
                         JSON.stringify(
                             updatedMessages.map((m) => ({
@@ -216,7 +215,7 @@ Image, video, and document generation will be available in Nexus Vision Alpha 3.
                             }))
                         )
                     );
-                }
+                if (location) formData.append("location", JSON.stringify(location));
 
                 for (const attachment of files) {
                     formData.append(
@@ -249,19 +248,21 @@ Image, video, and document generation will be available in Nexus Vision Alpha 3.
             let aiText = "";
             streamBufferRef.current = "";
 
+            let pending = "";
+            let terminal = false;
             while (true) {
                 const { value, done } = await reader!.read();
                 if (done) break;
-                const chunk = decoder.decode(value, { stream: true });
-
-                const lines = chunk
-                    .split("\n")
-                    .map((l) => l.trim())
-                    .filter((l) => l.length > 0);
+                pending += decoder.decode(value, { stream: true });
+                const lines = pending.split("\n");
+                pending = lines.pop() ?? "";
 
                 for (const line of lines) {
                     
+                    if (!line.trim()) continue;
                     const event = JSON.parse(line);
+                    if (event.type === "error") throw new Error(event.data);
+                    if (event.type === "done") terminal = true;
 
                     // ================= TOKEN STREAM =================
                     if (event.type === "token") {
@@ -304,6 +305,7 @@ Image, video, and document generation will be available in Nexus Vision Alpha 3.
 
                 }
             }
+            if (!terminal || pending.trim()) throw new Error("Response interrupted. Please try again.");
             if (animationFrameRef.current !== null) {
                 cancelAnimationFrame(animationFrameRef.current);
                 animationFrameRef.current = null;

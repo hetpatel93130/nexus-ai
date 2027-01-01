@@ -1,3 +1,4 @@
+import { resolveImageOptions } from "./ImagePolicy";
 import { OpenAIImageProvider } from "../providers/image/OpenAIImageProvider";
 
 import type {
@@ -14,7 +15,7 @@ export class ImageManager {
     generate(
         options: GenerateImageOptions
     ): Promise<ImageResult> {
-        return this.provider.generate(options);
+        return this.provider.generate(resolveImageOptions(options));
     }
 }
 

@@ -6,7 +6,7 @@ export class RuntimeStatisticsEngine {
 
         const runtime = model.runtime;
 
-        let score = runtime.successRate;
+        let score = runtime.requests === 0 ? 85 : runtime.successRate;
 
         score -= runtime.consecutiveFailures * 5;
 
@@ -16,9 +16,11 @@ export class RuntimeStatisticsEngine {
     getLatencyScore(model: ModelNode): number {
 
         const latency =
-            model.runtime.averageLatency ||
-            model.runtime.latency;
+            model.runtime.averageTimeToFirstToken ??
+            (model.runtime.averageLatency ||
+            model.runtime.latency);
 
+        if (model.runtime.successes === 0) return 70;
         if (latency <= 200) return 100;
         if (latency <= 500) return 95;
         if (latency <= 1000) return 85;

@@ -67,8 +67,8 @@ export function createModel(
     };
 
     const defaultPricing: ModelPricing = {
-        inputPerMillion: 0,
-        outputPerMillion: 0,
+        inputPerMillion: null,
+        outputPerMillion: null,
     };
 
     const defaultScores: ModelScores = {

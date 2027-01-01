@@ -37,7 +37,6 @@ export class QualityScore implements ScorePlugin {
                 break;
 
             case TaskType.VISION:
-            case TaskType.DOCUMENT:
                 value =
                     s.vision * 0.60 +
                     s.reasoning * 0.20 +
@@ -53,6 +52,7 @@ export class QualityScore implements ScorePlugin {
                     s.reliability * 0.10;
                 break;
 
+            case TaskType.DOCUMENT:
             case TaskType.TRANSLATION:
             case TaskType.SUMMARIZATION:
                 value =

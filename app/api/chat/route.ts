@@ -1,5 +1,7 @@
 import { AttachmentMapper } from "@/lib/ai/attachments/AttachmentMapper";
 import { chatService } from "@/lib/chat/service";
+import { getCurrentSession } from "@/lib/server/auth";
+import { validateChatInput } from "@/lib/server/chat/validateChatInput";
 import type { Document } from "@/lib/ai/documents/types/Document";
 
 import type {
@@ -7,6 +9,8 @@ import type {
     ImageAttachment,
 } from "@/lib/ai";
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
+const MAX_TOTAL_FILE_SIZE = 20 * 1024 * 1024;
+const MAX_FILES = 8;
 
 const ALLOWED_TYPES = [
     "image/",
@@ -39,7 +43,11 @@ export async function POST(request: Request) {
             | undefined;
 
         if (contentType.includes("application/json")) {
-            const body = await request.json();
+            let body;
+            try { body = await request.json(); } catch {
+                return new Response("Invalid JSON.", { status: 400 });
+            }
+            if (!body || typeof body !== "object") return new Response("Invalid request.", { status: 400 });
 
             if (!Array.isArray(body.messages)) {
                 return new Response(
@@ -101,6 +109,11 @@ export async function POST(request: Request) {
                         value instanceof File
                 );
 
+            const invalid = validateChatInput(messages, location);
+            if (invalid) return new Response(invalid, { status: 400 });
+            if (files.length > MAX_FILES || files.reduce((total, file) => total + file.size, 0) > MAX_TOTAL_FILE_SIZE) {
+                return new Response("Attachments exceed the total upload limit.", { status: 413 });
+            }
             for (const file of files) {
 
                 if (file.size > MAX_FILE_SIZE) {
@@ -139,18 +152,36 @@ export async function POST(request: Request) {
                 attachments.documents;
         }
 
+        const invalid = validateChatInput(messages, location);
+        if (invalid) return new Response(invalid, { status: 400 });
+        let userId: string | undefined;
+        // Guest access is retained. Memory is optional and scoped to an authenticated account.
+        try {
+            const session = await getCurrentSession();
+            if (session?.user?.email) {
+                const { prisma } = await import("@/lib/prisma");
+                const user = await prisma.user.findUnique({
+                    where: { email: session.user.email }, select: { id: true },
+                });
+                userId = user?.id;
+            }
+        } catch {
+            // Memory/session lookup failure does not disclose data or grant authenticated identity.
+        }
         const stream =
             chatService.streamConversation(
                 messages,
                 images,
                 documents,
-                location
+                location,
+                userId,
+                request.signal
             );
 
         return new Response(stream, {
             status: 200,
             headers: {
-                "Content-Type": "text/event-stream; charset=utf-8",
+                "Content-Type": "application/x-ndjson; charset=utf-8",
                 "Cache-Control": "no-cache, no-transform",
                 "Connection": "keep-alive",
                 "X-Accel-Buffering": "no",
@@ -160,9 +191,7 @@ export async function POST(request: Request) {
 
 
         return new Response(
-            error instanceof Error
-                ? error.message
-                : "Unknown error",
+            "Nexus could not process this request.",
             {
                 status: 500,
             }

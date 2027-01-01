@@ -11,15 +11,18 @@ export class MetricsEngine {
 
         runtime.requests++;
         runtime.successes++;
-        runtime.consecutiveFailures = 0;
 
         runtime.lastSuccess = Date.now();
         runtime.lastUsed = Date.now();
 
         runtime.latency = metrics.latency;
+        if (metrics.timeToFirstToken !== undefined) {
+            runtime.averageTimeToFirstToken = runtime.averageTimeToFirstToken === undefined
+                ? metrics.timeToFirstToken : runtime.averageTimeToFirstToken * 0.8 + metrics.timeToFirstToken * 0.2;
+        }
 
         runtime.averageLatency =
-            runtime.averageLatency === 0
+            runtime.successes === 1
                 ? metrics.latency
                 : (
                     runtime.averageLatency *
@@ -39,7 +42,6 @@ export class MetricsEngine {
 
         runtime.requests++;
         runtime.failures++;
-        runtime.consecutiveFailures++;
 
         runtime.lastFailure = Date.now();
 

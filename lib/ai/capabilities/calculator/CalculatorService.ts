@@ -1,6 +1,7 @@
 import { MathEngine } from "./MathEngine";
 import { unitConverter } from "./UnitConverter";
 import { currencyConverter } from "./CurrencyConverter";
+import { SUPPORTED_CURRENCIES, type SupportedCurrency } from "./CurrencyDefinitions";
 
 import type {
     CalculatorResult,
@@ -32,7 +33,7 @@ export class CalculatorService {
                 this.currencyPattern
             );
 
-        if (currencyMatch) {
+        if (currencyMatch && SUPPORTED_CURRENCIES.includes(currencyMatch[2].toUpperCase() as SupportedCurrency) && SUPPORTED_CURRENCIES.includes(currencyMatch[3].toUpperCase() as SupportedCurrency)) {
 
             const amount =
                 Number(currencyMatch[1]);

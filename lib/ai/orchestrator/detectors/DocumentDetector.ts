@@ -13,7 +13,7 @@ export class DocumentDetector extends BaseDetector {
     readonly priority = 75;
 
     private readonly pattern =
-        /(pdf|docx|document|report|research paper|paper|markdown|md|txt|csv|excel|xlsx|spreadsheet|ppt|pptx|presentation|summarize document|analyze document)/i;
+        /\b(?:pdf|docx|document|report|research paper|markdown|txt|csv|excel|xlsx|spreadsheet|ppt|pptx|presentation)\b/i;
 
     detect(
         context: DetectionContext

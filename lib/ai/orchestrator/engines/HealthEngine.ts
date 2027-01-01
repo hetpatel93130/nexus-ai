@@ -30,6 +30,8 @@ export class HealthEngine {
         runtime.consecutiveFailures = 0;
 
         runtime.cooldownUntil = undefined;
+        runtime.halfOpen = false;
+        runtime.probeInFlight = false;
     }
 
     markFailure(
@@ -45,10 +47,12 @@ export class HealthEngine {
         runtime.consecutiveFailures++;
 
         if (
-            runtime.consecutiveFailures >= 3
+            runtime.halfOpen || runtime.consecutiveFailures >= 3
         ) {
 
             runtime.healthy = false;
+            runtime.halfOpen = false;
+            runtime.probeInFlight = false;
 
             runtime.cooldownUntil =
                 Date.now() +
@@ -78,11 +82,24 @@ export class HealthEngine {
 
             runtime.healthy = true;
 
-            runtime.consecutiveFailures = 0;
-
+            runtime.halfOpen = true;
+            runtime.probeInFlight = false;
             runtime.cooldownUntil = undefined;
         }
 
+    }
+
+    /** Admit one recovery probe per process after cooldown. */
+    tryAcquire(model: ModelNode): boolean {
+        this.refresh(model);
+        const runtime = model.runtime;
+        if (!runtime.enabled || !runtime.healthy || runtime.probeInFlight) return false;
+        if (runtime.halfOpen) runtime.probeInFlight = true;
+        return true;
+    }
+
+    release(model: ModelNode): void {
+        model.runtime.probeInFlight = false;
     }
 
     refreshAll(
@@ -110,9 +127,8 @@ export class HealthEngine {
 
         runtime.cooldownUntil = undefined;
 
-        runtime.lastSuccess =
-            Date.now();
-
+        runtime.lastSuccess = Date.now();
+        runtime.halfOpen = false;
+        runtime.probeInFlight = false;
     }
-
 }

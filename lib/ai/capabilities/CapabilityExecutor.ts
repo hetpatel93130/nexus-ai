@@ -18,17 +18,23 @@ export class CapabilityExecutor {
         task: Task
     ): Promise<AIResponse | null> {
 
+        if ((options.images?.length || options.documents?.length) && task.type !== TaskType.IMAGE_GENERATION) {
+            return null; // Preserve attachments for model understanding; tool chaining comes in the next phase.
+        }
         switch (task.type) {
 
             case TaskType.IMAGE_GENERATION: {
 
-                const prompt =
-                    options.messages.at(-1)?.content.trim() ?? "";
-
-                const result =
-                    await imageGenerationExecutor.execute({
-                        prompt,
-                    });
+                if (process.env.NEXUS_IMAGE_GENERATION_ENABLED !== "true") {
+                    return { text: "Image generation is not enabled yet.",
+                        metadata: { provider: "nexus", model: "Image generation", apiModel: "disabled" } };
+                }
+                if (options.images?.length || options.documents?.length) {
+                    return { text: "Image editing with attachments is not supported by the current image generator.",
+                        metadata: { provider: "nexus", model: "Image generation", apiModel: "unsupported" } };
+                }
+                const prompt = task.prompt.trim();
+                const result = await imageGenerationExecutor.execute({ prompt, signal: options.signal });
 
                 return {
                     text: "",
@@ -42,8 +48,8 @@ export class CapabilityExecutor {
 
                     metadata: {
                         provider: "openai",
-                        model: "GPT Image 1",
-                        apiModel: "gpt-image-1",
+                        model: result.apiModel ?? "Image generator",
+                        apiModel: result.apiModel ?? "gpt-image-1",
                     },
                 };
             }
@@ -82,17 +88,18 @@ export class CapabilityExecutor {
                         .reverse()
                         .find(message => message.role === "user");
 
-                const query =
-                    lastUserMessage?.content.trim() ?? "";
+                const query = task.prompt.trim();
 
                 if (
                     task.capabilities.includes(
                         Capability.WEATHER
                     )
                 ) {
-                    return await weatherExecutor.execute(
-                        task.metadata?.weather
-                    );
+                    if (!task.metadata?.weather?.location) {
+                        return { text: "Which city or location would you like the weather for?",
+                            metadata: { provider: "nexus", model: "Weather clarification", apiModel: "weather" } };
+                    }
+                    return await weatherExecutor.execute(task.metadata.weather);
                 }
 
               
@@ -108,8 +115,7 @@ export class CapabilityExecutor {
                         .reverse()
                         .find(message => message.role === "user");
 
-                const query =
-                    lastUserMessage?.content.trim() ?? "";
+                const query = task.prompt.trim();
 
                 return await mapsExecutor.execute(
                     query,
