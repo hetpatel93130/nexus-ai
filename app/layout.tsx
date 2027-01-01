@@ -1,5 +1,6 @@
 import "./globals.css";
 import "./spectrum.css";
+import "./chroma.css";
 import "katex/dist/katex.min.css";
 import type { Metadata } from "next";
 

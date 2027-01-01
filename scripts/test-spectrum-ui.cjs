@@ -19,11 +19,17 @@ const assert=require('node:assert/strict');
  }
  async function noOverflow(page){const s=await page.evaluate(()=>({w:document.documentElement.scrollWidth,v:innerWidth}));assert(s.w<=s.v+1,JSON.stringify(s));}
  const {context,page}=await setup(1440,900);
- await page.goto(base);await page.getByRole('heading',{name:'Clarity begins with a question.'}).waitFor();await noOverflow(page);await page.screenshot({path:'/tmp/nx-landing-desktop.png',fullPage:true});
- await page.getByRole('link',{name:'Start a conversation'}).click();
+ await page.goto(base);await page.getByRole('heading',{name:'One question. Many minds.'}).waitFor();await noOverflow(page);await page.screenshot({path:'/tmp/nx-landing-desktop.png',fullPage:true});
+ await page.getByRole('button',{name:'Build',exact:true}).click();
+ assert.equal(await page.getByRole('button',{name:'Build',exact:true}).getAttribute('aria-pressed'),'true');
+ await page.getByRole('link',{name:'Try this prompt'}).click();
+ await page.getByRole('textbox',{name:'Message Nexus AI'}).waitFor();
+ await page.waitForFunction(()=>document.querySelector('textarea[aria-label="Message Nexus AI"]')?.value?.startsWith('Help me build a small web app'));
+ assert.equal(sent,0,'A landing example must not send an AI request');
  await page.getByRole('heading',{name:"What's on your mind?"}).waitFor();await page.getByText('30/30').waitFor();
  await page.screenshot({path:'/tmp/nx-workspace-desktop.png'});
  const composer=page.getByRole('textbox',{name:'Message Nexus AI'});
+ assert.notEqual(await page.locator('.nx-atmosphere-particles').evaluate(e=>getComputedStyle(e).animationName),'none');
  await page.getByRole('button',{name:'Build or code'}).click();assert.match(await composer.inputValue(),/Help me build/);
  const cdp=await context.newCDPSession(page);await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
  await page.evaluate(()=>{window.__longTasks=[]});
@@ -44,6 +50,6 @@ const assert=require('node:assert/strict');
  await m.page.getByRole('textbox',{name:'Message Nexus AI'}).fill('Mobile test');await m.page.screenshot({path:'/tmp/nx-focus-mobile.png'});
  await m.page.getByRole('button',{name:'Send message'}).click();await m.page.getByText('Hello from the Nexus test response.').waitFor();await noOverflow(m.page);
  await m.page.goto(base+'/pro');await m.page.getByRole('heading',{name:'Make more possible.'}).waitFor();await noOverflow(m.page);await m.page.screenshot({path:'/tmp/nx-pro-mobile.png',fullPage:true});await m.context.close();
- const r=await setup(320,640,'reduce');await r.page.goto(base+'/chat');await r.page.getByRole('heading',{name:"What's on your mind?"}).waitFor();await noOverflow(r.page);assert.equal(await r.page.locator('.nx-atmosphere-light').evaluate(e=>getComputedStyle(e).animationName),'none');await r.context.close();
+ const r=await setup(320,640,'reduce');await r.page.goto(base+'/chat');await r.page.getByRole('heading',{name:"What's on your mind?"}).waitFor();await noOverflow(r.page);assert.equal(await r.page.locator('.nx-atmosphere-light').evaluate(e=>getComputedStyle(e).animationName),'none');assert.equal(await r.page.locator('.nx-atmosphere-particles').evaluate(e=>getComputedStyle(e).animationName),'none');await r.context.close();
  assert.deepEqual(errors,[]);console.log('PASS: landing, workspace, simulated messages, quota, history search/rename/delete, settings, mobile drawer, Pro, narrow width and reduced motion.');await browser.close();
 })().catch(e=>{console.error(e);process.exit(1)});

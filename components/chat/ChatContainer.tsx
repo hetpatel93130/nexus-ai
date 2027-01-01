@@ -8,6 +8,7 @@ import {
 } from "react";
 import { locationService } from "@/lib/services/LocationService";
 import Layout from "./layout/Layout";
+import { examples } from "@/components/spectrum/examples";
 import type { Message, ChatAttachment } from "@/types/chat";
 import { useChatSessionContext } from "@/hooks/useChatSessionContext";
 import { refreshAllowance } from "@/hooks/useAllowance";
@@ -33,6 +34,15 @@ export default function ChatContainer() {
         inputRef.current = value;
         _setInput(value);
     }, []);
+    // Landing examples remain editable drafts, never automatically sent.
+    useEffect(() => {
+        const url = new URL(window.location.href);
+        const example = examples.find(item => item.id === url.searchParams.get("example"));
+        if (!example) return;
+        if (!inputRef.current.trim()) setInput(example.prompt);
+        url.searchParams.delete("example");
+        window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    }, [setInput]);
     const [files, setFiles] = useState<ChatAttachment[]>([]);
     const [isLoading, setIsLoading] = useState(false);
     const stopGeneration = useCallback(() => {
