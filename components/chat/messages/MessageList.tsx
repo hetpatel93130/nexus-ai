@@ -54,8 +54,7 @@ lg:gap-7
                 />
             ))}
 
-            {/* Composer spacing */}
-            <div className="h-28 sm:h-36 lg:h-40 shrink-0" />
+
         </div>
     );
 }

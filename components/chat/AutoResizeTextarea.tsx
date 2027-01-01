@@ -53,9 +53,6 @@ const AutoResizeTextarea = forwardRef<
             const textarea = textareaRef.current;
             if (!textarea) return;
 
-            textarea.style.transition =
-                "height 120ms cubic-bezier(0.22,1,0.36,1)";
-
             textarea.style.height = "auto";
 
             textarea.style.height = `${Math.min(
@@ -81,6 +78,7 @@ const AutoResizeTextarea = forwardRef<
             <textarea
                 ref={textareaRef}
                 rows={1}
+                aria-label="Message Nexus AI"
                 value={value}
                 disabled={disabled}
                 placeholder={placeholder}

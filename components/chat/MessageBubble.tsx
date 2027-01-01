@@ -1,7 +1,6 @@
 "use client";
 
 import { memo, useState } from "react";
-import { motion } from "framer-motion";
 import { User } from "lucide-react";
 import NexusLogo from "@/components/icons/NexusLogo";
 import MessageSources from "./message/MessageSources";
@@ -31,25 +30,7 @@ function MessageBubble({
     const [routingOpen, setRoutingOpen] =
         useState(false);
     return (
-        <motion.div
-            initial={{
-                opacity: 0,
-                y: 12,
-            }}
-
-            animate={{
-                opacity: 1,
-                y: 0,
-            }}
-            transition={{
-                type: "spring",
-                stiffness: 260,
-                damping: 24,
-            }}
-            className={`flex w-full ${isUser
-                ? "justify-end"
-                : "justify-start"
-                }`}
+        <div className={`nx-message-entry flex w-full ${isUser?"justify-end":"justify-start"}`}
         >
             <div
                 className="w-full"
@@ -147,8 +128,6 @@ font-medium
         min-w-0
         max-w-none
 
-        [transform:translateZ(0)]
-        [backface-visibility:hidden]
 
         overflow-hidden
 
@@ -157,19 +136,11 @@ font-medium
 
         border
 
-        backdrop-blur-2xl
 
-        shadow-[0_8px_26px_rgba(0,0,0,0.18)]
-        sm:shadow-[0_12px_40px_rgba(0,0,0,0.22)]
-
-        transition-[border-color,box-shadow,transform]
-        duration-300
-
-        sm:hover:-translate-y-0.5
 
         ${isUser
-                                ? "border-cyan-300/25 bg-gradient-to-br from-cyan-500/10 to-cyan-500/5"
-                                : "border-white/10 bg-gradient-to-b from-white/5 to-white/[0.02]"
+                                ? "nx-user-message"
+                                : "nx-ai-message"
                             }
     `}
                     >
@@ -319,7 +290,7 @@ duration-200
                         )}
                 </div>
             </div>
-        </motion.div>
+        </div>
     );
 }
 

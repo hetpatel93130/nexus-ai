@@ -1,7 +1,5 @@
-"use client";
-
-import Landing from "@/components/landing/Landing";
+import SpectrumLanding from "@/components/spectrum/Landing";
 
 export default function Home() {
-  return <Landing />;
+    return <SpectrumLanding/>;
 }
