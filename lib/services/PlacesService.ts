@@ -42,11 +42,12 @@ export class PlacesService {
     }
 
     async searchNearby(
-        options: NearbySearchOptions
+        options: NearbySearchOptions, signal?: AbortSignal
     ): Promise<PlaceResult[]> {
         if (!this.apiKey) throw new Error("Nearby places are not configured.");
         const response = await fetch(`${this.baseUrl}/places:searchNearby`, {
             method: "POST",
+            signal,
             headers: {
                 "Content-Type": "application/json",
                 "X-Goog-Api-Key": this.apiKey,

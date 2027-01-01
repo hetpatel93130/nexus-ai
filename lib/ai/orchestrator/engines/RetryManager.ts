@@ -16,7 +16,7 @@ export class RetryManager {
     ) {}
 
     async generate(provider: AIProvider, options: GenerateOptions): Promise<AIResponse> {
-        const messages = await this.compose(options);
+        const messages = options.contextPrepared ? options.messages : await this.compose(options);
         for (let attempt = 0; ; attempt++) {
             options.signal?.throwIfAborted();
             try {
@@ -29,7 +29,7 @@ export class RetryManager {
     }
 
     async *generateStream(provider: AIProvider, options: GenerateOptions): AsyncGenerator<string> {
-        const messages = await this.compose(options);
+        const messages = options.contextPrepared ? options.messages : await this.compose(options);
         let emitted = false;
         for (let attempt = 0; ; attempt++) {
             options.signal?.throwIfAborted();
@@ -44,7 +44,7 @@ export class RetryManager {
                 return;
             } catch (error) {
                 options.signal?.throwIfAborted();
-                if (emitted) throw new StreamInterruptedError(error);
+                if (emitted) throw error instanceof StreamInterruptedError ? error : new StreamInterruptedError(error);
                 await this.recover(error, attempt, options.signal);
             }
         }

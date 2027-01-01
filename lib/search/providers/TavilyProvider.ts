@@ -21,12 +21,14 @@ export class TavilyProvider implements SearchProvider {
         process.env.TAVILY_API_KEY!;
 
     async search(
-        query: string
+        query: string, signal?: AbortSignal
     ): Promise<SearchResponse> {
+        if (!this.apiKey) throw new Error("Search is not configured.");
         const response = await fetch(
             "https://api.tavily.com/search",
             {
                 method: "POST",
+                signal,
                 headers: {
                     "Content-Type":
                         "application/json",

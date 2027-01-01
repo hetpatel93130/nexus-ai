@@ -1,3 +1,5 @@
+import type { NativeToolCall, NativeToolOptions } from "./orchestrator/planning/NativeToolPlanner";
+import type { Verification } from "./orchestrator/engines/VerificationEngine";
 import type { Document } from "./documents/types/Document";
 import type { TaskType } from "./types/TaskType";
 export interface ChatMessage {
@@ -21,6 +23,8 @@ export interface ImageAttachment {
     height?: number;
 }
 
+export interface TokenUsage { promptTokens:number; completionTokens:number; totalTokens:number; }
+
 export interface GenerateOptions {
     /**
      * Exact provider model name.
@@ -28,6 +32,10 @@ export interface GenerateOptions {
      */
     userId?: string;
     signal?: AbortSignal;
+    toolEvidence?: string;
+    contextPrepared?: boolean;
+    reportUsage?: (usage:TokenUsage)=>void;
+    requestStreamUsage?: boolean;
     model?: string;
     task?: TaskType;
 
@@ -111,9 +119,21 @@ export interface AIResponse {
             title: string;
             url: string;
             content?: string;
-            score?: number;
+            verification?: Verification;
+        omittedContextMessages?: number;
+        imageQuoteUSD?: number;
+        truncated?: boolean;
+        usage?: TokenUsage;
+        estimatedTokenCostUSD?: number;
+        score?: number;
         }[];
 
+        verification?: Verification;
+        omittedContextMessages?: number;
+        imageQuoteUSD?: number;
+        truncated?: boolean;
+        usage?: TokenUsage;
+        estimatedTokenCostUSD?: number;
         score?: number;
 
         latency?: number;
@@ -142,6 +162,7 @@ export interface AIResponse {
 
 export interface AIProvider {
     readonly name: string;
+    planTools?(options: NativeToolOptions): Promise<NativeToolCall[]>;
 
     generate(
         options: GenerateOptions

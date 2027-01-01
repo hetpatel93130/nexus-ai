@@ -76,6 +76,10 @@ export class MapQueryParser {
         // Directions
         // -----------------------
 
+        const destinationOnly=original.match(/^(?:directions?|route|navigate|drive|travel|go)\s+to\s+(.+?)[?!.]?$/i);
+        if(destinationOnly)return {type:"directions",destination:destinationOnly[1].trim()};
+        const between=original.match(/^(?:distance between|how far is)\s+(.+?)\s+(?:and|from)\s+(.+?)[?!.]?$/i);
+        if(between)return {type:"directions",origin:between[1].trim(),destination:between[2].trim()};
         const toIndex = lower.lastIndexOf(" to ");
 
         if (toIndex === -1) {
@@ -85,7 +89,7 @@ export class MapQueryParser {
         let left = original.substring(0, toIndex).trim();
 
         const destination =
-            original.substring(toIndex + 4).trim();
+            original.substring(toIndex + 4).trim().replace(/[?!.]+$/,"");
 
         left = left
 
@@ -97,7 +101,7 @@ export class MapQueryParser {
 
             .replace(/^quickest\s+/i, "")
 
-            .replace(/^route\s+/i, "")
+            .replace(/^route(?:\s+for)?\s+/i, "")
 
             .replace(/^route\s+for\s+/i, "")
 

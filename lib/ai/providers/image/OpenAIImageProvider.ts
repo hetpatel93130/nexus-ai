@@ -27,7 +27,7 @@ export class OpenAIImageProvider extends BaseImageProvider {
             timeout: 120_000,
         });
 
-        const model = process.env.NEXUS_IMAGE_MODEL || "gpt-image-1";
+        const model = options.model || process.env.NEXUS_IMAGE_MODEL || "gpt-image-1";
         const response = await client.images.generate({
             model,
             n: 1,

@@ -70,3 +70,39 @@ model Memory {
   @@index([userId, type])
   @@index([importance])
 }
+
+// Admission counters represent attempted work, not billed dollars or successful messages.
+model UsageBucket {
+  id          String   @id
+  requests    Int      @default(0)
+  tokenUnits  Int      @default(0)
+  images      Int      @default(0)
+  expiresAt   DateTime
+
+  @@index([expiresAt])
+}
+
+model UsageLease {
+  id        String   @id
+  subject   String
+  expiresAt DateTime
+
+  @@index([subject, expiresAt])
+  @@index([expiresAt])
+}
+
+// Shared telemetry contains route identifiers and counters only, never prompts or user data.
+model RouteRuntime {
+  key                 String   @id
+  requests            Int      @default(0)
+  successes           Int      @default(0)
+  consecutiveFailures Int     @default(0)
+  averageLatency      Float    @default(0)
+  averageFirstToken   Float?
+  cooldownUntil       DateTime?
+  probeId             String?
+  probeUntil          DateTime?
+  updatedAt           DateTime @default(now())
+
+  @@index([updatedAt])
+}

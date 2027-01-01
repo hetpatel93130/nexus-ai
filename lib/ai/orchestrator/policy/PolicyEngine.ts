@@ -8,6 +8,18 @@ export class PolicyEngine {
         task: Task
     ): RoutingPolicy {
 
+        if (task.risk === "high" || task.complexity === "complex") {
+            return {
+                capabilityWeight:0.25,qualityWeight:0.40,healthWeight:0.20,
+                latencyWeight:0.05,costWeight:0.05,contextWeight:0.05,preferenceWeight:0,
+            };
+        }
+        if (task.type===TaskType.CHAT && task.complexity==="simple") {
+            return {
+                capabilityWeight:0.15,qualityWeight:0.10,healthWeight:0.20,
+                latencyWeight:0.25,costWeight:0.25,contextWeight:0.05,preferenceWeight:0,
+            };
+        }
         switch (task.type) {
             case TaskType.CHAT:
 

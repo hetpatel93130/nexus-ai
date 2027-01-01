@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 
-import { MemoryRecord } from "../types";
+import { MemoryType, type MemoryRecord } from "../types";
 import { MemoryType as PrismaMemoryType } from "@prisma/client";
 
 import { IMemoryRepository } from "./IMemoryRepository";
@@ -26,7 +26,7 @@ export class PrismaMemoryRepository
 
             create: {
                 userId: memory.userId,
-                type: memory.type as unknown as PrismaMemoryType,
+                type: memory.type.toUpperCase() as PrismaMemoryType,
                 key: memory.key,
                 value: memory.value,
                 confidence: memory.confidence,
@@ -72,19 +72,11 @@ export class PrismaMemoryRepository
         userId: string
     ): Promise<void> {
 
-        await prisma.memory.update({
+        await prisma.memory.deleteMany({ where: { userId, key } });
+    }
 
-            where: {
-                userId_key: {
-                    userId,
-                    key,
-                },
-            },
-
-            data: {
-                archived: true,
-            },
-        });
+    async deleteAll(userId:string):Promise<number> {
+        return (await prisma.memory.deleteMany({where:{userId}})).count;
     }
 
     async findByKey(
@@ -128,7 +120,7 @@ export class PrismaMemoryRepository
         return memories.map((memory) => ({
             id: memory.id,
             userId: memory.userId,
-            type: memory.type as any,
+            type: memory.type.toLowerCase() as MemoryType,
             key: memory.key,
             value: memory.value,
             confidence: memory.confidence,

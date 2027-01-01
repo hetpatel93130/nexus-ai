@@ -13,6 +13,7 @@ import { ProviderRegistry } from "./orchestrator/registry/ProviderRegistry";
 import { ModelRegistry } from "./orchestrator/registry/ModelRegistry";
 
 import { ModelCatalog } from "./orchestrator/catalog/ModelCatalog";
+import { parseModelManifest } from "./orchestrator/catalog/ValidatedCatalog";
 import ProviderCatalog from "./orchestrator/catalog/providers";
 
 import { ScoringContextFactory } from "./orchestrator/scoring/ScoringContextFactory";
@@ -45,6 +46,13 @@ for (const entry of ProviderCatalog) {
     modelCatalog.register(
         ...entry.models
     );
+}
+
+const manifest = process.env.NEXUS_MODEL_CATALOG_JSON;
+if (manifest) {
+    const reviewed = parseModelManifest(manifest);
+    if (process.env.NEXUS_MODEL_CATALOG_MODE === "replace") modelCatalog.clear();
+    modelCatalog.register(...reviewed);
 }
 
 const modelRegistry =

@@ -1,101 +1,22 @@
-import {
-    MemoryDecision,
-    MemoryOperation,
-    MemoryType,
-} from "./types";
+import { MemoryOperation, MemoryType, type MemoryDecision } from "./types";
+import { createHash } from "node:crypto";
 
+/** Persist only explicit user-directed memories. Never infer durable data from ordinary chat. */
 export class MemoryExtractor {
-
-    extract(userMessage: string): MemoryDecision {
-
-        const text = userMessage.trim();
-
-        const lower = text.toLowerCase();
-
-        // -------------------------
-        // Name
-        // -------------------------
-
-        if (lower.startsWith("my name is ")) {
-            return {
-                operation: MemoryOperation.CREATE,
-                reason: "User identity",
-                memory: {
-                    type: MemoryType.SEMANTIC,
-                    key: "name",
-                    value: text.substring(11).trim(),
-                    confidence: 1,
-                    importance: 10,
-                },
-            };
-        }
-
-        // -------------------------
-        // Preference
-        // -------------------------
-
-        if (
-            lower.includes("i like") ||
-            lower.includes("i prefer")
-        ) {
-
-            return {
-                operation: MemoryOperation.CREATE,
-                reason: "User preference",
-                memory: {
-                    type: MemoryType.SEMANTIC,
-                    key: "preference",
-                    value: text,
-                    confidence: 0.9,
-                    importance: 8,
-                },
-            };
-        }
-
-        // -------------------------
-        // Occupation
-        // -------------------------
-
-        if (
-            lower.startsWith("i am ") ||
-            lower.startsWith("i'm ")
-        ) {
-
-            return {
-                operation: MemoryOperation.CREATE,
-                reason: "User profile",
-                memory: {
-                    type: MemoryType.SEMANTIC,
-                    key: "profile",
-                    value: text,
-                    confidence: 0.85,
-                    importance: 8,
-                },
-            };
-        }
-
-        // -------------------------
-        // Forget
-        // -------------------------
-
-        if (lower.startsWith("forget ")) {
-
-            return {
-                operation: MemoryOperation.DELETE,
-                reason: "User requested deletion",
-            };
-        }
-
-        // -------------------------
-        // Default
-        // -------------------------
-
-        return {
-            operation: MemoryOperation.IGNORE,
-            reason: "No durable memory detected",
-        };
+    extract(userMessage:string):MemoryDecision {
+        const text=userMessage.trim();
+        const forget=text.match(/^forget\s+(?:memory\s+)?([\w.-]{1,80})[.!]?$/i);
+        if(forget)return {operation:MemoryOperation.DELETE,reason:"Explicit deletion",memory:{key:forget[1].toLowerCase().replace(/[.!]$/,"")}};
+        const requested=text.match(/^remember\s+(?:that\s+)?([\s\S]+)$/i);
+        if(!requested)return {operation:MemoryOperation.IGNORE,reason:"No explicit memory request"};
+        const value=requested[1].trim();
+        if(!value||value.length>500||/\b(?:password|passcode|otp|api[ _-]?key|private key|secret key|credit card number|access token|seed phrase)\b/i.test(value))
+            return {operation:MemoryOperation.IGNORE,reason:"Memory must be short and must not contain credentials or secrets."};
+        const explicit=value.match(/^([\w.-]{1,60})\s*:\s*([\s\S]+)$/);
+        const name=value.match(/^my name is\s+(.+)$/i);
+        const key=explicit?explicit[1].toLowerCase():name?"name":"note-"+createHash("sha256").update(value.toLowerCase()).digest("hex").slice(0,16);
+        return {operation:MemoryOperation.CREATE,reason:"Explicit user request",
+            memory:{type:MemoryType.SEMANTIC,key,value:explicit?explicit[2].trim():name?name[1].trim():value,confidence:1,importance:8}};
     }
 }
-
-export const memoryExtractor =
-    new MemoryExtractor();
+export const memoryExtractor=new MemoryExtractor();

@@ -29,6 +29,8 @@ export class PdfParser extends BaseParser {
                 new Uint8Array(buffer)
             );
 
+        if(pdf.numPages>500){await pdf.destroy();throw new Error("PDF exceeds the 500-page parsing limit.");}
+        try {
         const {
             totalPages,
             text,
@@ -42,7 +44,7 @@ export class PdfParser extends BaseParser {
             });
 
         const finalText =
-            this.normalize(text);
+            this.normalize(text).slice(0,1_000_000);
 
         if (!finalText.trim()) {
             throw new Error(
@@ -106,5 +108,6 @@ export class PdfParser extends BaseParser {
                     ),
             },
         };
+        } finally {await pdf.destroy();}
     }
 }

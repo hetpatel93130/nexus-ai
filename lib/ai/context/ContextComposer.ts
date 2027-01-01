@@ -2,7 +2,7 @@ import type { GenerateOptions, ChatMessage } from "../types";
 
 export class ContextComposer {
     async compose(options: GenerateOptions): Promise<ChatMessage[]> {
-        if (!options.userId) return options.messages;
+        if (!options.userId || process.env.NEXUS_MEMORY_ENABLED==="false") return options.messages;
         const index = options.messages.map(message => message.role).lastIndexOf("user");
         if (index < 0) return options.messages;
         try {

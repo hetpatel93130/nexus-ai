@@ -5,3 +5,11 @@ export class StreamInterruptedError extends Error {
         this.name = "StreamInterruptedError";
     }
 }
+
+export class OutputLimitError extends StreamInterruptedError {
+    constructor() {
+        super();
+        this.name="OutputLimitError";
+        this.message="The response reached its output limit. Ask Nexus to continue.";
+    }
+}

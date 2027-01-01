@@ -21,7 +21,7 @@ export class CalculatorService {
         /^\s*([\d.]+)\s*([a-zA-Z]{3})\s+(?:to|in)\s+([a-zA-Z]{3})\s*$/i;
 
     async calculate(
-        expression: string
+        expression: string, signal?: AbortSignal
     ): Promise<CalculatorResult> {
 
         // --------------------
@@ -48,7 +48,8 @@ export class CalculatorService {
                 await currencyConverter.convert(
                     amount,
                     from,
-                    to
+                    to,
+                    signal
                 );
 
             return {

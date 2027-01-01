@@ -19,7 +19,7 @@ export class ExchangeRateProvider {
         1000 * 60 * 60;
 
     async getRates(
-        base: SupportedCurrency
+        base: SupportedCurrency, signal?: AbortSignal
     ): Promise<Record<string, number>> {
 
         const cached =
@@ -35,7 +35,7 @@ export class ExchangeRateProvider {
 
         const response =
             await fetch(
-                `https://open.er-api.com/v6/latest/${base}`
+                `https://open.er-api.com/v6/latest/${base}`,{signal}
             );
 
         if (!response.ok) {

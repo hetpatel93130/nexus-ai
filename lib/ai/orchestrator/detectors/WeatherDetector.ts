@@ -80,10 +80,10 @@ export class WeatherDetector extends BaseDetector {
 
         const match =
             prompt.match(
-                /\b(?:in|at|for)\s+([^?!\n]+?)(?=\s+(?:today|tomorrow|now|this week)\b|[?!]|$)/i
+                /\b(?:in|at|for)\s+([^?!\n]+?)(?=\s+(?:today|tomorrow|now|this week|and (?:search|compare|calculate|find|research))\b|[?!,]|$)/i
             ) ??
             prompt.match(
-                /\b(?:weather|forecast|temperature|humidity|rain)\s+([^?!\n]+?)(?=\s+(?:today|tomorrow|now|this week)\b|[?!]|$)/i
+                /\b(?:weather|forecast|temperature|humidity|rain)\s+([^?!\n]+?)(?=\s+(?:today|tomorrow|now|this week|and (?:search|compare|calculate|find|research))\b|[?!,]|$)/i
             );
 
         const location = match?.[1]?.trim();

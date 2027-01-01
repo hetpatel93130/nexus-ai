@@ -332,6 +332,10 @@ Image, video, and document generation will be available in Nexus Vision Alpha 3.
 
             activeAiMessageId.current = null;
         } catch (err) {
+            if (animationFrameRef.current !== null) {
+                cancelAnimationFrame(animationFrameRef.current);
+                animationFrameRef.current = null;
+            }
 
             if (
                 err instanceof DOMException &&
@@ -361,10 +365,8 @@ Image, video, and document generation will be available in Nexus Vision Alpha 3.
                 m.id === activeAiMessageId.current
                     ? {
                         ...m,
-                        message:
-                            err instanceof Error
-                                ? err.message
-                                : "Something went wrong while contacting Nexus AI.",
+                        message: (streamBufferRef.current ? streamBufferRef.current + "\n\n" : "") +
+                            (err instanceof Error ? err.message : "Something went wrong while contacting Nexus AI."),
                         status: "error" as const,
                     }
                     : m

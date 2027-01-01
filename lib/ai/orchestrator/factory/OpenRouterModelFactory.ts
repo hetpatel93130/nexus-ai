@@ -33,7 +33,6 @@ export function createOpenRouterModel(
         Capability.MATHEMATICS,
         Capability.STREAMING,
         Capability.JSON,
-        Capability.FUNCTION_CALLING,
     ];
 
     if (vision) {
@@ -61,9 +60,9 @@ export function createOpenRouterModel(
         features: {
             streaming: true,
             vision,
-            functionCalling: true,
+            functionCalling: false,
             json: true,
-            tools: true,
+            tools: false,
         },
     });
 }

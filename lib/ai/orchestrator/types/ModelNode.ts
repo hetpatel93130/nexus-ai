@@ -1,5 +1,6 @@
 import { Capability } from "./Capability";
 import { Provider } from "./Provider";
+import type { TaskType } from "./Task";
 
 export interface ModelScores {
     reasoning: number;
@@ -25,6 +26,7 @@ export interface ModelLimits {
 
 export interface ModelFeatures {
     streaming: boolean;
+    streamUsage?: boolean;
     vision: boolean;
     functionCalling: boolean;
     json: boolean;
@@ -45,6 +47,7 @@ export interface ModelRuntimeState {
     successes: number;
 
     failures: number;
+    qualityFailures?: number;
 
     consecutiveFailures: number;
 
@@ -95,6 +98,9 @@ export interface ModelNode {
      * Selection priority
      */
     priority: number;
+    metadataSource?: string;
+    verifiedAt?: string;
+    benchmarks?: Partial<Record<TaskType,{score:number;samples:number}>>;
 
     limits: ModelLimits;
 

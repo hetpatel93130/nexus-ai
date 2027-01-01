@@ -20,7 +20,7 @@ export class CurrencyConverter {
     async convert(
         amount: number,
         from: string,
-        to: string
+        to: string, signal?: AbortSignal
     ) {
 
         const source =
@@ -40,7 +40,7 @@ export class CurrencyConverter {
 
         const rates =
             await exchangeRateProvider.getRates(
-                source
+                source, signal
             );
 
         const rate =

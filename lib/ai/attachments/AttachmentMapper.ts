@@ -1,3 +1,4 @@
+import { validateAttachmentBytes } from "./AttachmentGuard";
 import { documentParser } from "../documents/DocumentParser";
 
 import type { ImageAttachment } from "../types";
@@ -24,10 +25,12 @@ export class AttachmentMapper {
                 continue;
             }
 
+            const data=await file.arrayBuffer();
+            validateAttachmentBytes(file,new Uint8Array(data));
+
             if (file.type.startsWith("image/")) {
 
-                const buffer =
-                    await file.arrayBuffer();
+                const buffer = data;
 
                 if (buffer.byteLength === 0) {
                     continue;

@@ -50,6 +50,7 @@ export class CapabilityExecutor {
                         provider: "openai",
                         model: result.apiModel ?? "Image generator",
                         apiModel: result.apiModel ?? "gpt-image-1",
+                        imageQuoteUSD: result.quotedCostUSD,
                     },
                 };
             }
@@ -73,7 +74,7 @@ export class CapabilityExecutor {
                         lastUserMessage?.content.trim() ?? "";
 
                     return await calculatorExecutor.execute(
-                        expression
+                        expression, options.signal
                     );
                 }
 
@@ -99,14 +100,12 @@ export class CapabilityExecutor {
                         return { text: "Which city or location would you like the weather for?",
                             metadata: { provider: "nexus", model: "Weather clarification", apiModel: "weather" } };
                     }
-                    return await weatherExecutor.execute(task.metadata.weather);
+                    return await weatherExecutor.execute(task.metadata.weather, options.signal);
                 }
 
               
 
-                return await searchExecutor.execute(
-                    query
-                );
+                return await searchExecutor.execute(query, options.signal);
             }
             case TaskType.MAPS: {
 
@@ -119,7 +118,7 @@ export class CapabilityExecutor {
 
                 return await mapsExecutor.execute(
                     query,
-                    options.location
+                    options.location, options.signal
                 );
             }
 

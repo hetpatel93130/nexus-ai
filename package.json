@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "next lint",
     "postinstall": "prisma generate",
-    "test:backend": "node --import ./tests/register-typescript.mjs --test tests/orchestration.test.mjs"
+    "test:backend": "node --import ./tests/register-typescript.mjs --test tests/*.test.mjs",
+    "usage:maintenance": "node --import ./tests/register-typescript.mjs scripts/usage-maintenance.mjs",
+    "benchmark:models": "node --import ./tests/register-typescript.mjs scripts/benchmark-models.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.110.0",
@@ -43,6 +45,7 @@
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.4.1",
     "@types/node": "^20",
     "@types/papaparse": "^5.5.2",
     "@types/pdf-parse": "^1.1.5",
