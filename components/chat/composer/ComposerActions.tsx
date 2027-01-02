@@ -1,5 +1,5 @@
 "use client";
-import { ImagePlus, Plus } from "lucide-react";
+import { ImagePlus, Plus, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, useId } from "react";
 import AttachmentButton from "../AttachmentButton";
@@ -28,6 +28,19 @@ export default function ComposerActions({disabled,loading,canSend,onSend,onStop,
     const tools=useRef<HTMLDivElement>(null);
     const trigger=useRef<HTMLButtonElement>(null);
     const id=useId();
+    const auto=useRef<HTMLDetailsElement>(null);
+    useEffect(()=>{
+        function dismiss(e:Event){
+            const menu=auto.current;
+            if(menu?.open&&!menu.contains(e.target as Node))menu.open=false;
+        }
+        document.addEventListener("pointerdown",dismiss);
+        document.addEventListener("focusin",dismiss);
+        return ()=>{
+            document.removeEventListener("pointerdown",dismiss);
+            document.removeEventListener("focusin",dismiss);
+        };
+    },[]);
     useEffect(()=>{
         if(!open)return;
         const outside=(event:Event)=>{if(!tools.current?.contains(event.target as Node))setOpen(false);};
@@ -53,6 +66,9 @@ export default function ComposerActions({disabled,loading,canSend,onSend,onStop,
                     </button>)}
             </div>}
         </div>}
+        {!imageMode&&<details ref={auto} className="nx-auto" onKeyDown={e=>{if(e.key==="Escape")e.currentTarget.open=false;}}><summary><Sparkles size={15}/> Auto</summary>
+            <p>Nexus selects a model or tool for each question. Open the details below a reply to see what was used.</p>
+        </details>}
         <VoiceButton disabled={disabled} onListening={onListening} onTranscript={onTranscript} onNotice={onNotice}/>
         <SendButton disabled={!canSend} streaming={loading} hasValue={canSend} onClick={()=>{setOpen(false);onSend();}} onStop={onStop}/>
     </div>;

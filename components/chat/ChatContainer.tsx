@@ -6,6 +6,7 @@ import {
     useRef,
     useState,
 } from "react";
+import { resultText } from "./messages/reply";
 import { locationService } from "@/lib/services/LocationService";
 import Layout from "./layout/Layout";
 import { examples } from "@/components/spectrum/examples";
@@ -24,6 +25,7 @@ export default function ChatContainer() {
 
     const abortControllerRef = useRef<AbortController | null>(null);
     const streamBufferRef = useRef("");
+    const lastFlush=useRef(0);
     const animationFrameRef = useRef<number | null>(null);
 
     const [input, _setInput] = useState("");
@@ -76,11 +78,22 @@ export default function ChatContainer() {
     const scheduleFlush = useCallback(() => {
         if (animationFrameRef.current !== null) return;
 
-        animationFrameRef.current = requestAnimationFrame(flushStream);
+        // Coalesce bursts before re-parsing Markdown. Completion always bypasses the queue.
+        const paint=(now:number)=>{
+            const interval=streamBufferRef.current.length>4000?90:38;
+            if(now-lastFlush.current<interval){
+                animationFrameRef.current=requestAnimationFrame(paint);
+                return;
+            }
+            lastFlush.current=now;
+            flushStream();
+        };
+        animationFrameRef.current=requestAnimationFrame(paint);
     }, [flushStream]);
 
-    const sendMessage = useCallback(async (imageMode=false, nearby=false) => {
-        const content = inputRef.current.trim();
+    const sendMessage = useCallback(async (imageMode=false, nearby=false, retry?:Message) => {
+        const content = (retry?.message ?? inputRef.current).trim();
+        const uploads=retry ? retry.attachments ?? [] : files;
         if (!currentSessionId || !content || isLoading || abortControllerRef.current) return;
         const controller = new AbortController();
         const {signal}=controller;
@@ -96,7 +109,7 @@ export default function ChatContainer() {
             id: Date.now(),
             sender: "user",
             message: content,
-            attachments: files,
+            attachments: uploads, imageRequest:imageMode,
             status: "complete",
         };
 
@@ -108,6 +121,8 @@ export default function ChatContainer() {
             sender: "ai",
             message: "",
             status: "thinking",
+            activity:imageMode?"Creating your image":uploads.length?"Reading your files":"Thinking",
+            imageRequest:imageMode,
         };
 
 
@@ -121,8 +136,8 @@ export default function ChatContainer() {
         messagesRef.current = updatedMessages;
         updateMessages(updatedMessages);
 
-        setInput("");
-        setFiles([]);
+        if(!retry){setInput("");setFiles([]);}
+        if(!retry)uploads.forEach(a=>{if(a.url?.startsWith("blob:"))URL.revokeObjectURL(a.url);});
         setIsLoading(true);
 
         try {
@@ -143,6 +158,7 @@ export default function ChatContainer() {
                 if(!result.b64 && !result.url) throw new Error("No image was returned. Please try again.");
                 const updated=messagesRef.current.map(m=>m.id===aiId?{
                     ...m,status:"complete" as const,
+                    routing:result.apiModel?{provider:result.provider,model:result.apiModel,apiModel:result.apiModel,task:"Image generation",score:0,fallback:false}:undefined,
                     image:{base64:result.b64,url:result.url,mediaType:result.mediaType,revisedPrompt:result.revisedPrompt}
                 }:m);
                 messagesRef.current=updated;
@@ -157,14 +173,16 @@ export default function ChatContainer() {
                 ]);
                 signal.throwIfAborted();
             }
-            const payload = updatedMessages.filter(m=>m.status!=="thinking" && m.status!=="error" && m.message.trim())
+            // Regenerate against the original context, keeping both replies in history.
+            const context=retry ? [...updatedMessages.slice(0,-4),userMessage] : updatedMessages;
+            const payload = context.filter(m=>!m.stopped && m.status!=="thinking" && m.status!=="error" && m.message.trim())
                 .slice(-200).map(m=>({role:m.sender==="user"?"user":"assistant",content:m.message}));
             let response:Response;
-            if (files.length) {
+            if (uploads.length) {
                 const body=new FormData();
                 body.append("messages",JSON.stringify(payload));
                 if(location) body.append("location",JSON.stringify(location));
-                for(const {file} of files) body.append("files",file,file.name);
+                for(const {file} of uploads) body.append("files",file,file.name);
                 response=await fetch("/api/chat",{method:"POST",signal,body});
             } else {
                 response=await fetch("/api/chat",{
@@ -195,6 +213,10 @@ export default function ChatContainer() {
                     const event = JSON.parse(line);
                     if (event.type === "error") throw new Error(event.data);
                     if (event.type === "done") terminal = true;
+                    if(event.type==="status" && !aiText && typeof event.data==="string" && event.data!=="Analyzing request"){
+                        messagesRef.current=messagesRef.current.map(m=>m.id===aiId?{...m,activity:event.data}:m);
+                        updateMessages(messagesRef.current);
+                    }
 
                     // ================= TOKEN STREAM =================
                     if (event.type === "token") {
@@ -224,7 +246,10 @@ export default function ChatContainer() {
                                 ? {
                                     ...m,
 
+                                    activity:routing.task==="code"?"Reviewing code":routing.sources?.length?"Reviewing sources":"Thinking",
                                     routing: {
+                                        task:routing.task,
+                                        omittedContextMessages:routing.omittedContextMessages,
                                         provider: routing.provider,
                                         model: routing.model,
                                         apiModel: routing.apiModel,
@@ -234,6 +259,7 @@ export default function ChatContainer() {
 
                                         sources: routing.sources,
                                         maps: routing.maps,
+                                        places: routing.places,
                                         weather: routing.weather,
                                         calculator: routing.calculator,
                                     },
@@ -253,16 +279,16 @@ export default function ChatContainer() {
                 animationFrameRef.current = null;
             }
 
-            streamBufferRef.current = aiText;
-
-            flushStream();
-
+            const answer=messagesRef.current.find(m=>m.id===aiId);
+            if(!aiText.trim()&&!answer?.image&&!answer?.routing?.calculator&&!answer?.routing?.maps&&!answer?.routing?.weather){
+                throw new Error("No answer arrived. Try again.");
+            }
             // ================= FINAL UPDATE =================
             const finalMessages = messagesRef.current.map((m) =>
                 m.id === activeAiMessageId.current
                     ? {
                         ...m,
-                        message: aiText,
+                        message: aiText || resultText(m),
                         status: "complete" as const,
                         routing: m.routing,
                     }
@@ -287,7 +313,7 @@ export default function ChatContainer() {
                     m.id === activeAiMessageId.current
                         ? {
                             ...m,
-                            message: streamBufferRef.current || "Generation stopped.",
+                            message: streamBufferRef.current || "Generation stopped.", stopped:true,
                             status: "complete" as const,
                         }
                         : m
@@ -323,7 +349,7 @@ export default function ChatContainer() {
             abortControllerRef.current = null;
             refreshAllowance();
         }
-    }, [files, currentSessionId, isLoading, setInput, flushStream, scheduleFlush, updateMessages,router]);
+    }, [files, currentSessionId, isLoading, setInput, scheduleFlush, updateMessages,router]);
     useEffect(() => {
         return () => {
             abortControllerRef.current?.abort();

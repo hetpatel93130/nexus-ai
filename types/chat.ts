@@ -33,6 +33,10 @@ export interface Message {
 
     message: string;
 
+    activity?: string;
+    imageRequest?: boolean;
+    rating?: "up" | "down";
+    stopped?: boolean;
     sender: "user" | "ai";
 
     attachments?: ChatAttachment[];
@@ -57,6 +61,8 @@ export interface Message {
 
         apiModel: string;
 
+        task?: string;
+        omittedContextMessages?: number;
         score: number;
 
         latency?: number;
@@ -65,6 +71,7 @@ export interface Message {
 
         sources?: MessageSource[];
 
+        places?: Array<{name:string;address:string;rating?:number;url?:string}>;
         maps?: MessageMap;
 
         weather?: {
@@ -87,6 +94,7 @@ export interface Message {
             result: string;
             category: "math" | "unit" | "currency";
 
+            currencyConversion?: {amount:number;from:string;to:string;rate:number};
             unitConversion?: {
                 value: number;
                 from: string;

@@ -68,7 +68,7 @@ export class AIOrchestrator {
         private readonly verification=new VerificationEngine(),
     ) {}
 
-    private async prepare(options:GenerateOptions, streaming:boolean):Promise<Prepared> {
+    private async *prepare(options:GenerateOptions, streaming:boolean):AsyncGenerator<StreamEvent,Prepared> {
         const deadline=AbortSignal.timeout(120000);
         options={...options,signal:options.signal?AbortSignal.any([options.signal,deadline]):deadline};
         options.signal!.throwIfAborted();
@@ -79,10 +79,15 @@ export class AIOrchestrator {
         const task=await this.semantic.refine(analyzed,options);
         const plan=this.planner.plan(task,options);
         if(plan.direct) {
+            if(streaming) yield {type:"status",data:task.type==="math"?"Calculating":task.type==="maps"?"Finding places":task.type==="image_generation"?"Creating your image":"Checking the weather"};
             const response=await this.tools.direct(options,task);
             if(response) return {direct:response};
         }
         const steps=await this.nativePlanner.refine(task,options,plan.steps);
+        if(streaming && steps.length) {
+            const activity={search:"Searching the web",calculate:"Calculating",weather:"Checking the weather",maps:"Finding places"};
+            yield {type:"status",data:activity[steps.find(step=>step.kind==="search")?.kind ?? steps[0].kind]};
+        }
         const toolResults=await Promise.all(steps.map(async step=>{
             try {
                 options.signal!.throwIfAborted();
@@ -121,7 +126,9 @@ export class AIOrchestrator {
     }
 
     async generate(options:GenerateOptions):Promise<AIResponse> {
-        const prepared=await this.prepare(options,false);
+        const preparation=await this.prepare(options,false).next();
+        if(!preparation.done) throw new Error("Unexpected stream event");
+        const prepared=preparation.value;
         if("direct" in prepared) return prepared.direct;
         let last:unknown;
         for(const ranked of prepared.ranked) {
@@ -154,7 +161,7 @@ export class AIOrchestrator {
 
     async *generateStream(options:GenerateOptions):AsyncGenerator<string|StreamEvent> {
         yield {type:"status",data:"Analyzing request"};
-        const prepared=await this.prepare(options,true);
+        const prepared=yield* this.prepare(options,true);
         if("direct" in prepared) {yield* this.directEvents(prepared.direct);return;}
         if(prepared.omitted)yield {type:"status",data:"Older messages omitted to fit the available model context."};
         let last:unknown;
@@ -221,7 +228,7 @@ export class AIOrchestrator {
     }
 
     private metadata(prepared:Exclude<Prepared,{direct:AIResponse}>, model:ModelNode, ranked:ScoreResult, latency?:number) {
-        return {...prepared.evidence.toolMetadata,provider:model.provider,model:model.name,apiModel:model.apiModel,score:ranked.total,latency,
+        return {...prepared.evidence.toolMetadata,task:prepared.task.type,provider:model.provider,model:model.name,apiModel:model.apiModel,score:ranked.total,latency,
             fallback:ranked!==prepared.ranked[0],omittedContextMessages:prepared.omitted||undefined,sources:prepared.evidence.sources.length?prepared.evidence.sources:undefined,
             reasoning:model.scores.reasoning,coding:model.scores.coding,mathematics:model.scores.mathematics,
             creativity:model.scores.creativity,vision:model.scores.vision,speed:model.scores.speed,reliability:model.scores.reliability,

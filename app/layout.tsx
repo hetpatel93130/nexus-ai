@@ -3,6 +3,7 @@ import "./spectrum.css";
 import "./chroma.css";
 import "./elite.css";
 import "./workspace.css";
+import "./conversation.css";
 import "katex/dist/katex.min.css";
 import type { Metadata } from "next";
 

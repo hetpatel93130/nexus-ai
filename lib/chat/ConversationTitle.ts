@@ -20,7 +20,7 @@ const MAX_LENGTH = 42;
 function normalize(text: string) {
     return text
         .replace(/\s+/g, " ")
-        .replace(/[^\w\s-]/g, "")
+        .replace(/[^\p{L}\p{M}\p{N}\s+*/=×÷^().%-]/gu, "")
         .trim();
 }
 

@@ -110,7 +110,7 @@ function CopyButton({
                         "
                     />
 
-                    <span role="status">{failed?"Select text to copy":label}</span>
+                    <span className={failed?"nx-copy-error":undefined} role="status">{failed?"Select text to copy":label}</span>
                 </>
             )}
         </button>

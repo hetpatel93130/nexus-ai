@@ -64,7 +64,7 @@ export default function Composer({value,files,onChange,onFilesChange,onAddFiles,
         </button>}
         {feedback&&<p className="nx-composer-notice" role="status">{feedback}</p>}
         <div className="nx-composer-row">
-            <ComposerInput value={value} disabled={loading||listening} onChange={onChange} onSend={enterToSend?handleSend:undefined}
+            <ComposerInput value={value} disabled={listening} onChange={onChange} onSend={enterToSend?handleSend:undefined}
                 placeholder={listening?"Listening…":imageMode?"Describe your image…":files.length?"Ask about your files…":"Ask Nexus anything…"}/>
             <ComposerActions disabled={unavailable||loading||listening} canSend={canSend} loading={loading} onSend={handleSend}
                 onStop={onStop} onFilesSelected={attach} imageAction={setImageMode?imageAction:undefined} imageMode={imageMode}

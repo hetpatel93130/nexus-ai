@@ -26,18 +26,19 @@ interface LayoutProps {
     isLoading:boolean;
     onInputChange:(value:string)=>void;
     onFilesChange:(files:ChatAttachment[])=>void;
-    onSend:(image:boolean,nearby:boolean)=>void;
+    onSend:(image:boolean,nearby:boolean,retry?:Message)=>void;
     onStop:()=>void;
 }
 
 export default function Layout({messages,input,files,isLoading,onInputChange,onFilesChange,onSend,onStop}:LayoutProps) {
-    const {currentSession,currentSessionId,historyError,createSession}=useChatSessionContext();
+    const {currentSession,currentSessionId,sessions,updateMessages,historyError,createSession}=useChatSessionContext();
     const hasMessages=messages.length>0;
     const usage=useAllowance();
     const settings=useWorkspacePreferences();
     const {preferences}=settings;
     const [notice,setNotice]=useState("");
     const [imageMode,setImageMode]=useState(false);
+    const drafts=useRef(new Map<string,{text:string;image:boolean}>());
     const previousId=useRef(currentSessionId);
     const shell=useRef<HTMLElement>(null);
     const [desktopOpen,setDesktopOpen]=useState(true);
@@ -72,7 +73,7 @@ export default function Layout({messages,input,files,isLoading,onInputChange,onF
         else setMobileOpen(v=>!v);
     },[]);
     const onSelect=useCallback(()=>{setMobileOpen(false);if(!window.matchMedia("(min-width: 900px)").matches)requestAnimationFrame(()=>toggleRef.current?.focus({preventScroll:true}));},[]);
-    const onNew=useCallback(()=>{if(isLoading||!currentSessionId)return;createSession();onInputChange("");setMobileOpen(false);focusComposer();},[isLoading,currentSessionId,createSession,onInputChange]);
+    const onNew=useCallback(()=>{if(isLoading||!currentSessionId)return;createSession();setMobileOpen(false);focusComposer();},[isLoading,currentSessionId,createSession]);
     const openSearch=useCallback(()=>{setMobileOpen(false);setSearchOpen(true);},[]);
     const closeSearch=useCallback(()=>setSearchOpen(false),[]);
     const onPrompt=useCallback((prompt:string)=>{onInputChange(prompt);focusComposer();},[onInputChange]);
@@ -97,16 +98,46 @@ export default function Layout({messages,input,files,isLoading,onInputChange,onF
         if(mobileOpen)document.querySelector<HTMLButtonElement>(".nx-sidebar-close")?.focus({preventScroll:true});
     },[mobileOpen]);
 
-    useEffect(()=>{
+    useLayoutEffect(()=>{
         if(previousId.current!==null && previousId.current!==currentSessionId){
             latest.current.files.forEach(f=>{if(f.url?.startsWith("blob:"))URL.revokeObjectURL(f.url);});
             latest.current.onFilesChange([]);
-            latest.current.onInputChange("");
-            setImageMode(false);
+            if(currentSessionId && latest.current.input)drafts.current.set(previousId.current,{text:latest.current.input,image:imageMode});
+            else drafts.current.delete(previousId.current);
+            const draft=currentSessionId?drafts.current.get(currentSessionId):undefined;
+            latest.current.onInputChange(draft?.text??"");
+            setImageMode(draft?.image??false);
             setNotice("");
         }
         previousId.current=currentSessionId;
-    },[currentSessionId]);
+        if(!currentSessionId)drafts.current.clear();
+        for(const id of drafts.current.keys())if(!sessions.some(s=>s.id===id))drafts.current.delete(id);
+    },[currentSessionId,imageMode,sessions]);
+
+    const turn=useRef({input,files,onSend,messages,isLoading,nearby:preferences.nearby});
+    useLayoutEffect(()=>{
+        turn.current={input,files,onSend,messages,isLoading,nearby:preferences.nearby};
+    },[input,files,onSend,messages,isLoading,preferences.nearby]);
+    const compose=useCallback((prompt:string,original?:Message,retry=false)=>{
+        const {input,files,onSend,isLoading,nearby}=turn.current;
+        if(isLoading)return;
+        const attachments=original?.attachments??[];
+        const expired=attachments.some(a=>!(a.file instanceof File));
+        if(retry && original && !expired){
+            onSend(!!original.imageRequest,nearby,original);
+            return;
+        }
+        if(input.trim()||files.length){setNotice("Send or clear your current draft first.");focusComposer();return;}
+        onInputChange(prompt);
+        setImageMode(!!original?.imageRequest);
+        if(!expired)onFilesChange(attachments.map(a=>({...a,url:URL.createObjectURL(a.file)})));
+        setNotice(expired?"Reattach the original files before sending.":original?"Send as a new turn. The original stays in this chat.":"");
+        focusComposer();
+    },[onInputChange,onFilesChange]);
+    const rate=useCallback((id:number,rating:"up"|"down")=>{
+        const {messages,isLoading}=turn.current;
+        if(!isLoading)updateMessages(messages.map(m=>m.id===id?{...m,rating:m.rating===rating?undefined:rating}:m));
+    },[updateMessages]);
     useEffect(()=>{
         const viewport=window.visualViewport;
         if(!viewport)return;
@@ -120,7 +151,7 @@ export default function Layout({messages,input,files,isLoading,onInputChange,onF
         return ()=>viewport.removeEventListener("resize",resize);
     },[]);
 
-    return <main ref={shell} className="nx-app-shell spectrum" data-drafting={!!input.trim()||imageMode} data-motion={preferences.motion} data-desktop-open={desktopOpen} data-mobile-open={mobileOpen} data-has-messages={hasMessages} data-working={isLoading}>
+    return <main ref={shell} className="nx-app-shell spectrum" data-drafting={!!input.trim()||imageMode} data-motion={preferences.motion} data-desktop-open={desktopOpen} data-mobile-open={mobileOpen} data-has-messages={hasMessages} data-working={isLoading} data-waiting={messages.at(-1)?.status==="thinking"}>
         {mobileOpen&&<button className="nx-mobile-scrim" aria-label="Close navigation" onClick={closeSidebar}/>}
         <WorkspaceSidebar settings={settings} allowance={usage.allowance} onExpand={toggleSidebar} id="nx-sidebar" onClose={closeSidebar} onSelect={onSelect} onNew={onNew} busy={isLoading||!currentSessionId} searchOpen={searchOpen} onSearchOpen={openSearch} onSearchClose={closeSearch}/>
         <section className="nx-workspace" aria-label="Nexus chat workspace" inert={mobileOpen}>
@@ -134,11 +165,11 @@ export default function Layout({messages,input,files,isLoading,onInputChange,onF
             </header>
             <div className="nx-scroll-region" ref={scrollRef}>
                 <div ref={contentRef} className={hasMessages?"nx-thread":"nx-empty-region"}>
-                    {hasMessages?<MessageList messages={messages}/>:<WorkspaceHome suggestions={preferences.suggestions&&!imageMode} onPrompt={onPrompt}/>}
+                    {hasMessages?<MessageList key={currentSessionId} messages={messages} busy={isLoading} compose={compose} rate={rate} suggestions={preferences.suggestions}/>:<WorkspaceHome suggestions={preferences.suggestions&&!imageMode} onPrompt={onPrompt}/>}
                 </div>
             </div>
-            {hasMessages&&!isAtBottom&&<button className="nx-jump" type="button" onClick={()=>scrollToBottom(false)}><ArrowDown size={16}/> Jump to latest</button>}
             <div className="nx-composer-dock">
+                {hasMessages&&!isAtBottom&&<button className="nx-jump" type="button" onClick={()=>scrollToBottom(preferences.motion)}><ArrowDown size={16}/> Jump to latest</button>}
                 {historyError&&<p className="nx-composer-notice" role="alert">{historyError}</p>}
                 <UsageStripContent {...usage}/>
                 <Composer key={currentSessionId} imageMode={imageMode} setImageMode={setImageMode} enterToSend={preferences.enterToSend}
