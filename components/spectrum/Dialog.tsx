@@ -1,17 +1,18 @@
 "use client";
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
 
 export default function SpectrumDialog({title,onClose,children}:{title:string;onClose:()=>void;children:ReactNode}) {
     const headingId=useId();
     const ref=useRef<HTMLDialogElement>(null);
     const closeRef=useRef(onClose);
-    closeRef.current=onClose;
+    useLayoutEffect(()=>{closeRef.current=onClose;},[onClose]);
     useEffect(()=>{
         const dialog=ref.current;
         if(!dialog)return;
         dialog.showModal();
-        const close=()=>closeRef.current();
+        dialog.querySelector<HTMLInputElement>("input")?.focus();
+        const close=()=>{if(!dialog.open)closeRef.current();};
         dialog.addEventListener("close",close);
         return ()=>{dialog.removeEventListener("close",close);if(dialog.open)dialog.close();};
     },[]);

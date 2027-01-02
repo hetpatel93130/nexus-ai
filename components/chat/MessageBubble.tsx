@@ -1,8 +1,7 @@
 "use client";
 
 import { memo, useState } from "react";
-import { User } from "lucide-react";
-import NexusLogo from "@/components/icons/NexusLogo";
+import { BrandMark } from "@/components/spectrum/Brand";
 import MessageSources from "./message/MessageSources";
 import { MapCard } from "./message/MapCard";
 import { WeatherCard } from "./cards/WeatherCard";
@@ -21,7 +20,6 @@ interface MessageBubbleProps {
 }
 function MessageBubble({
     message,
-    isMobile,
 }: MessageBubbleProps) {
     const isUser = message.sender === "user";
 
@@ -59,61 +57,8 @@ function MessageBubble({
         w-full
     "
                         >
-                            <div
-                                className="
-            flex
-            h-8
-            w-8
-            items-center
-            justify-center
-            rounded-xl
-            border
-            border-violet-400/20
-            bg-violet-500/10
-        "
-                            >
-                                <NexusLogo className="h-5 w-5" />
-                            </div>
-                            <span
-                                className="
-                                    text-[12px]
-sm:text-sm
-
-                                    font-semibold
-
-                                    text-white
-                                "
-                            >
-                                Nexus
-                            </span>
-
-                            <span
-                                className="
-                                    rounded-full
-
-                                    border
-                                    border-cyan-500/20
-
-                                    bg-cyan-500/10
-
-                                    px-2
-                                    py-0.5
-
-                                    text-[10px]
-sm:text-[11px]
-font-medium
-
-                                    
-
-                                    uppercase
-
-                                    tracking-wide
-
-                                    text-cyan-300
-                                "
-                            >
-                                Alpha 2.0
-                            </span>
+                            <BrandMark className="nx-reply-mark"/>
+                            <span className="text-sm font-semibold text-white">Nexus</span>
                         </div>
                     )}
 
@@ -181,6 +126,8 @@ sm:text-[15px]
                             ) : (
                                 <div className="space-y-3">
                                     {message.image && (
+                                        // Provider returns a temporary in-memory data URL with unknown dimensions.
+                                        // eslint-disable-next-line @next/next/no-img-element
                                         <img
                                             src={
                                                 message.image.url ??
@@ -264,7 +211,7 @@ sm:text-[15px]
                     {/* COPY */}
 
                     {!isUser &&
-                        message.status === "complete" && (
+                        message.status === "complete" && !!message.message && (
                             <div
                                 className="
                                     mt-2.5
@@ -273,7 +220,7 @@ opacity-100
 
 sm:opacity-0
 
-sm:group-hover:opacity-100
+sm:group-hover:opacity-100 sm:focus-within:opacity-100
 
 transition-opacity
 

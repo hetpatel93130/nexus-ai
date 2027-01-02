@@ -36,8 +36,9 @@ interface ChatSessionContextType {
 
     createSession: () => string;
     selectSession: (id: string) => void;
-    deleteSession: (id: string) => void;
-    renameSession: (id: string, title: string) => void;
+    deleteSession: (id: string) => Promise<void>;
+    renameSession: (id: string, title: string) => Promise<void>;
+    historyError: string;
 
     updateMessages: (messages: Message[]) => void;
     messages: Message[];
@@ -136,8 +137,6 @@ export default function ChatSessionProvider({
         useRef<string | null>(null);
     const repositoryRef =
         useRef<SessionRepository | null>(null);
-    const repositoryKeyRef =
-        useRef<RepositoryKey | null>(null);
 
     const repositoryKey = useMemo<
         RepositoryKey | null
@@ -184,41 +183,31 @@ export default function ChatSessionProvider({
         []
     );
 
-    const persistSession = useCallback(
-        async (session: ChatSession): Promise<void> => {
-            const repository = repositoryRef.current;
-            const repositoryKey =
-                repositoryKeyRef.current;
-
-            if (!repository || !repositoryKey) {
-                return;
-            }
-
-            const sessionSnapshot =
-                snapshotSession(session);
-
-            try {
-                await repository
-                    .saveSession(sessionSnapshot);
-            } catch (error) {
-                if (
-                    repositoryKeyRef.current ===
-                    repositoryKey
-                ) {
-                    
-                }
-                throw error; // Re-throw to propagate for caller to handle
-            }
-        },
-        []
-    );
+    const [historyError,setHistoryError]=useState("");
+    // A delayed autosave must never resurrect a deleted conversation.
+    const writes=useRef(Promise.resolve());
+    const enqueue=useCallback((repository:SessionRepository, action:()=>Promise<void>)=>{
+        const pending=writes.current.then(async()=>{
+            if(repositoryRef.current!==repository)return;
+            await action();
+            if(repositoryRef.current===repository)setHistoryError("");
+        });
+        writes.current=pending.catch(()=>{
+            if(repositoryRef.current===repository)setHistoryError("Could not sync chat history. Check your connection or browser storage.");
+        });
+        return pending;
+    },[]);
+    const persistSession = useCallback((session:ChatSession)=>{
+        const repository=repositoryRef.current;
+        if(!repository)return Promise.resolve();
+        const snapshot=snapshotSession(session);
+        return enqueue(repository,()=>repository.saveSession(snapshot));
+    },[enqueue]);
 
     useEffect(() => {
         if (!repositoryKey) {
             repositoryRef.current = null;
-            repositoryKeyRef.current = null;
-            applyCurrentSessionId(null);
-            applySessions([]);
+
             return;
         }
 
@@ -230,12 +219,14 @@ export default function ChatSessionProvider({
         let cancelled = false;
 
         repositoryRef.current = repository;
-        repositoryKeyRef.current = repositoryKey;
-
-        applyCurrentSessionId(null);
-        applySessions([]);
 
         async function loadSessions() {
+            // Start only if this is still the active identity after React mounts.
+            await Promise.resolve();
+            if(cancelled)return;
+            setHistoryError("");
+            applyCurrentSessionId(null);
+            applySessions([]);
             try {
                 if (repositoryKey === "database") {
                     const localRepo = new LocalSessionRepository();
@@ -246,12 +237,13 @@ export default function ChatSessionProvider({
                         const dbSessionIds = new Set(dbSessions.map(s => s.id));
 
                         for (const session of guestSessions) {
+                            if(cancelled)return;
                             if (!dbSessionIds.has(session.id)) {
                                 await repository.saveSession(session);
                             }
                         }
 
-                        await localRepo.clear();
+                        if(!cancelled)await localRepo.clear();
                     }
                 }
 
@@ -288,16 +280,7 @@ export default function ChatSessionProvider({
 
                     nextSessions = [session];
 
-                    void repository
-                        .saveSession(session)
-                        .catch(error => {
-                            if (
-                                repositoryKeyRef.current ===
-                                repositoryKey
-                            ) {
-                                
-                            }
-                        });
+                    void persistSession(session);
                 }
 
                 const activeSessionExists =
@@ -313,7 +296,7 @@ export default function ChatSessionProvider({
 
                 applySessions(nextSessions);
                 applyCurrentSessionId(nextSessionId);
-            } catch (error) {
+            } catch {
                 if (cancelled) {
                     return;
                 }
@@ -325,16 +308,7 @@ export default function ChatSessionProvider({
                 applySessions([session]);
                 applyCurrentSessionId(session.id);
 
-                void repository
-                    .saveSession(session)
-                    .catch(saveError => {
-                        if (
-                            repositoryKeyRef.current ===
-                            repositoryKey
-                        ) {
-                            
-                        }
-                    });
+                setHistoryError("History unavailable. Reload to retry before starting a new conversation.");
             }
         }
 
@@ -342,12 +316,15 @@ export default function ChatSessionProvider({
 
         return () => {
             cancelled = true;
+            repositoryRef.current=null;
+            currentSessionIdRef.current=null;
         };
     }, [
         applyCurrentSessionId,
         applySessions,
         repositoryIdentity,
         repositoryKey,
+        persistSession,
     ]);
 
     const currentSession = useMemo(
@@ -384,82 +361,27 @@ export default function ChatSessionProvider({
         [applyCurrentSessionId]
     );
 
-    const deleteSession = useCallback(
-        (id: string) => {
-            memoryEngine.delete(id);
+    const deleteSession = useCallback(async(id:string)=>{
+        const repository=repositoryRef.current;
+        if(!repository||!memoryEngine.get(id))throw new Error("Conversation unavailable");
+        await enqueue(repository,()=>repository.deleteSession(id));
+        if(repositoryRef.current!==repository)return;
+        memoryEngine.delete(id);
+        const remaining=memoryEngine.getAll();
+        if(!remaining.length){createSession();return;}
+        applySessions(remaining);
+        if(currentSessionIdRef.current===id)applyCurrentSessionId(remaining[0].id);
+    },[applyCurrentSessionId,applySessions,createSession,enqueue]);
 
-            const repository = repositoryRef.current;
-            const repositoryKey = repositoryKeyRef.current;
-
-            let newSessionCreated = false;
-            let newSessionId: string | null = null;
-            let nextSessions = memoryEngine.getAll();
-
-            if (nextSessions.length === 0) {
-                const newSession = createEmptySession();
-                memoryEngine.create(newSession);
-                nextSessions = memoryEngine.getAll();
-                newSessionCreated = true;
-                newSessionId = newSession.id;
-            }
-
-            applySessions(nextSessions);
-
-            if (
-                currentSessionIdRef.current === id ||
-                currentSessionIdRef.current === null
-            ) {
-                const nextActiveId = newSessionCreated
-                    ? newSessionId
-                    : (nextSessions[0]?.id ?? null);
-                applyCurrentSessionId(nextActiveId);
-            }
-
-            if (!repository || !repositoryKey) {
-                return;
-            }
-
-            if (newSessionCreated && nextSessions[0]) {
-                void repository
-                    .saveSession(nextSessions[0])
-                    .catch(error => {
-                        if (
-                            repositoryKeyRef.current ===
-                            repositoryKey
-                        ) {
-                            
-                        }
-                    });
-            }
-
-            void repository
-                .deleteSession(id)
-                .catch(error => {
-                    if (
-                        repositoryKeyRef.current ===
-                        repositoryKey
-                    ) {
-                      
-                    }
-                });
-        },
-        [applyCurrentSessionId, applySessions]
-    );
-
-    const renameSession = useCallback(
-        (id: string, title: string) => {
-            memoryEngine.rename(id, title);
-
-            const renamedSession = memoryEngine.get(id);
-
-            applySessions(memoryEngine.getAll());
-
-            if (renamedSession) {
-                persistSession(renamedSession);
-            }
-        },
-        [applySessions, persistSession]
-    );
+    const renameSession = useCallback(async(id:string,title:string)=>{
+        const repository=repositoryRef.current;
+        const session=memoryEngine.get(id);
+        if(!repository||!session)throw new Error("Conversation unavailable");
+        await persistSession({...session,title});
+        if(repositoryRef.current!==repository)return;
+        memoryEngine.rename(id,title);
+        applySessions(memoryEngine.getAll());
+    },[applySessions,persistSession]);
 
     const updateMessages = useCallback(
         (newMessages: Message[]) => {
@@ -505,17 +427,19 @@ export default function ChatSessionProvider({
 
     const value = useMemo(
         () => ({
-            sessions,
-            currentSessionId,
-            currentSession,
+            sessions: repositoryKey?sessions:[],
+            currentSessionId: repositoryKey?currentSessionId:null,
+            currentSession: repositoryKey?currentSession:null,
             createSession,
             selectSession,
             deleteSession,
             renameSession,
+            historyError,
             updateMessages,
-            messages,
+            messages:repositoryKey?messages:EMPTY_MESSAGES,
         }),
         [
+            repositoryKey,
             sessions,
             currentSessionId,
             currentSession,
@@ -523,6 +447,7 @@ export default function ChatSessionProvider({
             selectSession,
             deleteSession,
             renameSession,
+            historyError,
             updateMessages,
             messages,
         ]

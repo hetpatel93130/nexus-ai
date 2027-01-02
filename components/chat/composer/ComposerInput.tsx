@@ -7,7 +7,7 @@ interface ComposerInputProps {
     disabled?:boolean;
     placeholder?:string;
     onChange:(value:string)=>void;
-    onSend:()=>void;
+    onSend?:()=>void;
 }
 function ComposerInput({value,disabled=false,placeholder="Ask Nexus anything…",onChange,onSend}:ComposerInputProps) {
     const ref=useRef<HTMLTextAreaElement>(null);

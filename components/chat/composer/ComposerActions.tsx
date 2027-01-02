@@ -1,19 +1,59 @@
 "use client";
-import { ImagePlus } from "lucide-react";
-import { memo } from "react";
+import { ImagePlus, Plus } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useRef, useState, useId } from "react";
 import AttachmentButton from "../AttachmentButton";
 import SendButton from "../SendButton";
+import VoiceButton from "../VoiceButton";
+
 interface ComposerActionsProps {
-    disabled?:boolean;
-    loading?:boolean;
+    disabled:boolean;
+    loading:boolean;
     canSend:boolean;
     onSend:()=>void;
     onStop?:()=>void;
     onFilesSelected:(files:File[])=>void;
     imageAction?:{enabled:boolean;label:string};
-    onCreateImage?:()=>void;
+    imageMode:boolean;
+    hasFiles:boolean;
+    outOfCredits:boolean;
+    onCreateImage:()=>void;
+    onListening:(active:boolean)=>void;
+    onTranscript:(text:string)=>void;
+    onNotice:(text:string)=>void;
 }
-function ComposerActions({disabled=false,loading=false,canSend,onSend,onStop,onFilesSelected,imageAction,onCreateImage}:ComposerActionsProps) {
-    return <div role="group" aria-label="Composer actions" className="nx-composer-actions"><AttachmentButton disabled={disabled} onFiles={onFilesSelected}/>{imageAction&&<button type="button" className="nx-icon-button nx-image-button" disabled={disabled||!imageAction.enabled} aria-label={imageAction.label} title={imageAction.label} onClick={onCreateImage}><ImagePlus size={20} strokeWidth={1.65}/></button>}<SendButton disabled={disabled||!canSend} streaming={loading} hasValue={canSend} onClick={onSend} onStop={onStop}/></div>;
+export default function ComposerActions({disabled,loading,canSend,onSend,onStop,onFilesSelected,imageAction,
+    imageMode,hasFiles,outOfCredits,onCreateImage,onListening,onTranscript,onNotice}:ComposerActionsProps) {
+    const [open,setOpen]=useState(false);
+    const tools=useRef<HTMLDivElement>(null);
+    const trigger=useRef<HTMLButtonElement>(null);
+    const id=useId();
+    useEffect(()=>{
+        if(!open)return;
+        const outside=(event:Event)=>{if(!tools.current?.contains(event.target as Node))setOpen(false);};
+        document.addEventListener("pointerdown",outside);
+        document.addEventListener("focusin",outside);
+        return ()=>{
+            document.removeEventListener("pointerdown",outside);
+            document.removeEventListener("focusin",outside);
+        };
+    },[open]);
+
+    return <div role="group" aria-label="Composer actions" className="nx-composer-actions">
+        {!imageMode&&<div ref={tools} className="nx-tools" onKeyDown={e=>{
+            if(open&&e.key==="Escape"){e.preventDefault();setOpen(false);trigger.current?.focus();}
+        }}>
+            <button ref={trigger} type="button" disabled={disabled} className="nx-icon-button" aria-label="Tools" title="Tools"
+                aria-expanded={open&&!disabled} aria-controls={open&&!disabled?id:undefined} onClick={()=>setOpen(!open)}><Plus size={22}/></button>
+            {open&&!disabled&&<div id={id} className="nx-tool-list" role="group" aria-label="Tools">
+                <AttachmentButton onFiles={files=>{onFilesSelected(files);setOpen(false);trigger.current?.focus();}}/>
+                {imageAction&&(outOfCredits?<Link href="/pro"><ImagePlus size={19}/> No image credits · Plans</Link>:
+                    <button type="button" disabled={!imageAction.enabled||hasFiles} onClick={()=>{setOpen(false);onCreateImage();}}>
+                        <ImagePlus size={19}/>{hasFiles?"Remove files to create an image":imageAction.label}
+                    </button>)}
+            </div>}
+        </div>}
+        <VoiceButton disabled={disabled} onListening={onListening} onTranscript={onTranscript} onNotice={onNotice}/>
+        <SendButton disabled={!canSend} streaming={loading} hasValue={canSend} onClick={()=>{setOpen(false);onSend();}} onStop={onStop}/>
+    </div>;
 }
-export default memo(ComposerActions);

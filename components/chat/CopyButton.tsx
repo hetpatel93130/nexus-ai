@@ -16,6 +16,7 @@ function CopyButton({
 }: CopyButtonProps) {
     const [copied, setCopied] = useState(false);
 
+    const [failed,setFailed]=useState(false);
     const fallbackCopy = (value: string) => {
         const textarea = document.createElement("textarea");
 
@@ -29,41 +30,20 @@ function CopyButton({
         textarea.select();
 
         try {
-            document.execCommand("copy");
+            if (!document.execCommand("copy")) throw new Error("Clipboard blocked");
         } finally {
             document.body.removeChild(textarea);
         }
     };
 
     const handleCopy = async () => {
+        setFailed(false);
         try {
-            if (
-                navigator.clipboard &&
-                window.isSecureContext
-            ) {
-                await navigator.clipboard.writeText(text);
-            } else {
-                fallbackCopy(text);
-            }
-
+            try { await navigator.clipboard.writeText(text); }
+            catch { fallbackCopy(text); }
             setCopied(true);
-
-            window.setTimeout(() => {
-                setCopied(false);
-            }, 1800);
-        } catch {
-            try {
-                fallbackCopy(text);
-
-                setCopied(true);
-
-                window.setTimeout(() => {
-                    setCopied(false);
-                }, 1800);
-            } catch {
-               
-            }
-        }
+            window.setTimeout(() => setCopied(false), 1800);
+        } catch { setFailed(true); }
     };
 
     return (
@@ -130,7 +110,7 @@ function CopyButton({
                         "
                     />
 
-                    <span>{label}</span>
+                    <span role="status">{failed?"Select text to copy":label}</span>
                 </>
             )}
         </button>

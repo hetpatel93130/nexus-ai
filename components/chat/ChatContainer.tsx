@@ -16,7 +16,7 @@ import { useRouter } from "next/navigation";
 
 
 export default function ChatContainer() {
-    const { messages, updateMessages } = useChatSessionContext();
+    const { messages, updateMessages, currentSessionId } = useChatSessionContext();
     const router=useRouter();
 
     const messagesRef = useRef<Message[]>([]);
@@ -79,37 +79,12 @@ export default function ChatContainer() {
         animationFrameRef.current = requestAnimationFrame(flushStream);
     }, [flushStream]);
 
-    const isMapsRequest = useCallback((message: string) => {
-        const lower = message.toLowerCase();
-        return /\b(near\s+me|nearby|nearest|directions?|route|navigate|restaurant|restaurants|cafe|cafes|coffee|hotel|hotels|hospital|hospitals|atm|airport|railway|train\s+station|petrol\s+pump|gas\s+station|mall|museum|park)\b/i.test(lower);
-    }, []);
-
-    // ================= SEND MESSAGE =================
-    const sendMessage = useCallback(async () => {
-
-
+    const sendMessage = useCallback(async (imageMode=false, nearby=false) => {
         const content = inputRef.current.trim();
-
-        if (!content || isLoading) return;
-        const lower = content.toLowerCase();
-        let location:
-            | { latitude: number; longitude: number }
-            | undefined;
-
-        if (isMapsRequest(content)) {
-            try {
-                location =
-                    await locationService.getCurrentLocation();
-            } catch (error) {
-              
-            }
-        }
-
-        const generationRequest =
-            /\b(create|generate|make|design|draw|render|illustrate)\b/.test(lower) &&
-            /\b(video|animation|movie|pdf|document|presentation|ppt|powerpoint|spreadsheet|excel|word)\b/.test(lower);
-
-
+        if (!currentSessionId || !content || isLoading || abortControllerRef.current) return;
+        const controller = new AbortController();
+        const {signal}=controller;
+        abortControllerRef.current=controller;
         streamBufferRef.current = "";
 
         if (animationFrameRef.current) {
@@ -149,115 +124,57 @@ export default function ChatContainer() {
         setInput("");
         setFiles([]);
         setIsLoading(true);
-        if (generationRequest) {
-
-            const comingSoonMessage = `Nexus Alpha 2.0 focuses on intelligent understanding rather than content generation.
-
-I can analyze images, documents, PDFs, screenshots, diagrams, and other uploaded content, answer questions about them, extract information, summarize, compare, and help you work with them.
-
-Video and document generation are not available yet.`;
-            const finalMessages = messagesRef.current.map((m) =>
-                m.id === activeAiMessageId.current
-                    ? {
-                        ...m,
-                        message: comingSoonMessage,
-                        status: "complete" as const,
-                    }
-                    : m
-            );
-
-            messagesRef.current = finalMessages;
-            updateMessages(finalMessages);
-
-            setIsLoading(false);
-
-            return;
-        }
 
         try {
-            abortControllerRef.current = new AbortController();
-
-            let response: Response;
-            
-
-            
-
-            for (const file of files) {
-                
-            }
-
-            const hasAttachments = files.length > 0;
-
-            if (!hasAttachments) {
-                const payload = updatedMessages.map((m) => ({
-                    role: m.sender === "user" ? "user" : "assistant",
-                    content: m.message,
-                }));
-
-               
-
-                response = await fetch("/api/chat", {
-                    method: "POST",
-                    signal: abortControllerRef.current.signal,
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-                    body: JSON.stringify({
-                        messages: payload,
-                        location,
-                    }),
+            const check = async (response: Response) => {
+                if (response.ok) return;
+                if(response.status===402 && response.headers.get("X-Nexus-Error")==="upgrade_required") router.push("/pro");
+                if(response.status===413) throw new Error("The upload is too large. Try a smaller file.");
+                const message=response.headers.get("content-type")?.includes("text/plain") ? await response.text() : "";
+                throw new Error(message || "Nexus could not complete your request. Please try again.");
+            };
+            if(imageMode) {
+                const response=await fetch("/api/image",{
+                    method:"POST",signal,headers:{"Content-Type":"application/json"},
+                    body:JSON.stringify({prompt:content})
                 });
-
-                if (!response.ok) {
-                    if(response.status===402&&response.headers.get("X-Nexus-Error")==="upgrade_required")router.push("/pro");
-                    const text = await response.text();
-                    throw new Error(text);
-                }
-
+                await check(response);
+                const result=await response.json();
+                if(!result.b64 && !result.url) throw new Error("No image was returned. Please try again.");
+                const updated=messagesRef.current.map(m=>m.id===aiId?{
+                    ...m,status:"complete" as const,
+                    image:{base64:result.b64,url:result.url,mediaType:result.mediaType,revisedPrompt:result.revisedPrompt}
+                }:m);
+                messagesRef.current=updated;
+                updateMessages(updated);
+                return;
+            }
+            let location;
+            if (nearby && /\b(near\s+me|nearby|nearest|directions?|route|navigate|around\s+me)\b/i.test(content)) {
+                location=await Promise.race([
+                    locationService.getCurrentLocation().catch(()=>undefined),
+                    new Promise<undefined>(resolve=>signal.addEventListener("abort",()=>resolve(undefined),{once:true}))
+                ]);
+                signal.throwIfAborted();
+            }
+            const payload = updatedMessages.filter(m=>m.status!=="thinking" && m.status!=="error" && m.message.trim())
+                .slice(-200).map(m=>({role:m.sender==="user"?"user":"assistant",content:m.message}));
+            let response:Response;
+            if (files.length) {
+                const body=new FormData();
+                body.append("messages",JSON.stringify(payload));
+                if(location) body.append("location",JSON.stringify(location));
+                for(const {file} of files) body.append("files",file,file.name);
+                response=await fetch("/api/chat",{method:"POST",signal,body});
             } else {
-
-                const formData = new FormData();
-                formData.append(
-                        "messages",
-                        JSON.stringify(
-                            updatedMessages.map((m) => ({
-                                role:
-                                    m.sender === "user"
-                                        ? "user"
-                                        : "assistant",
-                                content: m.message,
-                            }))
-                        )
-                    );
-                if (location) formData.append("location", JSON.stringify(location));
-
-                for (const attachment of files) {
-                    formData.append(
-                        "files",
-                        attachment.file,
-                        attachment.file.name
-                    );
-                }
-
-                for (const [key, value] of formData.entries()) {
-                    
-                }
-
-                response = await fetch("/api/chat", {
-                    method: "POST",
-                    signal: abortControllerRef.current.signal,
-                    body: formData,
+                response=await fetch("/api/chat",{
+                    method:"POST",signal,headers:{"Content-Type":"application/json"},
+                    body:JSON.stringify({messages:payload,location})
                 });
-
-                if (!response.ok) {
-                    if(response.status===402&&response.headers.get("X-Nexus-Error")==="upgrade_required")router.push("/pro");
-                    const text = await response.text();
-                    throw new Error(text);
-                }
             }
-
-
-            const reader = response.body?.getReader();
+            await check(response);
+            if (!response.body) throw new Error("Response interrupted. Please try again.");
+            const reader=response.body.getReader();
             const decoder = new TextDecoder();
 
             let aiText = "";
@@ -266,7 +183,7 @@ Video and document generation are not available yet.`;
             let pending = "";
             let terminal = false;
             while (true) {
-                const { value, done } = await reader!.read();
+                const { value, done } = await reader.read();
                 if (done) break;
                 pending += decoder.decode(value, { stream: true });
                 const lines = pending.split("\n");
@@ -370,7 +287,7 @@ Video and document generation are not available yet.`;
                     m.id === activeAiMessageId.current
                         ? {
                             ...m,
-                            message: streamBufferRef.current,
+                            message: streamBufferRef.current || "Generation stopped.",
                             status: "complete" as const,
                         }
                         : m
@@ -401,11 +318,12 @@ Video and document generation are not available yet.`;
             updateMessages(errorMessages);
 
         } finally {
+            activeAiMessageId.current=null;
             setIsLoading(false);
             abortControllerRef.current = null;
             refreshAllowance();
         }
-    }, [input, isLoading, scheduleFlush, updateMessages,router]);
+    }, [files, currentSessionId, isLoading, setInput, flushStream, scheduleFlush, updateMessages,router]);
     useEffect(() => {
         return () => {
             abortControllerRef.current?.abort();

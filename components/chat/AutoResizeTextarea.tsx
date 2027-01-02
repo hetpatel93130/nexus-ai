@@ -65,7 +65,7 @@ const AutoResizeTextarea = forwardRef<
             e: React.KeyboardEvent<HTMLTextAreaElement>
         ) => {
             if (
-                e.key === "Enter" &&
+                onEnter && e.key === "Enter" &&
                 !e.shiftKey &&
                 !e.nativeEvent.isComposing
             ) {
@@ -86,7 +86,7 @@ const AutoResizeTextarea = forwardRef<
                 autoComplete="off"
                 autoCorrect="on"
                 autoCapitalize="sentences"
-                enterKeyHint="send"
+                enterKeyHint={onEnter?"send":"enter"}
                 autoFocus={autoFocus}
                 onFocus={onFocus}
                 onBlur={onBlur}

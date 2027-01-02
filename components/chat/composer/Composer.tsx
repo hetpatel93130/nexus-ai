@@ -1,11 +1,12 @@
 "use client";
 import { useCallback, useState } from "react";
-import { generateId } from "@/lib/utils/generateId";
+import { ImagePlus, X } from "lucide-react";
+import { addAttachments } from "./attachments";
 import ComposerInput from "./ComposerInput";
 import ComposerActions from "./ComposerActions";
 import ComposerAttachments from "./ComposerAttachments";
 import { focusComposer } from "@/hooks/useComposerFocus";
-import { imageActionState, imageDraft } from "./imageDraft";
+import { imageActionState } from "./imageDraft";
 import type { Allowance } from "@/lib/server/usage/EntitlementPolicy";
 import type { ChatAttachment } from "@/types/chat";
 
@@ -14,47 +15,62 @@ interface ComposerProps {
     files:ChatAttachment[];
     onChange:(value:string)=>void;
     onFilesChange:(files:ChatAttachment[])=>void;
+    onAddFiles?:(files:File[])=>void;
     onSend:()=>void;
     loading?:boolean;
-    streaming?:boolean;
+    unavailable?:boolean;
     onStop?:()=>void;
     allowance?:Allowance|null;
+    enterToSend?:boolean;
+    imageMode?:boolean;
+    setImageMode?:(active:boolean)=>void;
+    notice?:string;
+    setNotice?:(message:string)=>void;
 }
 
-export default function Composer({value,files,onChange,onFilesChange,onSend,loading=false,streaming=false,onStop,allowance}:ComposerProps) {
-    const [notice,setNotice]=useState("");
-    const disabled=loading||streaming;
-    const canSend=value.trim().length>0;
+export default function Composer({value,files,onChange,onFilesChange,onAddFiles,onSend,loading=false,unavailable=false,onStop,
+    allowance,enterToSend=true,imageMode=false,setImageMode,notice:externalNotice,setNotice:updateNotice}:ComposerProps) {
+    const [localNotice,setLocalNotice]=useState("");
+    const notice=externalNotice??localNotice;
+    const setNotice=updateNotice??setLocalNotice;
+    function attach(selected:File[]){
+        if(onAddFiles)return onAddFiles(selected);
+        const result=addAttachments(files,selected);
+        setNotice(result.notice);
+        onFilesChange(result.next);
+    }
+    const [listening,setListening]=useState(false);
     const imageAction=imageActionState(allowance);
-    const handleImage=()=>{if(!disabled&&imageAction.enabled){onChange(imageDraft(value));focusComposer();}};
-    const handleFiles=useCallback((selected:File[])=>{
-        const next=[...files];
-        let bytes=files.reduce((sum,file)=>sum+file.size,0);
-        let rejected=false;
-        for(const file of selected){
-            const supported=["image/png","image/jpeg","image/webp","image/gif","application/pdf","application/msword","application/vnd.ms-excel","application/vnd.openxmlformats-officedocument.wordprocessingml.document","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"].includes(file.type)||file.type.startsWith("text/");
-            if(!supported||next.length>=8||bytes+file.size>20*1024*1024){rejected=true;continue;}
-            if(next.some(f=>f.name===file.name&&f.size===file.size))continue;
-            next.push({id:generateId(),name:file.name,type:file.type,size:file.size,url:URL.createObjectURL(file),file});
-            bytes+=file.size;
-        }
-        setNotice(rejected?"Some files could not be attached. Use supported files, up to 8 files and 20 MB total.":"");
-        if(next.length!==files.length)onFilesChange(next);
-    },[files,onFilesChange]);
+    const tooLong=imageMode&&value.trim().length>6000;
+    const canSend=!!value.trim()&&!unavailable&&!loading&&!listening&&!tooLong&&(!imageMode||imageAction.enabled);
     const removeFile=useCallback((index:number)=>{
         const removed=files[index];
         if(removed?.url?.startsWith("blob:"))URL.revokeObjectURL(removed.url);
         onFilesChange(files.filter((_,i)=>i!==index));
         setNotice("");
-    },[files,onFilesChange]);
-    const handleSend=useCallback(()=>{if(canSend&&!disabled){setNotice("");onSend();}},[canSend,disabled,onSend]);
+    },[files,onFilesChange,setNotice]);
+    function changeMode(active:boolean) {
+        setNotice("");
+        setImageMode?.(active);
+        focusComposer();
+    }
+    function handleSend(){if(canSend){setNotice("");onSend();}}
+    const feedback=tooLong?"Shorten the image description to 6,000 characters.":imageMode&&!imageAction.enabled?imageAction.label:notice;
 
-    return <div className="nx-composer" data-busy={disabled}>
+    return <div className="nx-composer" data-busy={loading}>
         <ComposerAttachments files={files} onRemove={removeFile}/>
-        {notice&&<p className="nx-composer-notice" role="status">{notice}</p>}
+        {imageMode&&<button type="button" className="nx-mode" onClick={()=>changeMode(false)} aria-label="Exit image mode">
+            <ImagePlus size={15}/> Create an image <X size={14}/>
+        </button>}
+        {feedback&&<p className="nx-composer-notice" role="status">{feedback}</p>}
         <div className="nx-composer-row">
-            <ComposerInput value={value} disabled={disabled} onChange={onChange} onSend={handleSend} placeholder="Ask Nexus anything…"/>
-            <ComposerActions disabled={disabled} canSend={canSend} loading={disabled} onSend={handleSend} onStop={onStop} onFilesSelected={handleFiles} imageAction={imageAction} onCreateImage={handleImage}/>
+            <ComposerInput value={value} disabled={loading||listening} onChange={onChange} onSend={enterToSend?handleSend:undefined}
+                placeholder={listening?"Listening…":imageMode?"Describe your image…":files.length?"Ask about your files…":"Ask Nexus anything…"}/>
+            <ComposerActions disabled={unavailable||loading||listening} canSend={canSend} loading={loading} onSend={handleSend}
+                onStop={onStop} onFilesSelected={attach} imageAction={setImageMode?imageAction:undefined} imageMode={imageMode}
+                hasFiles={!!files.length} onCreateImage={()=>changeMode(true)} outOfCredits={allowance?.imagesLeft===0}
+                onTranscript={text=>onChange([value.trimEnd(),text.trim()].filter(Boolean).join(" "))}
+                onListening={setListening} onNotice={setNotice}/>
         </div>
     </div>;
 }

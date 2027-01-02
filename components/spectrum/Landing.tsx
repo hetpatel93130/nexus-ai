@@ -1,3 +1,4 @@
+import LegalLinks from "../help/LegalLinks";
 import Link from "next/link";
 import { ArrowUpRight, ArrowRight, BookOpen, Code2, Compass, Lightbulb, ShieldCheck } from "lucide-react";
 import { Atmosphere, Brand } from "./Brand";
@@ -49,6 +50,6 @@ export default function SpectrumLanding() {
             <div><ShieldCheck size={24} strokeWidth={1.5}/><h2>Start free. Go further with Pro.</h2><p>{FREE_MESSAGES} lifetime messages and {FREE_IMAGES} image credits. Image availability is subject to the current rollout.</p></div>
             <div><span className="nx-price">₹{PRO_PRICE_INR}<small>/ month</small></span><Link href="/pro" className="nx-button nx-button--secondary">See pricing <ArrowRight size={16}/></Link></div>
         </section>
-        <footer className="nx-container nx-public-footer"><Brand/><span>Designed for human intelligence.</span><nav aria-label="Footer navigation"><Link href="/chat">Workspace</Link><Link href="/pro">Plans</Link></nav><small>© {new Date().getFullYear()} Nexus AI</small></footer>
+        <footer className="nx-container nx-public-footer"><Brand/><span>Designed for human intelligence.</span><nav aria-label="Footer navigation"><Link href="/chat">Workspace</Link><Link href="/pro">Plans</Link></nav><LegalLinks/><small>© {new Date().getFullYear()} Nexus AI</small></footer>
     </main>;
 }
