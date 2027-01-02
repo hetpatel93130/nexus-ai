@@ -13,20 +13,21 @@
 .nx-body button:focus-visible,.nx-body a:focus-visible{outline:2px solid #c7b8ff;outline-offset:3px}
 .nx-brand{letter-spacing:-.045em;font-weight:650;gap:10px}
 .nx-brand-ai{color:#a4a6b0}
-.nx-mark{position:relative;isolation:isolate;overflow:visible}
+.nx-mark{position:relative;isolation:isolate;overflow:hidden}
+/* The mark has no surrounding surface or halo: all color and motion are
+   clipped to the original transparent Nexus silhouette. */
 .nx-mark-shape{
   position:absolute;inset:0;
   -webkit-mask:url("/nexus-prism-mark.webp") center/contain no-repeat;
   mask:url("/nexus-prism-mark.webp") center/contain no-repeat;
+  mask-mode:alpha;
   background:linear-gradient(145deg,#ffffff 4%,#dce7ff 37%,#cab8ff 70%,#9de0e4 100%);
 }
-.nx-mark-halo{position:absolute;inset:-14%;background:radial-gradient(ellipse,#b6afff37 0%,#769ceb14 38%,transparent 70%);opacity:.65;pointer-events:none}
 .nx-mark-glint{display:none}
 .nx-mark--luminous .nx-mark-shape{
   background:linear-gradient(145deg,#f6ffff 3%,#a6f4df 24%,#88c6ff 44%,#b6a1ff 61%,#ffd0e2 78%,#ffe5b7 100%);
   overflow:hidden;
 }
-.nx-mark--luminous .nx-mark-halo{inset:-54%;background:radial-gradient(ellipse at 42% 42%,#d9f6ff42, #9b8bff23 36%,#e39acc12 54%,transparent 72%);opacity:1}
 .nx-mark--luminous .nx-mark-glint{
   display:block;position:absolute;inset:-18% -70%;
   background:linear-gradient(115deg,transparent 33%,#ffffff08 43%,#ffffffb5 50%,#ffffff12 57%,transparent 66%);
@@ -36,10 +37,6 @@
 .nx-workspace .nx-workspace-emblem,.nx-prism-mark,.nx-pro-emblem{
   position:relative;isolation:isolate;display:grid;place-items:center;
   background:none;border:0;box-shadow:none;border-radius:0;transform:none;
-}
-.nx-workspace .nx-workspace-emblem::before,.nx-prism-mark::before,.nx-pro-emblem::before{
-  content:"";position:absolute;inset:-18%;z-index:-1;pointer-events:none;
-  background:radial-gradient(ellipse,#bfbbff2c 0%,#94c9f719 35%,transparent 71%);
 }
 .nx-workspace .nx-workspace-emblem{width:100px;height:90px;margin-bottom:5px}
 .nx-workspace-emblem .nx-mark{width:90px;height:90px;transform:none}

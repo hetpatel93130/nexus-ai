@@ -29,3 +29,14 @@ test("image creation prefills editable text; existing image prompts stay unchang
     assert.equal(imageDraft("Create an image of a sunrise"),"Create an image of a sunrise");
     assert.equal(imageDraft("Photo of a sunrise"),"Photo of a sunrise");
 });
+
+test("Nexus marks have no square halo or external light layer", async()=>{
+    const {readFile}=await import("node:fs/promises");
+    const brand=await readFile(new URL("../components/spectrum/Brand.tsx",import.meta.url),"utf8");
+    const css=await readFile(new URL("../app/elite.css",import.meta.url),"utf8");
+    assert.doesNotMatch(brand,/nx-mark-halo/);
+    assert.doesNotMatch(css,/nx-mark-halo|nx-workspace-emblem::before|nx-prism-mark::before|nx-pro-emblem::before/);
+    assert.match(css,/mask:url\("\/nexus-prism-mark\.webp"\) center\/contain no-repeat;/);
+    assert.match(css,/mask-mode:alpha/);
+    assert.match(css,/\.nx-mark\{[^}]*overflow:hidden/);
+});
