@@ -1,7 +1,8 @@
 "use client";
 
-import { memo, useRef, useState } from "react";
+import { memo, useId, useRef, useState } from "react";
 import {
+  Calculator,
   Pencil,
   RotateCcw,
   ThumbsUp,
@@ -30,29 +31,52 @@ export interface TurnActions {
 }
 type Props = TurnActions & { message: Message; previous?: Message; last: boolean };
 
-const dust = Array.from({ length: 72 }, (_, i) => {
-  const x = i % 2 ? 1 : -1;
-  const distance = 16 + ((i * 17) % 71);
-  return (
-    <circle
-      key={i}
-      cx={100 + x * distance}
-      cy={24 + Math.sin(i * 9) * 8 + Math.sin(distance * 0.1) * 4}
-      r={0.55 + (i % 5) * 0.14}
-      fill={["#a7e8ff", "#b3a6ff", "#ffb2cb", "#a6ffe0", "#ffd397"][i % 5]}
-      style={{ animationDelay: -((i * 19) % 73) / 30 + "s" }}
-    />
-  );
+// Twelve vector strands share one spectrum. Each dash cycle travels an
+// integral number of dots, so the animation never jumps at the seam.
+const strands = Array.from({ length: 12 }, (_, i) => {
+  const k = (i - 5.5) / 5.5;
+  return `M0 17 C25 17 32 ${17 + 22 * k} 57 17 S89 ${17 + 30 * k} 118 17 S153 ${17 - 17 * k} 193 17 Q208 20 224 17`;
 });
 function Pulse({ label }: { label: string }) {
+  const id = useId();
   return (
-    <div className="nx-pulse" role="status">
-      <svg viewBox="0 0 200 48" aria-hidden="true">
-        {dust}
-      </svg>
+    <div className="nx-pulse" role="status" aria-atomic="true">
       <BrandMark luminous />
-      <span>{label}…</span>
+      <div className="nx-signal">
+        <span key={label}>{label}…</span>
+        <svg viewBox="0 0 224 34" aria-hidden="true">
+          <defs>
+            <linearGradient id={id}>
+              <stop stopColor="#85ffe0" stopOpacity="0" />
+              <stop offset=".13" stopColor="#77f4ea" />
+              <stop offset=".34" stopColor="#91bcff" />
+              <stop offset=".55" stopColor="#c7a2ff" />
+              <stop offset=".76" stopColor="#ffa5d0" />
+              <stop offset="1" stopColor="#ffca90" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <g stroke={`url(#${id})`} fill="none" strokeLinecap="round">
+            {strands.map((d, i) => (
+              <path key={i} d={d} style={{ animationDelay: -i * 0.18 + "s" }} />
+            ))}
+          </g>
+        </svg>
+      </div>
     </div>
+  );
+}
+function Equation({ text }: { text: string }) {
+  const split = text.lastIndexOf(" = ");
+  return (
+    <p className="nx-result">
+      {split < 0 ? (
+        text
+      ) : (
+        <>
+          {text.slice(0, split)} <span>=</span> <strong>{text.slice(split + 3)}</strong>
+        </>
+      )}
+    </p>
   );
 }
 function Picture({ image }: { image: NonNullable<Message["image"]> }) {
@@ -109,6 +133,7 @@ function Route({ route: r }: { route: NonNullable<Message["routing"]> }) {
   return (
     <div className="nx-route">
       <button aria-expanded={open} onClick={() => setOpen(!open)}>
+        {r.calculator && <Calculator size={14} aria-hidden="true" />}
         {tool ?? "Nexus Auto"} <ChevronDown size={14} />
       </button>
       {open && (
@@ -219,7 +244,7 @@ function MessageBubble({ message: m, previous, last, busy, suggestions, compose,
           ))}
         </ol>
       ) : r?.calculator && !error && !m.stopped ? (
-        <p className="nx-result">{text}</p>
+        <Equation text={text} />
       ) : (
         text && <MarkdownRenderer content={text} streaming={streaming} sources={r?.sources} />
       )}

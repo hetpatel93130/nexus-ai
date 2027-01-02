@@ -47,3 +47,21 @@ test("citations only resolve web links", () => {
   assert.equal(webUrl("https://example.org/docs"), "https://example.org/docs");
   for (const url of ["#bad", "file:///tmp", "data:text/plain,test"]) assert.equal(webUrl(url), undefined);
 });
+
+import { restoreTitle, nextTitle } from "../lib/chat/ConversationTitle.ts";
+test("repair exact old titles and respect custom titles",()=>{
+ const messages = [{sender:"user",message:"2+2"}];
+ assert.equal(restoreTitle("22",messages),"2+2");
+ assert.equal(restoreTitle("Lesson 22",messages),"Lesson 22");
+ assert.equal(restoreTitle("22",[{...messages[0],titlePinned:true}]),"22");
+ assert.equal(restoreTitle("22",[{sender:"user",message:"22"}]),"22");
+ assert.equal(restoreTitle("37",[{sender:"user",message:"3×7"}]),"3×7");
+});
+test("titles move past greetings and retain case and punctuation",()=>{
+ const start=[{sender:"user",message:"hii"}];
+ const all=[...start,{sender:"user",message:"Learn C++ with NASA data"}];
+ assert.equal(nextTitle("New Chat",[],start),"hii");
+ assert.equal(nextTitle("hii",start,all),"Learn C++ with NASA data");
+ assert.equal(restoreTitle("Hii",all),"Learn C++ with NASA data");
+ assert.equal(restoreTitle("New Chat",all),"Learn C++ with NASA data");
+});

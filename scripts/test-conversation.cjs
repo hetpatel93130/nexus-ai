@@ -101,6 +101,10 @@ const assert = require("node:assert/strict");
       await field.fill(text);
       await btn("Send message").click();
     }
+    await page.locator(".nx-history-item").first().waitFor();
+    await btn("New conversation").click();
+    await btn("New conversation").click();
+    assert.equal(await page.locator(".nx-history-item").count(), 1);
     await send("2+2");
     await page.getByText("2+2 = 4", { exact: true }).waitFor();
     await btn("Calculator").click();
@@ -188,6 +192,15 @@ const assert = require("node:assert/strict");
     await send("Nearby");
     await page.locator(".nx-places").waitFor();
     assert.equal(await page.locator(".nx-places a").getAttribute("href"), "https://maps.google.com/");
+    await page.evaluate(() => {
+      localStorage.setItem("nexus_sessions", JSON.stringify([{
+        id:"old",title:"22", createdAt: Date.now(),messages:[{id:1,sender:"user",message:"2+2"}]
+      }]));
+    });
+    await page.setViewportSize({width:1280,height:800});
+    await page.reload();
+    await page.locator(".nx-current-conversation").getByText("2+2", {exact:true}).waitFor();
+    assert.equal(await page.locator(".nx-history-item").textContent(),"2+2");
     assert.deepEqual(errors, []);
     console.log("Conversation controls passed");
   } finally {

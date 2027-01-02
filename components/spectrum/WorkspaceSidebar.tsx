@@ -2,7 +2,7 @@
 import { useEffect, useRef, useMemo, useState, memo } from "react";
 import Link from "next/link";
 import { signIn, signOut, useSession } from "next-auth/react";
-import { ArrowUpRight, CircleHelp, LogIn, LogOut, MessageSquare, PanelLeftOpen, PanelLeftClose, SquarePen, Search, Settings2, Pencil, Trash2, UserRound, ArrowLeft, ChevronRight, Sparkles } from "lucide-react";
+import { Calculator, ImageIcon, MapPin, CodeXml, Globe, ArrowUpRight, CircleHelp, LogIn, LogOut, MessageSquare, PanelLeftOpen, PanelLeftClose, SquarePen, Search, Settings2, Pencil, Trash2, UserRound, ArrowLeft, ChevronRight, Sparkles } from "lucide-react";
 import { useChatSessionContext } from "@/hooks/useChatSessionContext";
 import { HELP_CONTENT, type HelpTopic } from "@/components/help/helpContent";
 import LegalLinks, {contact,supportAddress} from "@/components/help/LegalLinks";
@@ -11,6 +11,17 @@ import type { Allowance } from "@/lib/server/usage/EntitlementPolicy";
 import { Brand } from "./Brand";
 import SpectrumDialog from "./Dialog";
 import { groupHistory } from "./historyGroups";
+
+import type { Message } from "@/types/chat";
+
+function HistoryIcon({messages}:{messages: Message[]}) {
+    const reply = messages.find(m=>m.sender==="ai");
+    const r = reply?.routing;
+    const Icon = r?.calculator ? Calculator : reply?.image ? ImageIcon :
+        r?.maps || r?.places?.length ? MapPin : r?.task==="code" ? CodeXml :
+        r?.sources?.length ? Globe : MessageSquare;
+    return <Icon aria-hidden="true" size={16} strokeWidth={1.65}/>;
+}
 
 type Modal="search"|"settings"|"help"|"rename"|"delete"|null;
 
@@ -92,7 +103,7 @@ function Sidebar({id,settings,allowance,onExpand,onClose,onSelect,onNew,busy,sea
             <div className="nx-history-label">Conversations <span>{sessions.length}</span></div>
             <div className="nx-history">
                 {sessions.length===0?<p className="nx-history-empty">Your conversations will appear here.</p>:groups.map(([label,items])=><section key={label} className="nx-history-group" aria-label={label}><h3>{label}</h3>{items.map(s=><div key={s.id} className="nx-history-row" data-active={s.id===currentSessionId}>
-                    <button type="button" className="nx-history-item" aria-current={s.id===currentSessionId?"page":undefined} title={s.title} onClick={()=>select(s.id)} disabled={busy}><MessageSquare size={16} strokeWidth={1.65}/><span>{s.title||"New conversation"}</span></button>
+                    <button type="button" className="nx-history-item" aria-current={s.id===currentSessionId?"page":undefined} title={s.title} onClick={()=>select(s.id)} disabled={busy}><HistoryIcon messages={s.messages}/><span>{s.title||"New conversation"}</span></button>
                     <div className="nx-history-actions">
                         <button className="nx-mini-button" type="button" aria-label={`Rename ${s.title}`} disabled={busy} onClick={()=>{setTarget(s);setTitle(s.title);setModal("rename");}}><Pencil size={14} strokeWidth={1.65}/></button>
                         <button className="nx-mini-button" type="button" aria-label={`Delete ${s.title}`} disabled={busy} onClick={()=>{setTarget(s);setModal("delete");}}><Trash2 size={14} strokeWidth={1.65}/></button>
@@ -124,7 +135,7 @@ function Sidebar({id,settings,allowance,onExpand,onClose,onSelect,onNew,busy,sea
             </div>
             <div className="nx-dialog-results" id="nx-results" ref={results}>{rows.length?rows.map((s,i)=>
                 <button key={s.id} id={"nx-result-"+i} type="button" data-highlight={index===i} className="nx-dialog-row" disabled={busy}
-                    onClick={()=>select(s.id)}><MessageSquare size={17}/><span>{s.title}</span><ChevronRight size={16}/></button>
+                    onClick={()=>select(s.id)}><HistoryIcon messages={s.messages}/><span>{s.title}</span><ChevronRight size={16}/></button>
             ):<p>No conversations match your search.</p>}</div>
         </SpectrumDialog>}
         {effectiveModal==="settings"&&<SpectrumDialog title="Settings" onClose={closeModal}>

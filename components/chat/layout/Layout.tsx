@@ -73,7 +73,11 @@ export default function Layout({messages,input,files,isLoading,onInputChange,onF
         else setMobileOpen(v=>!v);
     },[]);
     const onSelect=useCallback(()=>{setMobileOpen(false);if(!window.matchMedia("(min-width: 900px)").matches)requestAnimationFrame(()=>toggleRef.current?.focus({preventScroll:true}));},[]);
-    const onNew=useCallback(()=>{if(isLoading||!currentSessionId)return;createSession();setMobileOpen(false);focusComposer();},[isLoading,currentSessionId,createSession]);
+    const onNew=useCallback(()=>{if(isLoading||!currentSessionId)return;
+        if(hasMessages || latest.current.input || latest.current.files.length || imageMode) createSession();
+        setMobileOpen(false);
+        focusComposer();
+    },[isLoading,currentSessionId,createSession,hasMessages,imageMode]);
     const openSearch=useCallback(()=>{setMobileOpen(false);setSearchOpen(true);},[]);
     const closeSearch=useCallback(()=>setSearchOpen(false),[]);
     const onPrompt=useCallback((prompt:string)=>{onInputChange(prompt);focusComposer();},[onInputChange]);

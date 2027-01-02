@@ -175,53 +175,134 @@
   margin-top: 12px;
   text-align: left;
 }
+
 .nx-pulse {
   display: flex;
   align-items: center;
-  gap: 12px;
-  position: relative;
-  height: 44px;
-  font-size: 15px;
-  color: #d8d2e8;
+  gap: 14px;
+  min-height: 66px;
 }
 .nx-pulse .nx-mark {
-  width: 30px;
-  height: 30px;
+  width: 39px;
+  height: 39px;
+  flex: none;
 }
-.nx-pulse > span:last-child {
-  background: linear-gradient(100deg, #c4bbd9 20%, #b5eaff, #ffe4ee, #c4bbd9 70%);
+.nx-signal {
+  min-width: 0;
+  width: min(224px, calc(100% - 54px));
+  position: relative;
+}
+.nx-signal span {
+  display: block;
+  width: fit-content;
+  font-size: 15px;
+  font-weight: 550;
+  letter-spacing: 0.005em;
+  background: linear-gradient(105deg, #d3cbef 20%, #99edff 38%, #f8f8ff 48%, #ffc5dc 56%, #d3cbef 80%);
   background-size: 250% 100%;
   background-clip: text;
   color: transparent;
-  animation: nx-sheen 2.7s infinite linear;
+  animation: nx-sheen 3s infinite linear;
 }
-.nx-pulse svg {
-  position: absolute;
-  left: -9px;
-  top: 21px;
-  width: 162px;
-  pointer-events: none;
+.nx-signal svg {
+  display: block;
+  margin: -2px 0 -6px -10px;
+  width: 100%;
+  height: auto;
 }
-.nx-pulse circle {
-  animation: nx-dust 2.4s infinite ease-in;
-  transform-origin: 50% 50%;
+.nx-signal path {
+  transform-origin: 112px 17px;
+  stroke-width: 1.65;
+  stroke-dasharray: 0.1 4.9;
+  opacity: 0.9;
+  animation:
+    nx-flow 2.8s linear infinite,
+    nx-wave 3.3s ease-in-out infinite alternate;
+}
+.nx-signal path:nth-child(3n) {
+  stroke-width: 0.65;
+  stroke-dasharray: none;
+  opacity: 0.34;
+}
+.nx-signal path:nth-child(even) {
+  animation-duration: 3.75s, 2.6s;
+}
+@keyframes nx-flow {
+  to {
+    stroke-dashoffset: -60;
+  }
+}
+@keyframes nx-wave {
+  from {
+    transform: scaleY(0.34);
+  }
+  to {
+    transform: scaleY(1.09);
+  }
 }
 @keyframes nx-sheen {
+  from {
+    background-position: 100% 50%;
+  }
   to {
-    background-position: 170% 50%;
+    background-position: 0 50%;
   }
 }
-@keyframes nx-dust {
-  0% {
-    opacity: 0;
+@media (forced-colors: active) {
+  .nx-signal span {
+    color: CanvasText;
   }
-  36% {
-    opacity: 0.8;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-65px, -19px) scale(0.14);
-  }
+}
+.nx-result {
+  color: #d9dae5;
+  line-height: 1.36;
+}
+.nx-result span {
+  color: #a7a8bc;
+  font-weight: 400;
+  margin-inline: 0.12em;
+}
+.nx-result strong {
+  color: #cef5ec;
+  font-weight: 620;
+}
+.nx-turns .nx-answer-tools button[aria-pressed="true"] svg {
+  fill: #b49bff42;
+}
+.nx-body .nx-history-item:disabled {
+  opacity: 0.82;
+}
+.nx-body .nx-history-row[data-active="true"] .nx-history-item:disabled {
+  opacity: 1;
+}
+.nx-history-item svg {
+  flex-shrink: 0;
+}
+.nx-history-row[data-active="true"] .nx-history-item span {
+  font-weight: 550;
+}
+.nx-workspace .nx-turns {
+  gap: 24px;
+}
+.nx-answer > footer {
+  margin-top: 9px;
+}
+.nx-answer > header {
+  margin-bottom: 9px;
+}
+.nx-turns .nx-answer + .nx-question {
+  margin-top: 6px;
+}
+.nx-workspace .nx-question > div {
+  padding: 9px 16px;
+  border-radius: 21px 21px 8px 21px;
+}
+.nx-answer .nx-route button {
+  font-size: 12px;
+  color: #c1bfd1;
+}
+.nx-route button svg:last-child {
+  transition: transform 0.18s ease;
 }
 .nx-prose,
 .nx-prose p,
@@ -584,13 +665,13 @@
   }
 }
 [data-motion="false"] .nx-turns *,
-[data-motion="false"] .nx-pulse circle {
+[data-motion="false"] .nx-signal path {
   animation: none !important;
   transition: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
   .nx-turns *,
-  .nx-pulse circle {
+  .nx-signal path {
     animation: none !important;
     transition: none !important;
   }
@@ -617,9 +698,7 @@
 .nx-turns .nx-question button:disabled {
   opacity: 0;
 }
-.nx-pulse circle {
-  transform-box: view-box;
-}
+
 .nx-turns .nx-code pre span {
   line-height: inherit;
 }
@@ -654,4 +733,19 @@
   align-items: center;
   gap: 4px;
   margin-top: 4px;
+}
+/* Keep Stop legible even during the first frame of a quick response. */
+.nx-workspace .nx-send-button[data-busy="true"] {
+  background: #e5e0ff;
+  color: #24212e;
+  transition: transform 150ms ease;
+}
+.nx-workspace .nx-send-button[data-busy="true"] .nx-send-stop,
+.nx-workspace .nx-send-button[data-busy="true"] .nx-send-arrow {
+  transition: none;
+}
+@media (forced-colors: none) {
+  .nx-app-shell[data-has-messages="true"] .nx-scroll-region {
+    mask-image: linear-gradient(transparent, black 20px);
+  }
 }

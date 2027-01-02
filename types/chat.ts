@@ -35,6 +35,7 @@ export interface Message {
 
     activity?: string;
     imageRequest?: boolean;
+    titlePinned?: boolean;
     rating?: "up" | "down";
     stopped?: boolean;
     sender: "user" | "ai";

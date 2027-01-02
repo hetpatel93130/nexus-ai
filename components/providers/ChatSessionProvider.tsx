@@ -14,7 +14,7 @@ import { useSession } from "next-auth/react";
 import { generateId } from "@/lib/utils/generateId";
 import type { Message } from "@/types/chat";
 import { memoryEngine } from "@/lib/memory/MemoryEngine";
-import { generateConversationTitle } from "@/lib/chat/ConversationTitle";
+import { nextTitle as resolveTitle, restoreTitle } from "@/lib/chat/ConversationTitle";
 import type { SessionRepository } from "@/lib/chat/session/SessionRepository";
 import { LocalSessionRepository } from "@/lib/chat/session/LocalSessionRepository";
 import { DatabaseSessionRepository } from "@/lib/chat/session/DatabaseSessionRepository";
@@ -79,7 +79,7 @@ function normalizeCreatedAt(createdAt: unknown) {
 function normalizeSession(session: ChatSession): ChatSession {
     return {
         id: session.id,
-        title: session.title || "New Chat",
+        title: restoreTitle(session.title || "New Chat", Array.isArray(session.messages) ? session.messages : []),
         messages: Array.isArray(session.messages)
             ? session.messages
             : [],
@@ -377,8 +377,11 @@ export default function ChatSessionProvider({
         const repository=repositoryRef.current;
         const session=memoryEngine.get(id);
         if(!repository||!session)throw new Error("Conversation unavailable");
-        await persistSession({...session,title});
+        const first = session.messages.find(m => m.sender === "user");
+        const messages = session.messages.map(m => m === first ? {...m,titlePinned:true} : m);
+        await persistSession({...session,title,messages});
         if(repositoryRef.current!==repository)return;
+        memoryEngine.update(id,messages);
         memoryEngine.rename(id,title);
         applySessions(memoryEngine.getAll());
     },[applySessions,persistSession]);
@@ -398,12 +401,7 @@ export default function ChatSessionProvider({
                 return;
             }
 
-            const shouldGenerateTitle =
-                currentSession.title === "New Chat";
-
-            const nextTitle = shouldGenerateTitle
-                ? generateConversationTitle(newMessages)
-                : currentSession.title;
+            const nextTitle = resolveTitle(currentSession.title, currentSession.messages, newMessages);
 
             memoryEngine.update(activeSessionId, newMessages);
             memoryEngine.rename(activeSessionId, nextTitle);
