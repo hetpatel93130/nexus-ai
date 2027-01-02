@@ -15,6 +15,8 @@ export function focusComposer() {
     if (!composer) return;
 
     requestAnimationFrame(() => {
+        // Keep any text the user selected before this animation frame.
+        if (!composer || (document.activeElement === composer && composer.selectionStart !== composer.selectionEnd)) return;
         composer?.focus({
             preventScroll: true,
         });

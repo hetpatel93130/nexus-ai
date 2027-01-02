@@ -1,0 +1,86 @@
+/* Keep the original silhouette. The only highlight lives inside the mark mask. */
+.nx-app-shell{height:var(--nx-view,100dvh);grid-template-rows:minmax(0,1fr)}
+.nx-app-shell .nx-workspace-empty h1{overflow-wrap:anywhere;text-wrap:balance;font-weight:485;letter-spacing:-.045em}
+.nx-workspace .nx-workspace-emblem,.nx-workspace-emblem .nx-mark{background:none;filter:none;box-shadow:none}
+.nx-app-shell[data-drafting=true][data-has-messages=false] .nx-workspace .nx-atmosphere-particles{opacity:.42}
+.nx-app-shell[data-drafting=true][data-has-messages=false] .nx-workspace .nx-atmosphere-light{opacity:.5}
+.nx-app-shell[data-motion=false] .nx-atmosphere-light,.nx-app-shell[data-motion=false] .nx-mark-glint,
+.nx-app-shell[data-motion=false] .nx-composer::after{animation:none}
+.nx-app-shell[data-motion=false] .nx-mark-glint{display:none}
+.nx-prompt-tile{background:linear-gradient(145deg,#292b35df,#1c1e26ed);border-color:#ffffff24;border-radius:16px}
+.nx-prompt-icon{background:none;box-shadow:none;border:none}
+.nx-prompt-icon svg,.nx-rail svg,.nx-tools>button svg,.nx-setting i::after{transition:transform 180ms var(--nx-precision-ease)}
+.nx-rail{display:none}
+@media(min-width:900px){
+  .nx-app-shell[data-desktop-open=false]{grid-template-columns:74px minmax(0,1fr)}
+  .nx-app-shell[data-desktop-open=false] .nx-sidebar,.nx-app-shell .nx-nav-toggle,
+  .nx-app-shell .nx-header-new,.nx-app-shell .nx-header-pro{display:none}
+  .nx-app-shell[data-desktop-open=false] .nx-rail{
+    display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 0;margin:10px 0 10px 10px;
+    background:linear-gradient(165deg,#24262d,#181a20);border:1px solid #ffffff17;border-radius:22px;overflow:auto
+  }
+  .nx-rail .nx-icon-button{width:44px;height:44px;flex:none;border-radius:15px}
+  .nx-rail .nx-icon-button:nth-child(2){background:#ffffff0c;color:#e5e2ff}
+  .nx-rail a.nx-icon-button{margin-top:auto;color:#d1befd}
+  .nx-rail .nx-icon-button:hover svg,.nx-prompt-tile:hover .nx-prompt-icon svg{transform:translateY(-1px) scale(1.1)}
+}
+.nx-dialog-header{position:sticky;top:-25px;z-index:1;background:#25282f;padding-block:10px;margin-bottom:6px}
+.nx-dialog-row[data-highlight=true]{background:#c7bbff17;color:#e0d7ff}
+.nx-account-summary>div,.nx-search-field input{min-width:0;overflow-wrap:anywhere}
+.nx-setting small{display:block;color:#b4b6c1;font-size:12px;margin-top:2px;white-space:normal}
+.nx-setting i{width:38px;height:23px;flex:none;background:#565964;border-radius:20px;padding:3px}
+.nx-setting i::after{display:block;content:"";width:17px;height:17px;background:white;border-radius:50%;box-shadow:0 1px 2px #0004}
+.nx-setting[aria-checked=true] i{background:#9883de}
+.nx-setting[aria-checked=true] i::after{transform:translateX(15px)}
+.nx-dialog [role=alert]{color:#ffbab4;font-size:14px;padding-top:12px}
+.nx-composer-notice{overflow-wrap:anywhere;max-height:12dvh;overflow:auto}
+.nx-composer-actions .nx-icon-button{width:44px;height:44px;border-radius:50%}
+.nx-tools{position:relative}
+.nx-tools>button[aria-expanded=true] svg{transform:rotate(45deg)}
+.nx-tools>button[aria-expanded=true],.nx-mic[aria-pressed=true]{color:#dfd6ff;background:#b7a4ff24}
+.nx-meter{width:50px;height:24px}
+.nx-tool-list{
+  position:absolute;bottom:calc(100% + 16px);right:-12px;width:min(245px,calc(100vw - 44px));padding:6px;
+  background:linear-gradient(154deg,#2e303a,#21232c);border:1px solid #ffffff24;border-radius:18px;box-shadow:0 12px 48px #0007;
+  max-height:min(42dvh,200px);overflow:auto;z-index:5
+}
+.nx-tool-list>button,.nx-tool-list>a,.nx-tool-list .nx-attach-button{
+  display:flex;align-items:center;justify-content:flex-start;gap:11px;padding:10px 12px;font-size:14px;
+  text-align:left;line-height:1.4;min-height:46px;width:100%;height:auto;border-radius:12px;color:#f3f3fa
+}
+.nx-tool-list svg{color:#bfaef9}
+.nx-tool-list :is(a,button):hover:not(:disabled){background:#ffffff0e}
+.nx-mode{display:inline-flex;gap:7px;align-items:center;background:#b5a4ff18;border:1px solid #baaaff47;color:#e1d9ff;font-size:13px;padding:7px 11px;border-radius:20px;margin:2px 0 5px}
+.nx-mode:hover{background:#b5a4ff29}
+.nx-policy-links,.nx-public-footer nav{display:flex;align-items:center;gap:0 16px;flex-wrap:wrap;font-size:13px;color:#c0becf}
+.nx-policy-links a{display:inline-flex;align-items:center;min-height:44px}
+.nx-policy-links a:hover,.nx-policy footer a:hover{color:white;text-decoration:underline;text-underline-offset:4px}
+.nx-pro-page>.nx-policy-links{justify-content:center;padding:12px 20px}
+.nx-policy{width:min(100% - 40px,960px);margin:auto}
+.nx-policy header,.nx-policy footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:22px 0;border-bottom:1px solid #ffffff16}
+.nx-policy footer{border-top:1px solid #ffffff16;border-bottom:0;font-size:14px}
+.nx-policy article{max-width:660px;margin:clamp(28px,7vw,84px) auto 72px;overflow-wrap:anywhere}
+.nx-policy h1{font-size:clamp(34px,6vw,60px);line-height:1.1;font-weight:550;letter-spacing:-.048em;margin:22px 0 34px}
+.nx-policy h2{scroll-margin-top:36px;font-size:22px;line-height:1.3;font-weight:550;letter-spacing:-.025em;margin:36px 0 10px}
+.nx-policy p{color:#c6c7ce;font-size:16px;line-height:1.75;margin:12px 0}
+.nx-policy p a{color:#d8caff;text-decoration:underline;text-underline-offset:4px}
+.nx-policy h2:target{color:#d8caff}
+@media(max-width:600px){
+  .nx-composer-actions{width:100%;margin-top:2px}
+  .nx-composer-actions .nx-tools{margin-right:auto}
+  .nx-tool-list{left:-5px;right:auto}
+  .nx-composer-actions{justify-content:flex-end}
+  .nx-usage-counts{flex-wrap:wrap}
+  .nx-app-shell .nx-composer-textarea.nx-composer-textarea{max-height:min(24dvh,calc(var(--nx-view,100dvh) * .28))}
+  .nx-public-footer .nx-policy-links{width:100%}
+  .nx-dialog-buttons{flex-wrap:wrap}
+}
+@media(max-height:550px){
+  .nx-app-shell .nx-sidebar{overflow-y:auto}
+  .nx-history{min-height:92px}
+  .nx-disclaimer{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .nx-app-shell *,.nx-app-shell *::before,.nx-app-shell *::after{transition:none!important;animation:none!important}
+}
+.nx-mark.nx-reply-mark{width:23px;height:23px}

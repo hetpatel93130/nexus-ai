@@ -22,7 +22,7 @@ interface UseChatScrollResult {
     scrollToBottom: (smooth?: boolean) => void;
 }
 
-const BOTTOM_THRESHOLD = 140;
+const BOTTOM_THRESHOLD = 8;
 
 export function useChatScroll({
     messageCount,
@@ -59,7 +59,7 @@ export function useChatScroll({
 
                 container.scrollTo({
                     top: container.scrollHeight,
-                    behavior: smooth
+                    behavior: smooth && !window.matchMedia("(prefers-reduced-motion: reduce)").matches
                         ? "smooth"
                         : "auto",
                 });
@@ -182,8 +182,6 @@ export function useChatScroll({
 
         resizeObserver.current =
             new ResizeObserver(() => {
-                updateBottomState();
-
                 if (
                     !isAtBottomRef.current
                 ) {
@@ -199,7 +197,7 @@ export function useChatScroll({
             resizeObserver.current?.disconnect();
             resizeObserver.current = null;
         };
-    }, [updateBottomState]);
+    }, [scrollToBottom]);
 
     useLayoutEffect(() => {
         if (!enabled) {
@@ -243,8 +241,6 @@ export function useChatScroll({
             }
 
             const handleLoad = () => {
-                updateBottomState();
-
                 if (
                     isAtBottomRef.current
                 ) {
@@ -276,7 +272,6 @@ export function useChatScroll({
     }, [
         messageCount,
         scrollToBottom,
-        updateBottomState,
     ]);
 
     useEffect(() => {

@@ -87,6 +87,12 @@ export class MapsExecutor {
             return {
                 text,
                 metadata: {
+                    places:places.map(place=>({
+                        name:place.displayName,
+                        address:place.formattedAddress,
+                        rating:place.rating,
+                        url:place.googleMapsUri,
+                    })),
                     provider: "google",
                     model: "Maps",
                     apiModel: "google-maps",

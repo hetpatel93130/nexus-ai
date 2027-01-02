@@ -96,6 +96,7 @@ export interface AIResponse {
 
         apiModel: string;
 
+        places?: Array<{name:string;address:string;rating?:number;url?:string}>;
         maps?: {
             type: "directions" | "place";
             url: string;
