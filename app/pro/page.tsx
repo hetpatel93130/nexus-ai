@@ -20,7 +20,7 @@ export default function ProPage() {
         setBusy(true);setNotice("");
         try {
             const res=await fetch("/api/billing/checkout",{method:"POST",credentials:"same-origin"});
-            if(!res.ok)throw new Error(await res.text());
+            if(!res.ok){const body=await res.json().catch(()=>null);throw new Error(typeof body?.error==="string"?body.error:typeof body?.message==="string"?body.message:`Secure checkout unavailable (${res.status}). Please retry.`);}
             const {url}=await res.json();
             window.location.assign(url);
         } catch(err){setNotice(err instanceof Error?err.message:"Checkout unavailable.");setBusy(false);}
@@ -45,7 +45,7 @@ export default function ProPage() {
         <div className="nx-pro-grid">
             <section className="nx-plan-card"><h2>Free</h2><div className="nx-price">₹0</div><p>One-time starter allowance</p><ul><li><Check size={17}/> {FREE_MESSAGES} messages total</li><li><Check size={17}/> {FREE_IMAGES} images total</li><li><Check size={17}/> Intelligent model routing</li></ul><Link href="/chat" className="nx-button nx-button--secondary">Continue to chat</Link></section>
             <section className="nx-plan-card nx-plan-card--pro"><h2><BrandMark/> Nexus Pro</h2><div className="nx-price">₹{PRO_PRICE_INR}<small>/ month</small></div><p>Monthly billing · cancel renewal anytime</p><ul><li><Check size={17}/> {PRO_MESSAGES} messages per paid month</li><li><Check size={17}/> {PRO_IMAGES} images per paid month</li><li><Check size={17}/> GPT, Claude, Gemini and more</li></ul>
-            {active?<button disabled={busy||allowance.cancelAtEnd||!allowance.billingManagementEnabled} onClick={()=>setConfirming(true)} className="nx-button nx-button--secondary">{allowance.cancelAtEnd?"Renewal cancelled":busy?"Working…":"Cancel renewal"}</button>:<button disabled={busy||status==="loading"||(status==="authenticated"&&!allowance?.billingEnabled)} onClick={()=>void checkout()} className="nx-button nx-button--primary">{busy?"Opening secure checkout…":status!=="authenticated"?"Sign in with Google":allowance?.billingEnabled?"Subscribe for ₹300":"Checkout coming soon"}</button>}
+            {active?<button disabled={busy||allowance.cancelAtEnd||!allowance.billingManagementEnabled} onClick={()=>setConfirming(true)} className="nx-button nx-button--secondary">{allowance.cancelAtEnd?"Renewal cancelled":busy?"Working…":"Cancel renewal"}</button>:<button disabled={busy||status==="loading"||(status==="authenticated"&&!!allowance&&!allowance.billingEnabled)} onClick={()=>void checkout()} className="nx-button nx-button--primary">{busy?"Opening secure checkout…":status==="loading"?"Checking account…":status!=="authenticated"?"Sign in with Google":allowance?.billingEnabled?"Subscribe for ₹300":allowance?"Checkout currently unavailable":"Check availability & subscribe"}</button>}
             {active&&allowance.periodEnd&&<p className="nx-plan-period">Current period ends {new Date(allowance.periodEnd).toLocaleDateString("en-IN")}</p>}
             </section>
         </div>
