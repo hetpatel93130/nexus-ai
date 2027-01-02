@@ -3,6 +3,7 @@ import { useCallback, useState } from "react";
 import { ImagePlus, X } from "lucide-react";
 import { addAttachments } from "./attachments";
 import ComposerInput from "./ComposerInput";
+import MasterPrompt from "./MasterPrompt";
 import ComposerActions from "./ComposerActions";
 import ComposerAttachments from "./ComposerAttachments";
 import { focusComposer } from "@/hooks/useComposerFocus";
@@ -63,6 +64,7 @@ export default function Composer({value,files,onChange,onFilesChange,onAddFiles,
             <ImagePlus size={15}/> Create an image <X size={14}/>
         </button>}
         {feedback&&<p className="nx-composer-notice" role="status">{feedback}</p>}
+        {value.length>0&&!loading&&<MasterPrompt value={value} onChange={onChange} disabled={unavailable||listening}/>}
         <div className="nx-composer-row">
             <ComposerInput value={value} disabled={listening} onChange={onChange} onSend={enterToSend?handleSend:undefined}
                 placeholder={listening?"Listening…":imageMode?"Describe your image…":files.length?"Ask about your files…":"Ask Nexus anything…"}/>
