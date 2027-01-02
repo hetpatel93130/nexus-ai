@@ -12,10 +12,10 @@ const prompts=[
 
 function WorkspaceHome({onPrompt}:{onPrompt:(prompt:string)=>void}) {
     return <section className="nx-workspace-empty" aria-labelledby="nx-welcome">
-        <div className="nx-workspace-emblem"><BrandMark/></div>
+        <div className="nx-workspace-emblem"><BrandMark luminous/></div>
         <h1 id="nx-welcome">What&apos;s on your mind?</h1>
         <div className="nx-prompt-grid">
-            {prompts.map(({icon:Icon,label,prompt,color})=><button key={label} type="button" className="nx-prompt-tile" onClick={()=>onPrompt(prompt)}><span className={`nx-prompt-icon nx-color--${color}`}><Icon size={19} strokeWidth={1.7}/></span><span>{label}</span><ArrowUpRight className="nx-prompt-arrow" size={16}/></button>)}
+            {prompts.map(({icon:Icon,label,prompt,color})=><button key={label} type="button" className="nx-prompt-tile" onClick={()=>onPrompt(prompt)}><span className={`nx-prompt-icon nx-color--${color}`}><Icon size={18} strokeWidth={1.65}/></span><span>{label}</span><ArrowUpRight className="nx-prompt-arrow" size={14} strokeWidth={1.65}/></button>)}
         </div>
     </section>;
 }

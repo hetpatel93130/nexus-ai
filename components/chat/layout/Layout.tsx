@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowDown, PanelLeftOpen, PanelLeftClose, Plus, Paperclip } from "lucide-react";
+import { ArrowDown, PanelLeftOpen, PanelLeftClose, SquarePen, Paperclip } from "lucide-react";
 import Link from "next/link";
 import { useChatSessionContext } from "@/hooks/useChatSessionContext";
 import { useChatScroll } from "@/hooks/useChatScroll";
@@ -12,7 +12,8 @@ import type { ChatAttachment, Message } from "@/types/chat";
 import Composer from "../composer/Composer";
 import dynamic from "next/dynamic";
 const MessageList=dynamic(()=>import("../messages/MessageList"),{loading:()=> <p className="nx-thread-loading" role="status">Opening conversation…</p>});
-import UsageStrip from "../UsageStrip";
+import { UsageStripContent } from "../UsageStrip";
+import { useAllowance } from "@/hooks/useAllowance";
 import { Atmosphere, BrandMark } from "@/components/spectrum/Brand";
 import WorkspaceSidebar from "@/components/spectrum/WorkspaceSidebar";
 import WorkspaceHome from "@/components/spectrum/WorkspaceHome";
@@ -31,6 +32,7 @@ interface LayoutProps {
 export default function Layout({messages,input,files,isLoading,onInputChange,onFilesChange,onSend,onStop}:LayoutProps) {
     const {currentSession,currentSessionId,createSession}=useChatSessionContext();
     const hasMessages=messages.length>0;
+    const usage=useAllowance();
     const [desktopOpen,setDesktopOpen]=useState(true);
     const [mobileOpen,setMobileOpen]=useState(false);
     const [isDesktop,setIsDesktop]=useState(false);
@@ -63,7 +65,7 @@ export default function Layout({messages,input,files,isLoading,onInputChange,onF
         if(window.matchMedia("(min-width: 900px)").matches)setDesktopOpen(v=>!v);
         else setMobileOpen(v=>!v);
     },[]);
-    const onSelect=useCallback(()=>{setMobileOpen(false);requestAnimationFrame(()=>toggleRef.current?.focus({preventScroll:true}));},[]);
+    const onSelect=useCallback(()=>{setMobileOpen(false);if(!window.matchMedia("(min-width: 900px)").matches)requestAnimationFrame(()=>toggleRef.current?.focus({preventScroll:true}));},[]);
     const onNew=useCallback(()=>{if(isLoading)return;createSession();onInputChange("");setMobileOpen(false);},[isLoading,createSession,onInputChange]);
     const openSearch=useCallback(()=>{setMobileOpen(false);setSearchOpen(true);},[]);
     const closeSearch=useCallback(()=>setSearchOpen(false),[]);
@@ -95,10 +97,10 @@ export default function Layout({messages,input,files,isLoading,onInputChange,onF
             <Atmosphere particles={!hasMessages&&!isLoading&&!mobileOpen}/>
             <header className="nx-workspace-header">
                 <div className="nx-header-leading">
-                    <button ref={toggleRef} className="nx-icon-button nx-nav-toggle" type="button" onClick={toggleSidebar} aria-label="Toggle sidebar" aria-controls="nx-sidebar" aria-expanded={isDesktop?desktopOpen:mobileOpen}><span className="nx-toggle-closed"><PanelLeftOpen size={20}/></span><span className="nx-toggle-open"><PanelLeftClose size={20}/></span></button>
+                    <button ref={toggleRef} className="nx-icon-button nx-nav-toggle" type="button" onClick={toggleSidebar} aria-label="Toggle sidebar" aria-controls="nx-sidebar" aria-expanded={isDesktop?desktopOpen:mobileOpen}><span className="nx-toggle-closed"><PanelLeftOpen size={20} strokeWidth={1.65}/></span><span className="nx-toggle-open"><PanelLeftClose size={20} strokeWidth={1.65}/></span></button>
                     <div className="nx-current-conversation"><BrandMark/><span>{hasMessages?(currentSession?.title||"Conversation"):"Nexus"}<small>{hasMessages?"":"Automatic routing"}</small></span></div>
                 </div>
-                <div className="nx-header-trailing"><Link href="/pro" className="nx-header-pro">Nexus Pro</Link><button type="button" className="nx-icon-button" onClick={onNew} disabled={isLoading} aria-label="New conversation"><Plus size={22} strokeWidth={1.7}/></button></div>
+                <div className="nx-header-trailing"><Link href="/pro" className="nx-header-pro">Nexus Pro</Link><button type="button" className="nx-icon-button nx-header-new" onClick={onNew} disabled={isLoading} aria-label="New conversation"><SquarePen size={20} strokeWidth={1.65}/></button></div>
             </header>
             <div className="nx-scroll-region" ref={scrollRef}>
                 <div ref={contentRef} className={hasMessages?"nx-thread":"nx-empty-region"}>
@@ -107,8 +109,8 @@ export default function Layout({messages,input,files,isLoading,onInputChange,onF
             </div>
             {hasMessages&&!isAtBottom&&<button className="nx-jump" type="button" onClick={()=>scrollToBottom(false)}><ArrowDown size={16}/> Jump to latest</button>}
             <div className="nx-composer-dock">
-                <UsageStrip/>
-                <Composer value={input} files={files} onChange={onInputChange} onFilesChange={onFilesChange} onSend={onSend} loading={isLoading} onStop={onStop}/>
+                <UsageStripContent {...usage}/>
+                <Composer value={input} files={files} onChange={onInputChange} onFilesChange={onFilesChange} onSend={onSend} loading={isLoading} onStop={onStop} allowance={usage.allowance}/>
                 <p className="nx-disclaimer">Nexus may make mistakes. Verify important information.</p>
             </div>
         </section>

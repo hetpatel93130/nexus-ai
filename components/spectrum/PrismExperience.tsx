@@ -17,7 +17,7 @@ export default function PrismExperience() {
             <div className="nx-prism-core" aria-hidden="true">
                 <div className="nx-prism-aura"/>
                 <LiveParticles className="nx-prism-halo" mode="halo"/>
-                <div className="nx-prism-mark"><BrandMark/></div>
+                <div className="nx-prism-mark"><BrandMark luminous/></div>
             </div>
             {examples.map(({id,label,color}) => {
                 const Icon = icons[id];

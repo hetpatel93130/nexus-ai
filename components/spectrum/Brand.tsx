@@ -1,8 +1,10 @@
 import Link from "next/link";
-import Image from "next/image";
 
-export function BrandMark({className=""}:{className?:string}) {
-    return <span className={`nx-mark ${className}`} aria-hidden="true"><Image src="/nexus-mark-light.png" alt="" width={96} height={96} draggable={false}/></span>;
+export function BrandMark({className="",luminous=false}:{className?:string;luminous?:boolean}) {
+    return <span className={`nx-mark ${luminous?"nx-mark--luminous":""} ${className}`} aria-hidden="true">
+        <span className="nx-mark-halo"/>
+        <span className="nx-mark-shape"><span className="nx-mark-glint"/></span>
+    </span>;
 }
 
 export function Brand({href="/",compact=false}:{href?:string;compact?:boolean}) {

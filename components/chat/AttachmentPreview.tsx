@@ -62,7 +62,7 @@ function AttachmentPreview({
         {files.map((file,index)=>{
             const Icon=getIcon(file);
             return <div key={file.id} role="listitem" className="nx-attachment">
-                <span className="nx-attachment-icon"><Icon size={19} strokeWidth={1.7}/></span>
+                <span className="nx-attachment-icon">{file.type.startsWith("image/")&&file.url.startsWith("blob:")?<img src={file.url} alt="" draggable={false}/>:<Icon size={19} strokeWidth={1.7}/>}</span>
                 <div><p title={file.name}>{file.name}</p><small>{formatSize(file.size)}</small></div>
                 <button type="button" className="nx-icon-button" aria-label={`Remove ${file.name}`} onClick={()=>onRemove(index)}><X size={16}/></button>
             </div>;

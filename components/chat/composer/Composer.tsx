@@ -4,6 +4,9 @@ import { generateId } from "@/lib/utils/generateId";
 import ComposerInput from "./ComposerInput";
 import ComposerActions from "./ComposerActions";
 import ComposerAttachments from "./ComposerAttachments";
+import { focusComposer } from "@/hooks/useComposerFocus";
+import { imageActionState, imageDraft } from "./imageDraft";
+import type { Allowance } from "@/lib/server/usage/EntitlementPolicy";
 import type { ChatAttachment } from "@/types/chat";
 
 interface ComposerProps {
@@ -15,12 +18,15 @@ interface ComposerProps {
     loading?:boolean;
     streaming?:boolean;
     onStop?:()=>void;
+    allowance?:Allowance|null;
 }
 
-export default function Composer({value,files,onChange,onFilesChange,onSend,loading=false,streaming=false,onStop}:ComposerProps) {
+export default function Composer({value,files,onChange,onFilesChange,onSend,loading=false,streaming=false,onStop,allowance}:ComposerProps) {
     const [notice,setNotice]=useState("");
     const disabled=loading||streaming;
     const canSend=value.trim().length>0;
+    const imageAction=imageActionState(allowance);
+    const handleImage=()=>{if(!disabled&&imageAction.enabled){onChange(imageDraft(value));focusComposer();}};
     const handleFiles=useCallback((selected:File[])=>{
         const next=[...files];
         let bytes=files.reduce((sum,file)=>sum+file.size,0);
@@ -48,7 +54,7 @@ export default function Composer({value,files,onChange,onFilesChange,onSend,load
         {notice&&<p className="nx-composer-notice" role="status">{notice}</p>}
         <div className="nx-composer-row">
             <ComposerInput value={value} disabled={disabled} onChange={onChange} onSend={handleSend} placeholder="Ask Nexus anything…"/>
-            <ComposerActions disabled={disabled} canSend={canSend} loading={disabled} onSend={handleSend} onStop={onStop} onFilesSelected={handleFiles}/>
+            <ComposerActions disabled={disabled} canSend={canSend} loading={disabled} onSend={handleSend} onStop={onStop} onFilesSelected={handleFiles} imageAction={imageAction} onCreateImage={handleImage}/>
         </div>
     </div>;
 }

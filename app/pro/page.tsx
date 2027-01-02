@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { signIn,useSession } from "next-auth/react";
 import { useState } from "react";
-import { Atmosphere,Brand } from "@/components/spectrum/Brand";
+import { Atmosphere,Brand,BrandMark } from "@/components/spectrum/Brand";
 import { Check,ArrowLeft,ShieldCheck } from "lucide-react";
 import { useAllowance } from "@/hooks/useAllowance";
 import { FREE_MESSAGES,FREE_IMAGES,PRO_MESSAGES,PRO_IMAGES,PRO_PRICE_INR } from "@/lib/server/usage/EntitlementPolicy";
@@ -36,12 +36,12 @@ export default function ProPage() {
     return <main className="nx-pro-page">
         <Atmosphere variant="pro"/>
         <header className="nx-public-nav nx-container"><Brand/><Link href="/chat" className="nx-link"><ArrowLeft size={16}/> Back to workspace</Link></header>
-        <section className="nx-pro-intro"><h1>{active?"Your Nexus Pro":"Make more possible."}</h1><p>One intelligent workspace. More room to create, learn and explore.</p></section>
+        <section className="nx-pro-intro"><div className="nx-pro-emblem"><BrandMark luminous/></div><h1>{active?"Your Nexus Pro":"Make more possible."}</h1><p>One intelligent workspace. More room to create, learn and explore.</p></section>
         {allowance&&<div className="nx-pro-allowance" aria-live="polite"><span>{allowance.plan==="pro"?"This billing cycle":"Your lifetime free allowance"}</span><span><strong>{allowance.messagesLeft}</strong> messages left</span><span><strong>{allowance.imagesLeft}</strong> images left</span></div>}
         {error&&<p className="nx-pro-notice">Usage unavailable. <button onClick={()=>void refresh()} className="nx-link">Retry</button></p>}
         <div className="nx-pro-grid">
             <section className="nx-plan-card"><h2>Free</h2><div className="nx-price">₹0</div><p>One-time starter allowance</p><ul><li><Check size={17}/> {FREE_MESSAGES} messages total</li><li><Check size={17}/> {FREE_IMAGES} images total</li><li><Check size={17}/> Intelligent model routing</li></ul><Link href="/chat" className="nx-button nx-button--secondary">Continue to chat</Link></section>
-            <section className="nx-plan-card nx-plan-card--pro"><h2>Nexus Pro</h2><div className="nx-price">₹{PRO_PRICE_INR}<small>/ month</small></div><p>Monthly billing · cancel renewal anytime</p><ul><li><Check size={17}/> {PRO_MESSAGES} messages per paid month</li><li><Check size={17}/> {PRO_IMAGES} images per paid month</li><li><Check size={17}/> GPT, Claude, Gemini and more</li></ul>
+            <section className="nx-plan-card nx-plan-card--pro"><h2><BrandMark/> Nexus Pro</h2><div className="nx-price">₹{PRO_PRICE_INR}<small>/ month</small></div><p>Monthly billing · cancel renewal anytime</p><ul><li><Check size={17}/> {PRO_MESSAGES} messages per paid month</li><li><Check size={17}/> {PRO_IMAGES} images per paid month</li><li><Check size={17}/> GPT, Claude, Gemini and more</li></ul>
             {active?<button disabled={busy||allowance.cancelAtEnd||!allowance.billingManagementEnabled} onClick={()=>void cancel()} className="nx-button nx-button--secondary">{allowance.cancelAtEnd?"Renewal cancelled":busy?"Working…":"Cancel renewal"}</button>:<button disabled={busy||status==="loading"||(status==="authenticated"&&!allowance?.billingEnabled)} onClick={()=>void checkout()} className="nx-button nx-button--primary">{busy?"Opening secure checkout…":status!=="authenticated"?"Sign in with Google":allowance?.billingEnabled?"Subscribe for ₹300":"Checkout coming soon"}</button>}
             {active&&allowance.periodEnd&&<p className="nx-plan-period">Current period ends {new Date(allowance.periodEnd).toLocaleDateString("en-IN")}</p>}
             </section>
